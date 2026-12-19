@@ -1,0 +1,110 @@
+import type { ElementNode } from '@openuidev/lang-core'
+import type { Box, Op } from '../paint/ops.js'
+import { bounds, lineHeight } from '../paint/ops.js'
+import type { Env, Hit } from './env.js'
+import { children, THEME } from './env.js'
+import { label, seg } from './kit.js'
+import { childKey, paintNode } from './registry.js'
+import './components/index.js'
+
+export interface Canvas {
+  w: number
+  h: number
+}
+
+/** One top-level part of the answer, placed on a page. */
+export interface Part {
+  key: string
+  /** The statement that makes it, for deciding when it is settled. */
+  statement: string | undefined
+  box: Box
+  ops: Op[]
+  hits: Hit[]
+}
+
+export interface Page {
+  parts: Part[]
+}
+
+export interface Layout {
+  pages: Page[]
+  columns: number
+  columnWidth: number
+}
+
+export const MARGIN = 28
+export const COLUMN_GAP = 40
+export const MIN_COLUMN = 560
+/** Room kept at the top of the canvas for the question. */
+export const HEADER = lineHeight(14) + 18
+/** Room kept at the bottom for the page buttons. */
+export const FOOTER = 44
+
+/** The answer's top-level parts: a column Stack's children, else the root itself. */
+export function topLevel(root: ElementNode | null): ElementNode[] {
+  if (!root) return []
+  if (root.typeName === 'Stack' && root.props.direction !== 'row') return children(root.props.children)
+  return [root]
+}
+
+/**
+ * Lays the parts out like a newspaper: down the first column, then the next; a part that does not fit starts the
+ * next column, and when the columns are full a new page starts. The canvas never scrolls, so the film and the user
+ * always see the whole page.
+ */
+export function layout(root: ElementNode | null, canvas: Canvas, env: Env): Layout {
+  const columns = Math.max(1, Math.min(3, Math.floor((canvas.w - 2 * MARGIN + COLUMN_GAP) / (MIN_COLUMN + COLUMN_GAP))))
+  const columnWidth = Math.floor((canvas.w - 2 * MARGIN - COLUMN_GAP * (columns - 1)) / columns)
+  const top = MARGIN + HEADER
+  const bottom = canvas.h - MARGIN - FOOTER
+  const pages: Page[] = [{ parts: [] }]
+  let col = 0
+  let y = top
+  topLevel(root).forEach((node, i) => {
+    const key = childKey(node, 'root', i)
+    const at = () => MARGIN + col * (columnWidth + COLUMN_GAP)
+    let d = paintNode(node, at(), y, columnWidth, env, key)
+    if (y > top && y + d.h > bottom) {
+      col++
+      if (col >= columns) {
+        col = 0
+        pages.push({ parts: [] })
+      }
+      y = top
+      d = paintNode(node, at(), y, columnWidth, env, key)
+    }
+    // A part taller than a whole column keeps what fits; what falls off the canvas is not painted.
+    const ops = d.ops.filter((op) => fits(bounds(op), canvas))
+    const hits = d.hits.filter((h) => h.y + h.h <= canvas.h - MARGIN)
+    pages[pages.length - 1]!.parts.push({ key, statement: node.statementId, box: { x: at(), y, w: columnWidth, h: d.h }, ops, hits })
+    y += d.h + THEME.gap + 10
+  })
+  return { pages, columns, columnWidth }
+}
+
+function fits(b: Box, canvas: Canvas): boolean {
+  return b.x >= 8 && b.y >= 8 && b.x + b.w <= canvas.w - 4 && b.y + b.h <= canvas.h - 8
+}
+
+/** The question, small and grey, across the top of the canvas. */
+export function header(question: string, canvas: Canvas): Op[] {
+  if (!question.trim()) return []
+  return [label('header', MARGIN, MARGIN - 6, canvas.w - 2 * MARGIN, question.trim(), { size: 14, bold: true, color: THEME.muted }), seg('header', MARGIN, MARGIN + HEADER - 14, canvas.w - MARGIN, MARGIN + HEADER - 14, THEME.border)]
+}
+
+/** Page buttons in the bottom-right corner when the answer needs more than one page. */
+export function pager(page: number, count: number, canvas: Canvas, go: (page: number) => void): { ops: Op[]; hits: Hit[] } {
+  if (count <= 1) return { ops: [], hits: [] }
+  const y = canvas.h - MARGIN - 34
+  const text = `Page ${page + 1} of ${count}`
+  const ops: Op[] = [label('pager', canvas.w - MARGIN - 330, y + 6, 150, text, { size: 14, bold: true, color: THEME.muted }, 'right')]
+  const hits: Hit[] = []
+  const button = (x: number, title: string, target: number) => {
+    ops.push({ kind: 'round', key: `pager/${title}`, x, y, w: 80, h: 34, outline: THEME.accent, stroke: 1, fill: 'White' })
+    ops.push(label(`pager/${title}`, x, y + 5, 80, title, { size: 12, bold: true, color: THEME.accent }, 'center'))
+    hits.push({ x, y, w: 80, h: 34, key: `pager/${title}`, kind: 'button', label: title, run: () => go(target) })
+  }
+  if (page > 0) button(canvas.w - MARGIN - 170, 'Back', page - 1)
+  if (page < count - 1) button(canvas.w - MARGIN - 80, 'Next', page + 1)
+  return { ops, hits }
+}

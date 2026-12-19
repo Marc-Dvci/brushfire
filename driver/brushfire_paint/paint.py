@@ -547,12 +547,17 @@ class Paint:
         return controls
 
     def text_format(self, size: int, bold: bool, align: str, font: str) -> None:
+        """Size, weight, alignment and family for the next text box (set before the box opens: a change while it
+        is open closes it). Bold is the family's semibold face; Paint's Bold button would swap the family itself."""
         want = (size, bold, align, font)
         if self.held.text == want:
             return
         bar = self._text_bar()
-        if self.held.text[3:4] != (font,):
-            self._font_family(bar["font"], font)
+        family = f"{font} Semibold" if bold and font == "Segoe UI" else font
+        bold_toggle = bar["Bold"].GetTogglePattern()
+        if bold_toggle.ToggleState == 1:
+            bold_toggle.Toggle(waitTime=0)
+        self._font_family(bar["font"], family)
         size_box = bar["size"]
         if size_box.GetValuePattern().Value != str(size):
             if size not in TEXT_SIZES:
@@ -573,9 +578,6 @@ class Paint:
             except Exception:  # noqa: BLE001 - the list closes itself after a choice
                 pass
             wait_until(lambda: size_box.GetValuePattern().Value == str(size), 0.5, 0.02)
-        bold_toggle = bar["Bold"].GetTogglePattern()
-        if bool(bold_toggle.ToggleState) != bold:
-            bold_toggle.Toggle(waitTime=0)
         names = {"left": "Left align", "center": "Center align", "right": "Right align"}
         align_toggle = bar[names[align]].GetTogglePattern()
         if align_toggle.ToggleState != 1:
@@ -591,15 +593,22 @@ class Paint:
             return
         expand = box.GetExpandCollapsePattern()
         expand.Expand(waitTime=0)
-        item = box.ListItemControl(Name=font, searchDepth=3)
-        if not item.Exists(1, 0.05):
-            expand.Collapse(waitTime=0)
-            raise DriverError(f"Paint does not list the font {font!r}")
-        item.GetSelectionItemPattern().Select(waitTime=0)
+
+        def pick() -> bool:
+            # The list fills in a moment after it opens, around the current font.
+            for item in box.GetChildren():
+                if item.Name == font:
+                    item.GetSelectionItemPattern().Select(waitTime=0)
+                    return True
+            return False
+
+        found = wait_until(lambda: retry(pick, tries=2), 2.0, 0.05)
         try:
             expand.Collapse(waitTime=0)
         except Exception:  # noqa: BLE001
             pass
+        if not found:
+            raise DriverError(f"Paint does not list the font {font!r}")
 
     def _text_box(self, timeout: float = 1.5) -> Any:
         """The text box Paint just opened. A new box takes the keyboard, so the focused control is the fast way to it."""

@@ -1,0 +1,15 @@
+root = Stack([title, timer, plan, sides, chart, tips, done])
+title = TextContent("Christmas turkey planner", "large-heavy")
+$kg = [6]
+timer = Card([CardHeader("Roast at 180 C (fan 160 C)", "40 minutes per kg, then rest under foil"), weight, oven, rest])
+weight = Slider("kg", "continuous", 3, 10, 0.5, [6], "Turkey weight (kg)", null, $kg)
+oven = TextContent("Oven time: " + @Round($kg[0] * 40 / 60, 1) + " h", "large-heavy")
+rest = TextContent("Rest: " + ($kg[0] > 7 ? 45 : 30) + " min under foil", "default")
+plan = Steps([StepsItem("Thaw in the fridge", "1 day per 2 kg, so start on the 21st"), StepsItem("Bring to room temperature", "Out of the fridge 1 hour before roasting"), StepsItem("Roast, then rest", "Check 75 C in the thickest part of the thigh")])
+sides = Card([CardHeader("Sides in the oven"), sideBox])
+sideBox = CheckBoxGroup("sides", [CheckBoxItem("Roast potatoes", "Add for the last 50 min", "potatoes", true), CheckBoxItem("Stuffing balls", "Last 30 min", "stuffing", false), CheckBoxItem("Pigs in blankets", "Last 25 min", "pigs", true)])
+chart = BarChart(sizes, [oven_h], "grouped", "Weight", "Hours")
+sizes = ["4 kg", "5 kg", "6 kg", "7 kg", "8 kg"]
+oven_h = Series("Oven time (h)", [2.7, 3.3, 4, 4.7, 5.3])
+tips = Callout("warning", "Food safety", "Never stuff the neck cavity more than a third: the bird cooks unevenly.")
+done = Buttons([Button("Start a 4 h timer", Action([@ToAssistant("Start a timer for the turkey")]), "primary"), Button("Reset", Action([@Set($kg, [6])]), "secondary")])
