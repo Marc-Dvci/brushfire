@@ -10,8 +10,11 @@ import { EXAMPLES, loadRecording, replay } from '../src/model/recorded.js'
 import { systemPrompt } from '../src/model/prompt.js'
 import { Session } from '../src/session.js'
 
-/** One click: the kind of painted control, its label (or /pattern/), and where across it (0 to 1). */
-type Step = [kind: string, label: string, across?: number]
+/**
+ * One step: a click on a painted control (its kind, its label or /pattern/, and where across it, 0 to 1), or
+ * ["type", label, text]: a click on a text field, then the text typed in Paint's text box and Enter.
+ */
+type Step = [kind: string, label: string, across?: number | string]
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -59,12 +62,23 @@ try {
   let n = 0
   for (const [kind, label, across = 0.5] of steps) {
     await sleep(hold)
+    const typing = kind === 'type'
     const match = label.startsWith('/') ? new RegExp(label.slice(1, -1)) : null
-    const hit = session.hits.find((h) => h.kind === kind && (match ? match.test(h.label) : h.label === label))
+    const hit = session.hits.find((h) => h.kind === (typing ? 'input' : kind) && (match ? match.test(h.label) : h.label === label))
     if (!hit) throw new Error(`No ${kind} "${label}" on the canvas: ${session.hits.map((h) => `${h.kind}:${h.label}`).join(', ')}`)
     const before = session.clicks
-    await hand.userClick(hit.x + hit.w * across, hit.y + hit.h / 2)
+    const typed = session.typings
+    await hand.userClick(hit.x + hit.w * (typing ? 0.3 : Number(across)), hit.y + hit.h / 2)
     while (session.clicks === before || !session.idle) await sleep(50)
+    if (typing) {
+      await sleep(600)
+      for (const ch of String(across)) {
+        await hand.userType(ch)
+        await sleep(90)
+      }
+      await hand.userType('\n')
+      while (session.typings === typed || !session.idle) await sleep(50)
+    }
     await shot(++n)
     await hand.listen()
   }

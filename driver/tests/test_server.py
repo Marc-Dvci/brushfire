@@ -206,6 +206,18 @@ class TestServer:
         s.handle({"id": 1, "cmd": "open"})
         assert s.handle({"id": 2, "cmd": "where"})["result"] == {"x": 100, "y": 200, "width": 800, "height": 600}
 
+    def test_typing_as_the_user_needs_an_open_text_box(self, monkeypatch: Any) -> None:
+        from brushfire_paint import win32
+
+        typed: list[str] = []
+        monkeypatch.setattr(win32, "type_text", typed.append)
+        s, _, r = make_server()
+        s.handle({"id": 1, "cmd": "open"})
+        assert s.handle({"id": 2, "cmd": "user_type", "text": "A"})["error"]["code"] == "driver_error"
+        r.box_texts = [""]
+        assert s.handle({"id": 3, "cmd": "user_type", "text": "A"})["result"] == {"typed": True}
+        assert typed == ["A"]
+
     def test_snapshot_writes_the_canvas(self, tmp_path: Any, monkeypatch: Any) -> None:
         monkeypatch.setattr(server_module.time, "sleep", lambda s: None)
         s, _, _ = make_server()

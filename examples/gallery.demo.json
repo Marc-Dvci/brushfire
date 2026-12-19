@@ -1,1 +1,7 @@
-[["button", "Next"], ["button", "Next"], ["button", "Next"], ["button", "Next"]]
+[
+  ["button", "Next"],
+  ["button", "Next"],
+  ["type", "name", "Ada Lovelace"],
+  ["button", "Next"],
+  ["button", "Next"]
+]

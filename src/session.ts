@@ -226,6 +226,8 @@ export class Session {
   private queued: { x: number; y: number } | null = null
   /** Clicks run so far, painted and all. */
   clicks = 0
+  /** Texts typed into fields so far, painted and all. */
+  typings = 0
 
   /** Nothing being painted and no click waiting. */
   get idle(): boolean {
@@ -308,6 +310,7 @@ export class Session {
         await this.refresh()
       } finally {
         this.busy = false
+        this.typings++
       }
       await this.hand.listen()
     }

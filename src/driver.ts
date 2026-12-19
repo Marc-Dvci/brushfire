@@ -113,6 +113,11 @@ export class PaintHand implements Hand {
     await this.call('snapshot', { path })
   }
 
+  /** Types text as the user would, in the text box Paint has open. */
+  async userType(text: string) {
+    await this.call('user_type', { text })
+  }
+
   /** Where Paint shows the canvas on the screen, in physical pixels. */
   where() {
     return this.call<{ x: number; y: number; width: number; height: number }>('where')

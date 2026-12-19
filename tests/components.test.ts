@@ -122,6 +122,7 @@ describe('clicking the painted gallery', () => {
     hand.emit({ event: 'typed', field: field.key, text: 'Ada' })
     await new Promise((r) => setTimeout(r, 20))
     expect(texts(session.painted)).toContain('Ada')
+    expect(session.typings).toBe(1)
   })
 
   it('closes the Modal with its own button', async () => {

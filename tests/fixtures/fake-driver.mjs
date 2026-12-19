@@ -20,6 +20,8 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     case 'type':
       send({ id, ok: true, result: { typing: true } })
       return send({ event: 'typed', field: body.field, text: 'Ada' })
+    case 'user_type':
+      return send({ id, ok: true, result: { typed: true } })
     case 'where':
       return send({ id, ok: true, result: { x: 178, y: 302, width: 640, height: 480 } })
     case 'snapshot':

@@ -173,6 +173,16 @@ class Server:
         win32.user_click(x, y, glide=float(request.get("glide", 0.6)))
         return {"clicked": [x, y]}
 
+    def cmd_user_type(self, request: dict[str, Any]) -> dict[str, Any]:
+        """Types text as the user would, in the text box Paint has open (the demo and the film use it)."""
+        from . import win32
+
+        paint = self.need_paint()
+        if paint.open_box_text() is None:
+            raise DriverError("No text box is open to type in")
+        win32.type_text(str(request.get("text", "")))
+        return {"typed": True}
+
     def cmd_close(self, _: dict[str, Any]) -> dict[str, Any]:
         self.stop_listening()
         return {"closed": True}
