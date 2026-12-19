@@ -48,9 +48,8 @@ export function topLevel(root: ElementNode | null): ElementNode[] {
 }
 
 /**
- * Lays the parts out like a newspaper: down the first column, then the next; a part that does not fit starts the
- * next column, and when the columns are full a new page starts. The canvas never scrolls, so the film and the user
- * always see the whole page.
+ * Lays the parts out like a newspaper: each part goes in the first column with room for it, and when no column has
+ * room a new page starts. The canvas never scrolls, so the user always sees the whole page.
  */
 export function layout(root: ElementNode | null, canvas: Canvas, env: Env): Layout {
   const columns = Math.max(1, Math.min(3, Math.floor((canvas.w - 2 * MARGIN + COLUMN_GAP) / (MIN_COLUMN + COLUMN_GAP))))
@@ -58,26 +57,26 @@ export function layout(root: ElementNode | null, canvas: Canvas, env: Env): Layo
   const top = MARGIN + HEADER
   const bottom = canvas.h - MARGIN - FOOTER
   const pages: Page[] = [{ parts: [] }]
-  let col = 0
-  let y = top
+  // Where each column of the current page has reached.
+  let reached = Array.from({ length: columns }, () => top)
+  const at = (col: number) => MARGIN + col * (columnWidth + COLUMN_GAP)
   topLevel(root).forEach((node, i) => {
     const key = childKey(node, 'root', i)
-    const at = () => MARGIN + col * (columnWidth + COLUMN_GAP)
-    let d = paintNode(node, at(), y, columnWidth, env, key)
-    if (y > top && y + d.h > bottom) {
-      col++
-      if (col >= columns) {
-        col = 0
-        pages.push({ parts: [] })
-      }
-      y = top
-      d = paintNode(node, at(), y, columnWidth, env, key)
+    // First fit: the first column with room for the part; an empty column takes any part.
+    const height = paintNode(node, 0, 0, columnWidth, env, key).h
+    let col = reached.findIndex((y) => y === top || y + height <= bottom)
+    if (col < 0) {
+      pages.push({ parts: [] })
+      reached = reached.map(() => top)
+      col = 0
     }
+    const y = reached[col]!
+    const d = paintNode(node, at(col), y, columnWidth, env, key)
     // A part taller than a whole column keeps what fits; what falls off the canvas is not painted.
     const ops = d.ops.filter((op) => fits(bounds(op), canvas))
     const hits = d.hits.filter((h) => h.y + h.h <= canvas.h - MARGIN)
-    pages[pages.length - 1]!.parts.push({ key, statement: node.statementId, box: { x: at(), y, w: columnWidth, h: d.h }, ops, hits })
-    y += d.h + THEME.gap + 10
+    pages[pages.length - 1]!.parts.push({ key, statement: node.statementId, box: { x: at(col), y, w: columnWidth, h: d.h }, ops, hits })
+    reached[col] = y + d.h + THEME.gap + 10
   })
   return { pages, columns, columnWidth }
 }

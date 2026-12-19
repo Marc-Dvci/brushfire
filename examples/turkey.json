@@ -1,0 +1,243 @@
+{
+ "question": "How long do I roast a 6 kg turkey, and what can go in the oven with it?",
+ "model": "google/gemini-3.6-flash-free",
+ "recorded": "2026-12-19",
+ "chunks": [
+  [
+   "root = Stack([header, kpis, calcCard, sidesCard, steps",
+   1491
+  ],
+  [
+   "Accordion, tipsCallout], \"column\", \"m\")\n\n$weight = 6\n$turkeyType = \"unst",
+   1593
+  ],
+  [
+   "uffed\"\n\nheader = InlineHeader(\"Turkey Roast Time & Oven Companion Guide\", \"Calculated roasting guidelines for a 6",
+   1695
+  ],
+  [
+   " kg (13.2 lbs) turkey at 180°C (350°F)\")\n\n",
+   1794
+  ],
+  [
+   "kpis = OverviewCardBlock([kpiTime, kpiTemp, kpiRest])\n\nkpiTime = OverviewCard",
+   1876
+  ],
+  [
+   "Item(\"time\", kpiTimeTop, kpiTimeBottom)\nkpiTimeTop = IconText(Icon",
+   1988
+  ],
+  [
+   "(\"clock\", \"time\"), \"info\", \"m\", \"Estimated Roast Time\", \"Based on current selection\", true",
+   2052
+  ],
+  [
+   ", \"horizontal\")\nkpiTimeBottom = MetricIndicatorInline($turkeyType == \"unstuffed\" ? \"3",
+   2142
+  ],
+  [
+   " hrs 15 mins\" : \"3 hrs 45 mins\", $turkeyType == \"unstuffed\"",
+   2223
+  ],
+  [
+   " ? \"20 mins per kg + 105 mins\" : \"25 mins per kg + 105",
+   2362
+  ],
+  [
+   " mins\")\n\nkpiTemp = OverviewCardItem(\"temp\", kpiTempTop, kpiTempBottom)\n",
+   2414
+  ],
+  [
+   "kpiTempTop = IconText(Icon(\"thermometer\", \"health\"), \"neutral\", \"m\", \"Target Temperature",
+   2528
+  ],
+  [
+   "\", \"Internal core temp\", true, \"horizontal\")\nkpiTempBottom = MetricIndicatorInline(\"74°C",
+   2584
+  ],
+  [
+   " (165°F)\", \"Check thickest part of thigh\")\n\nkpiRest = OverviewCardItem(\"rest",
+   2669
+  ],
+  [
+   "\", kpiRestTop, kpiRestBottom)\nkpiRestTop = IconText(Icon(\"utens",
+   2744
+  ],
+  [
+   "ils\", \"food\"), \"success\", \"m\", \"Resting Time\", \"Crucial for juiciness\",",
+   2804
+  ],
+  [
+   " true, \"horizontal\")\nkpiRestBottom = MetricIndicatorInline(\"30-45 mins\", \"Cover",
+   2900
+  ],
+  [
+   " loosely with foil\")\n\ncalcCard = Card([calcHeader, form])\ncalcHeader = InlineHeader(\"Interactive Roasting Calculator\",",
+   2974
+  ],
+  [
+   " \"Adjust weight and preparation style to update timings\")\n\nform = Form(\"calculator\", calcBtns, [weightFc, typeFc",
+   3099
+  ],
+  [
+   "])\nweightFc = FormControl(\"Turkey Weight (kg)\", Slider(\"weight\", \"discrete\", 3, 10",
+   3207
+  ],
+  [
+   ", 0.5, [6], \"kg\", null, $weight), \"Adjust slider for precise bird size",
+   3359
+  ],
+  [
+   "\")\ntypeFc = FormControl(\"Preparation Style\", RadioGroup(\"prepType\", [typeUnstuffed, typeStuffed], \"",
+   3411
+  ],
+  [
+   "unstuffed\", null, $turkeyType), \"Stuffed birds require extra time to reach safe internal temperature\")\n\n",
+   3511
+  ],
+  [
+   "typeUnstuffed = RadioItem(\"Unstuffed Bird\", \"Faster roasting, even heat distribution\", \"unstuffed\")\n",
+   3597
+  ],
+  [
+   "typeStuffed = RadioItem(\"Stuffed Bird\", \"Requires longer roasting to ensure stuffing reaches 74°C\", \"st",
+   3695
+  ],
+  [
+   "uffed\")\n\ncalcBtns = Buttons([Button(\"Recalculate Timing\", @ToAssistant(\"Calculate precise timing for a",
+   3782
+  ],
+  [
+   " \" + $weight + \" kg \" + $turkeyType + \" turkey\"), \"primary\")])\n\nsidesCard",
+   3868
+  ],
+  [
+   " = Card([sidesHeader, sidesTable])\nsidesHeader = InlineHeader(\"What Else Can Go in the Oven?\", \"Side",
+   3953
+  ],
+  [
+   " dishes that bake at the same temperature (180°C / 350°F)\")\n\nsidesTable = Table([",
+   4088
+  ],
+  [
+   "sideCol, tempCol, timingCol, instructionCol])\nsideCol = Col(\"Side Dish\", [\"Roast Potatoes\",",
+   4151
+  ],
+  [
+   " \"Root Vegetables\", \"Stuffing (Separate Pan)\", \"Pigs in Blankets\", \"Yorkshire Puddings\"])\n",
+   4270
+  ],
+  [
+   "tempCol = Col(\"Oven Temp\", [\"180°C - 200°C\", \"",
+   4364
+  ],
+  [
+   "180°C\", \"180°C\", \"180°C\", \"200",
+   4442
+  ],
+  [
+   "°C (put in while turkey rests)\"])\ntimingCol = Col(\"Timing\", [\"50 - 6",
+   4533
+  ],
+  [
+   "0 mins\", \"40 - 50 mins\", \"35 - 45 mins\", \"20 - ",
+   4614
+  ],
+  [
+   "25 mins\", \"20 - 25 mins\"])\ninstructionCol = Col(\"When to Add\", [\"",
+   4713
+  ],
+  [
+   "Last 1 hour of turkey roast\", \"Last 45 mins of turkey roast\", \"Last 40 mins of turkey",
+   4768
+  ],
+  [
+   " roast\", \"Last 25 mins of turkey roast\", \"Immediately after turkey comes out to rest\"])\n\nstepsAccordion =",
+   4842
+  ],
+  [
+   " Accordion([stepItem1, stepItem2, stepItem3])\n\nstepItem1 = AccordionItem(\"prep",
+   4934
+  ],
+  [
+   "\", \"1. Preparation & Pre-roasting Steps\", [prepList])\nprepList = Steps([step1",
+   5071
+  ],
+  [
+   ", step2, step3])\nstep1 = StepsItem(\"Bring to Room Temp\", \"Remove the 6 kg turkey",
+   5149
+  ],
+  [
+   " from fridge 1 hour before cooking to ensure even roasting.\")\nstep2 = StepsItem(\"Preheat & Season\", \"Set",
+   5237
+  ],
+  [
+   " oven to 180°C (350°F) / 160°C Fan. Rub",
+   5331
+  ],
+  [
+   " skin with butter or olive oil, season liberally with salt, pepper, and herbs.\")\nstep3 = StepsItem(\"",
+   5426
+  ],
+  [
+   "Aromatics\", \"Fill cavity with half a lemon, onion quarters, garlic head, and fresh rosemary/thyme (",
+   5525
+  ],
+  [
+   " do not pack tightly unless counting as stuffed).\")\n\nstepItem2 = AccordionItem(\"roasting\", \"2. Roasting",
+   5639
+  ],
+  [
+   " & Basting Schedule\", [roastList])\nroastList = Steps([step4, step5, step",
+   5705
+  ],
+  [
+   "6])\nstep4 = StepsItem(\"Initial Roast\", \"Cover loosely with foil tent to keep breast moist. Place",
+   5855
+  ],
+  [
+   " in lower third of oven.\")\nstep5 = StepsItem(\"Baste Periodically\", \"Every 45 minutes, bas",
+   5946
+  ],
+  [
+   "te with pan juices to keep meat succulent.\")\nstep6 = StepsItem(\"Final Crisp (Last 30 mins",
+   6052
+  ],
+  [
+   ")\", \"Remove foil for the last 30 minutes of cooking to brown and crisp the skin.\")\n\nstepItem3",
+   6124
+  ],
+  [
+   " = AccordionItem(\"doneness\", \"3. Testing Doneness & Resting\", [doneList])\ndoneList = Steps",
+   6234
+  ],
+  [
+   "([step7, step8])\nstep7 = StepsItem(\"Check Temperature\", \"Insert meat thermometer into the thickest part of",
+   6300
+  ],
+  [
+   " thigh (avoiding bone). Must read 74°C (165°F). Juices should run clear when pierced",
+   6392
+  ],
+  [
+   ".\")\nstep8 = StepsItem(\"Rest Covered\", \"Transfer to warm platter, tent loosely with foil, and rest for",
+   6512
+  ],
+  [
+   " 30–45 minutes. Meat will retain juices and temperature will equalize.\")\n\ntipsCallout = Callout",
+   6604
+  ],
+  [
+   "(\"info\", \"Chef's Pro Tip for Oven Space Management\", \"Since a 6 kg turkey takes up significant",
+   6712
+  ],
+  [
+   " rack space, bake sides on lower shelves or place roasting pans directly beneath the main roasting tin to catch flavorful drippings.\",",
+   6902
+  ],
+  [
+   " $showTip)\n$showTip = true",
+   6944
+  ]
+ ]
+}

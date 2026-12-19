@@ -394,3 +394,82 @@ def capture_window(hwnd: int) -> Capture:
         gdi32.DeleteObject(bitmap)
         gdi32.DeleteDC(memory_dc)
         user32.ReleaseDC(hwnd, window_dc)
+
+
+# ─── clipboard and work area ────────────────────────────────────────────────
+
+CF_UNICODETEXT = 13
+CF_DIB = 8
+GMEM_MOVEABLE = 0x0002
+SPI_GETWORKAREA = 0x0030
+VK_V = 0x56
+
+kernel32.GlobalAlloc.restype = w.HGLOBAL
+kernel32.GlobalAlloc.argtypes = [ctypes.c_uint, ctypes.c_size_t]
+kernel32.GlobalLock.restype = ctypes.c_void_p
+kernel32.GlobalLock.argtypes = [w.HGLOBAL]
+kernel32.GlobalUnlock.argtypes = [w.HGLOBAL]
+user32.OpenClipboard.argtypes = [w.HWND]
+user32.SetClipboardData.argtypes = [ctypes.c_uint, w.HANDLE]
+user32.SetClipboardData.restype = w.HANDLE
+user32.GetClipboardData.argtypes = [ctypes.c_uint]
+user32.GetClipboardData.restype = w.HANDLE
+
+
+def _open_clipboard() -> None:
+    for _ in range(20):
+        if user32.OpenClipboard(None):
+            return
+        import time
+
+        time.sleep(0.05)
+    raise OSError("The clipboard is held by another program")
+
+
+def clipboard_text() -> str | None:
+    """The clipboard's text, to put it back after a picture went through it."""
+    _open_clipboard()
+    try:
+        handle = user32.GetClipboardData(CF_UNICODETEXT)
+        if not handle:
+            return None
+        pointer = kernel32.GlobalLock(handle)
+        try:
+            return ctypes.wstring_at(pointer)
+        finally:
+            kernel32.GlobalUnlock(handle)
+    finally:
+        user32.CloseClipboard()
+
+
+def _set_clipboard(fmt: int, data: bytes) -> None:
+    _open_clipboard()
+    try:
+        user32.EmptyClipboard()
+        handle = kernel32.GlobalAlloc(GMEM_MOVEABLE, len(data))
+        pointer = kernel32.GlobalLock(handle)
+        ctypes.memmove(pointer, data, len(data))
+        kernel32.GlobalUnlock(handle)
+        user32.SetClipboardData(fmt, handle)
+    finally:
+        user32.CloseClipboard()
+
+
+def set_clipboard_dib(dib: bytes) -> None:
+    _set_clipboard(CF_DIB, dib)
+
+
+def set_clipboard_text(text: str) -> None:
+    _set_clipboard(CF_UNICODETEXT, (text + "\0").encode("utf-16-le"))
+
+
+def paste_keys() -> None:
+    """Ctrl+V, marked as the driver's own keys."""
+    _send([_key(VK_CONTROL, 0, 0), _key(VK_V, 0, 0), _key(VK_V, 0, KEYEVENTF_KEYUP), _key(VK_CONTROL, 0, KEYEVENTF_KEYUP)])
+
+
+def work_area() -> tuple[int, int, int, int]:
+    """The screen minus the taskbar, in physical pixels."""
+    rect = w.RECT()
+    user32.SystemParametersInfoW(SPI_GETWORKAREA, 0, ctypes.byref(rect), 0)
+    return rect.left, rect.top, rect.right, rect.bottom

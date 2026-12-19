@@ -62,10 +62,10 @@ export function newUiState(): UiState {
 
 export interface Env {
   ui: UiState
-  /** A form field or a `$binding`, read and written through OpenUI's runtime. */
-  field<T>(name: string, componentType: string, binding: unknown): Field<T>
-  /** Runs a Button's action through OpenUI's runtime. */
-  act(label: string, action: unknown): Promise<void>
+  /** A form field or a `$binding`, read and written through OpenUI's runtime (in this env's form). */
+  field<T>(this: Env, name: string, componentType: string, binding: unknown): Field<T>
+  /** Runs a Button's action through OpenUI's runtime (with this env's form). */
+  act(this: Env, label: string, action: unknown): Promise<void>
   /** Asks for a repaint after a renderer-only change (a tab, an open dropdown). */
   changed(): void
   formName?: string

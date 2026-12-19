@@ -174,6 +174,10 @@ class Paint:
         self.held = Tools()
         self.stats = Stats()
         self.pace = pace  # 1.0 = as fast as Paint follows; >1 slows the pen for a film
+        # Drawing stops on the user's input after this moment. Mouse moves count only when `strict`: the pen and the
+        # mouse are separate pointers, so a moving mouse does not spoil a stroke, but a click or a key would.
+        self.since = time.monotonic()
+        self.strict = True
         self._controls: dict[str, Any] = {}
         self._bar: dict[str, Any] = {}
         self._open_box = Rect(0, 0, 0, 0)
@@ -261,7 +265,7 @@ class Paint:
     # ─── safety ────────────────────────────────────────────────────────────
 
     def check(self, points: Sequence[tuple[int, int]], since: float) -> None:
-        if self.watch.user_active_since(since):
+        if self.watch.user_active_since(max(since, self.since), moves=self.strict):
             raise UserActive("The user moved the mouse or pressed a key")
         if not self.alive():
             raise PaintGone("The Paint window was closed")
@@ -299,7 +303,7 @@ class Paint:
         time.sleep(0.008)
         self.pen.leave(x, y)
         self.stats.strokes += 1
-        if self.watch.user_active_since(since):
+        if self.watch.user_active_since(max(since, self.since), moves=self.strict):
             raise UserActive("The user moved the mouse or pressed a key")
 
     def drag(self, x0: float, y0: float, x1: float, y1: float, steps: int = 6) -> None:
@@ -516,6 +520,47 @@ class Paint:
         self.color(color, 1)
         self.size(stroke)
         self.stroke(list(points))
+
+    def shape_named(self, name: str, x: float, y: float, w: float, h: float, *, outline: str | None, fill: str | None) -> None:
+        """One of Paint's gallery shapes (heart, star, arrows, lightning...), by its name in the gallery."""
+        self.end_text()
+        self.tool(name)
+        self.shape_style(outline is not None, fill is not None)
+        if outline is not None:
+            self.color(outline, 1)
+            self.size(1)
+        if fill is not None:
+            self.color(fill, 2)
+        self.drag(x, y, x + w, y + h)
+        self.commit_shape()
+
+    def picture(self, file: str, x: float, y: float, w: float, h: float) -> None:
+        """Pastes a picture with Paint's own Paste, then drags the pasted selection into place."""
+        from io import BytesIO
+
+        self.end_text()
+        image = Image.open(file).convert("RGB").resize((max(1, round(w)), max(1, round(h))), Image.LANCZOS)
+        buffer = BytesIO()
+        image.save(buffer, "BMP")
+        kept = None
+        try:
+            kept = win32.clipboard_text()
+        except OSError:
+            pass
+        win32.set_clipboard_dib(buffer.getvalue()[14:])
+        self.tool("Select")
+        self.check([], time.monotonic() - 0.05)
+        win32.paste_keys()
+        time.sleep(0.4)
+        # The pasted picture sits selected at the canvas's top-left corner; the pen moves it by its middle.
+        cx, cy = max(EDGE + 2, w / 2), max(EDGE + 2, h / 2)
+        steps = [(cx, cy)] * 4 + [(cx + (x + w / 2 - cx) * i / 14, cy + (y + h / 2 - cy) * i / 14) for i in range(1, 15)] + [(x + w / 2, y + h / 2)] * 3
+        self.stroke(steps, step=0.012)
+        # Picking another tool sets the pasted picture down.
+        self.held.tool = ""
+        self.tool("Pencil")
+        if kept is not None:
+            win32.set_clipboard_text(kept)
 
     def clear(self, x: float, y: float, w: float, h: float) -> None:
         self.shape("rect", x, y, w, h, outline=None, fill="White")

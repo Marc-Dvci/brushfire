@@ -76,6 +76,8 @@ class Click:
 class InputWatch:
     def __init__(self) -> None:
         self.last_user_input = 0.0
+        self.last_move = 0.0
+        self.last_press = 0.0
         self.clicks: deque[Click] = deque(maxlen=64)
         self._down: tuple[int, int] | None = None
         self._thread: threading.Thread | None = None
@@ -95,8 +97,9 @@ class InputWatch:
         if self._thread_id:
             user32.PostThreadMessageW(self._thread_id, WM_QUIT, 0, 0)
 
-    def user_active_since(self, moment: float) -> bool:
-        return self.last_user_input > moment
+    def user_active_since(self, moment: float, moves: bool = True) -> bool:
+        """True when the user pressed a key or a button after `moment` (or moved the mouse, when `moves`)."""
+        return self.last_press > moment or (moves and self.last_move > moment)
 
     def take_clicks(self) -> list[Click]:
         taken = list(self.clicks)
@@ -121,7 +124,12 @@ class InputWatch:
         if code >= 0:
             event = ctypes.cast(lparam, ctypes.POINTER(MSLLHOOKSTRUCT)).contents
             if not event.flags & LLMHF_INJECTED:
-                self.last_user_input = time.monotonic()
+                now = time.monotonic()
+                self.last_user_input = now
+                if wparam == WM_MOUSEMOVE:
+                    self.last_move = now
+                else:
+                    self.last_press = now
                 if wparam == WM_LBUTTONDOWN:
                     self._down = (event.pt.x, event.pt.y)
                 elif wparam == WM_LBUTTONUP:
@@ -134,5 +142,5 @@ class InputWatch:
         if code >= 0:
             event = ctypes.cast(lparam, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
             if not event.flags & LLKHF_INJECTED and event.dwExtraInfo != win32.OWN_INPUT:
-                self.last_user_input = time.monotonic()
+                self.last_user_input = self.last_press = time.monotonic()
         return int(user32.CallNextHookEx(None, code, wparam, lparam))
