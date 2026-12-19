@@ -90,6 +90,8 @@ flowchart LR
    under the click, updates the field or runs the action through the runtime, lays the answer out again, and repaints
    only what changed: white rectangles over the old parts, then the new ones.
 
+The [driver page](docs/paint.md) lists the Paint behaviours the driver works with, and its protocol.
+
 | OpenUI                                         | In Paint                                                                   |
 | ---------------------------------------------- | -------------------------------------------------------------------------- |
 | Cards, tables, inputs, buttons                 | Rectangle and Rounded rectangle, outline and fill from the palette         |
