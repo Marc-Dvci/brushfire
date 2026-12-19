@@ -74,7 +74,8 @@ export function layout(root: ElementNode | null, canvas: Canvas, env: Env): Layo
   const place = (node: ElementNode, key: string, x: number, y: number, w: number) => {
     const d = paintNode(node, x, y, w, env, key)
     // A part taller than a whole column keeps what fits; what falls off the canvas is not painted.
-    const ops = d.ops.filter((op) => fits(bounds(op), canvas))
+    // A line of no length would be a dot-sized shape in Paint, which the next line drawn from that point would grab.
+    const ops = d.ops.filter((op) => fits(bounds(op), canvas) && !(op.kind === 'line' && op.x1 === op.x2 && op.y1 === op.y2))
     const hits = d.hits.filter((h) => h.y + h.h <= canvas.h - MARGIN)
     pages[pages.length - 1]!.parts.push({ key, statement: node.statementId, box: { x, y, w, h: d.h }, ops, hits })
     return d.h

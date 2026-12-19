@@ -1,6 +1,6 @@
 import type { ElementNode } from '@openuidev/lang-core'
 import { textWidth } from '../../layout/text.js'
-import type { Op } from '../../paint/ops.js'
+import type { Op, StrokeSize } from '../../paint/ops.js'
 import { lineHeight } from '../../paint/ops.js'
 import type { PaintColor } from '../../paint/palette.js'
 import { SERIES } from '../../paint/palette.js'
@@ -126,6 +126,22 @@ function xTicks(names: string[], frame: Frame, key: string, centers: number[]): 
       ),
     ]
   })
+}
+
+/**
+ * Lines through points, one op per straight run: points in a row on one line make a single line, and a point repeated
+ * makes none. Paint's Line tool turns a line of no length into a dot-sized shape that the next line would grab.
+ */
+export function polyline(key: string, points: [number, number][], color: PaintColor, stroke: StrokeSize): Op[] {
+  const round = points.map(([px, py]) => [Math.round(px), Math.round(py)] as [number, number])
+  const kept = round.filter((p, i) => i === 0 || p[0] !== round[i - 1]![0] || p[1] !== round[i - 1]![1])
+  const corners = kept.filter((p, i) => {
+    if (i === 0 || i === kept.length - 1) return true
+    const [ax, ay] = kept[i - 1]!
+    const [bx, by] = kept[i + 1]!
+    return (p[0] - ax) * (by - ay) - (p[1] - ay) * (bx - ax) !== 0
+  })
+  return corners.slice(1).map((p, i) => seg(key, corners[i]![0], corners[i]![1], p[0], p[1], color, stroke))
 }
 
 function verticalBars(node: ElementNode, x: number, y: number, w: number, key: string): Drawing {
@@ -259,15 +275,18 @@ function lines(node: ElementNode, x: number, y: number, w: number, key: string, 
   data.forEach((d, s) => {
     const color = SERIES[s % SERIES.length]!
     const pts = names.map((_, i) => [centers[i]!, frame.yOf(d.values[i] ?? 0)] as const)
-    for (let i = 1; i < pts.length; i++) {
-      const [ax, ay] = pts[i - 1]!
-      const [bx, by] = pts[i]!
-      if (stepped) {
-        ops.push(seg(`${key}/s${s}`, ax, ay, bx, ay, color, 3), seg(`${key}/s${s}`, bx, ay, bx, by, color, 3))
-      } else {
-        ops.push(seg(`${key}/s${s}`, ax, ay, bx, by, color, 3))
-      }
-    }
+    // A step line holds each value until the next point, then rises or falls to it.
+    const path: [number, number][] = stepped
+      ? pts.flatMap(([px, py], i) =>
+          i === 0
+            ? [[px, py]]
+            : [
+                [px, pts[i - 1]![1]],
+                [px, py],
+              ],
+        )
+      : pts.map(([px, py]) => [px, py])
+    ops.push(...polyline(`${key}/s${s}`, path, color, 3))
     if (area && s === 0 && pts.length > 1) {
       // The first series is filled down to zero with Paint's bucket, inside the shape its line, its two ends and
       // the zero line close. The pour starts under the highest point, half way down.

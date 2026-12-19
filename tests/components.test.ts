@@ -134,3 +134,32 @@ describe('clicking the painted gallery', () => {
     expect(texts(session.painted)).not.toContain('Inside the modal')
   })
 })
+
+describe('chart lines', () => {
+  it('make one line per straight run and none of no length, so the bucket stays inside a step area', async () => {
+    const { polyline } = await import('../src/render/components/charts.js')
+    const ops = polyline(
+      'k',
+      [
+        [0, 20],
+        [100, 20],
+        [100, 180],
+        [200, 180],
+        [200, 180],
+        [300, 180],
+        [300, 60],
+      ],
+      'Indigo',
+      3,
+    )
+    expect(ops.map((o) => (o.kind === 'line' ? [o.x1, o.y1, o.x2, o.y2] : []))).toEqual([
+      [0, 20, 100, 20],
+      [100, 20, 100, 180],
+      [100, 180, 300, 180],
+      [300, 180, 300, 60],
+    ])
+    const { answer, root } = evaluate('root = Stack([c])\nc = AreaChart(["a", "b", "c", "d"], [Series("t", [20, 180, 180, 60])], "step")\n')
+    const all = layout(root, canvas, envFor(answer)).pages[0]!.parts.flatMap((p) => p.ops)
+    expect(all.filter((o) => o.kind === 'line' && o.x1 === o.x2 && o.y1 === o.y2)).toEqual([])
+  })
+})

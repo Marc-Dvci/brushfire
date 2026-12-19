@@ -594,6 +594,8 @@ class Paint:
         self.commit()
 
     def line(self, x0: float, y0: float, x1: float, y1: float, *, color: str, stroke: int = 2) -> None:
+        if round(x0) == round(x1) and round(y0) == round(y1):
+            return  # Paint would make a dot-sized shape, and the next stroke from this point would grab it
         self.end_text()
         self.tool("Line")
         self.shape_style(True, False)
@@ -776,7 +778,7 @@ class Paint:
             elif font.casefold() > names[-1].casefold():
                 low = middle
             else:
-                return retry(pick, tries=3)
+                return bool(retry(pick, tries=3))
         return False
 
     def _text_box(self, timeout: float = 1.5) -> Any:
