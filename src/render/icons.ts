@@ -10,7 +10,10 @@ type Point = [number, number]
 type Glyph = { strokes: Point[][]; dots?: [number, number, number][] }
 
 function ring(cx: number, cy: number, r: number, n = 16): Point[] {
-  return Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos((i / n) * 2 * Math.PI), cy + r * Math.sin((i / n) * 2 * Math.PI)] as Point)
+  return Array.from(
+    { length: n + 1 },
+    (_, i) => [cx + r * Math.cos((i / n) * 2 * Math.PI), cy + r * Math.sin((i / n) * 2 * Math.PI)] as Point,
+  )
 }
 
 const GLYPHS: Record<string, Glyph> = {
@@ -398,37 +401,111 @@ const GLYPHS: Record<string, Glyph> = {
 
 /** Lucide names, and the words in them, mapped to a glyph. */
 const NAMES: Record<string, string> = {
-  clock: 'clock', timer: 'clock', alarm: 'clock', hourglass: 'clock', time: 'clock', watch: 'clock', history: 'clock',
-  thermometer: 'thermometer', temperature: 'thermometer',
-  flame: 'flame', fire: 'flame', hot: 'flame',
-  calendar: 'calendar', date: 'calendar', schedule: 'calendar',
-  utensils: 'utensils', fork: 'utensils', knife: 'utensils', chef: 'utensils', cooking: 'utensils', soup: 'utensils', salad: 'utensils', food: 'utensils', pizza: 'utensils', drumstick: 'utensils',
-  gift: 'gift', present: 'gift',
-  info: 'info', help: 'info',
-  alert: 'alert', warning: 'alert', triangle: 'alert', octagon: 'alert', siren: 'alert',
-  user: 'user', users: 'user', person: 'user', contact: 'user', baby: 'user',
-  home: 'home', house: 'home', building: 'home',
-  pin: 'pin', map: 'pin', location: 'pin', navigation: 'pin',
-  search: 'search', magnifier: 'search', zoom: 'search',
-  scale: 'weight', weight: 'weight', dumbbell: 'weight',
-  snowflake: 'snowflake', snow: 'snowflake', winter: 'snowflake',
-  sun: 'sun', sunny: 'sun',
-  leaf: 'leaf', sprout: 'leaf', plant: 'leaf', vegan: 'leaf', carrot: 'leaf', apple: 'leaf',
-  mail: 'mail', email: 'mail', envelope: 'mail', inbox: 'mail',
-  trophy: 'trophy', award: 'trophy', medal: 'trophy', crown: 'trophy',
-  book: 'book', library: 'book', notebook: 'book',
-  chart: 'chart', bar: 'chart', analytics: 'chart', activity: 'chart', gauge: 'chart',
-  lightbulb: 'bulb', bulb: 'bulb', idea: 'bulb', lamp: 'bulb',
-  cart: 'cart', shopping: 'cart', basket: 'cart', store: 'cart',
-  check: 'check', done: 'check', success: 'check',
-  x: 'x', close: 'x', cancel: 'x',
-  plus: 'plus', add: 'plus',
-  minus: 'minus', remove: 'minus',
+  clock: 'clock',
+  timer: 'clock',
+  alarm: 'clock',
+  hourglass: 'clock',
+  time: 'clock',
+  watch: 'clock',
+  history: 'clock',
+  thermometer: 'thermometer',
+  temperature: 'thermometer',
+  flame: 'flame',
+  fire: 'flame',
+  hot: 'flame',
+  calendar: 'calendar',
+  date: 'calendar',
+  schedule: 'calendar',
+  utensils: 'utensils',
+  fork: 'utensils',
+  knife: 'utensils',
+  chef: 'utensils',
+  cooking: 'utensils',
+  soup: 'utensils',
+  salad: 'utensils',
+  food: 'utensils',
+  pizza: 'utensils',
+  drumstick: 'utensils',
+  gift: 'gift',
+  present: 'gift',
+  info: 'info',
+  help: 'info',
+  alert: 'alert',
+  warning: 'alert',
+  triangle: 'alert',
+  octagon: 'alert',
+  siren: 'alert',
+  user: 'user',
+  users: 'user',
+  person: 'user',
+  contact: 'user',
+  baby: 'user',
+  home: 'home',
+  house: 'home',
+  building: 'home',
+  pin: 'pin',
+  map: 'pin',
+  location: 'pin',
+  navigation: 'pin',
+  search: 'search',
+  magnifier: 'search',
+  zoom: 'search',
+  scale: 'weight',
+  weight: 'weight',
+  dumbbell: 'weight',
+  snowflake: 'snowflake',
+  snow: 'snowflake',
+  winter: 'snowflake',
+  sun: 'sun',
+  sunny: 'sun',
+  leaf: 'leaf',
+  sprout: 'leaf',
+  plant: 'leaf',
+  vegan: 'leaf',
+  carrot: 'leaf',
+  apple: 'leaf',
+  mail: 'mail',
+  email: 'mail',
+  envelope: 'mail',
+  inbox: 'mail',
+  trophy: 'trophy',
+  award: 'trophy',
+  medal: 'trophy',
+  crown: 'trophy',
+  book: 'book',
+  library: 'book',
+  notebook: 'book',
+  chart: 'chart',
+  bar: 'chart',
+  analytics: 'chart',
+  activity: 'chart',
+  gauge: 'chart',
+  lightbulb: 'bulb',
+  bulb: 'bulb',
+  idea: 'bulb',
+  lamp: 'bulb',
+  cart: 'cart',
+  shopping: 'cart',
+  basket: 'cart',
+  store: 'cart',
+  check: 'check',
+  done: 'check',
+  success: 'check',
+  x: 'x',
+  close: 'x',
+  cancel: 'x',
+  plus: 'plus',
+  add: 'plus',
+  minus: 'minus',
+  remove: 'minus',
 }
 
 /** The glyph for an icon name: the whole name, else the first of its words that has one. */
 export function glyphFor(name: string): string | undefined {
-  const n = name.toLowerCase().replace(/^lucide[-:]/, '').replace(/icon$/, '')
+  const n = name
+    .toLowerCase()
+    .replace(/^lucide[-:]/, '')
+    .replace(/icon$/, '')
   if (NAMES[n]) return NAMES[n]
   for (const word of n.split(/[^a-z]+/)) if (NAMES[word]) return NAMES[word]
   return undefined
@@ -446,7 +523,17 @@ export function pictogram(name: string, x: number, y: number, size: number, colo
   // A dot is a short, thick pencil stroke: a shape that small would be too short a drag for Paint.
   for (const [u, v, r] of glyph.dots ?? []) {
     const [cx, cy] = at([u, v])
-    ops.push(mark(key, [[cx - 1, cy], [cx + 1, cy]], 'White', Math.max(3, Math.round(2 * r * size))))
+    ops.push(
+      mark(
+        key,
+        [
+          [cx - 1, cy],
+          [cx + 1, cy],
+        ],
+        'White',
+        Math.max(3, Math.round(2 * r * size)),
+      ),
+    )
   }
   return ops
 }

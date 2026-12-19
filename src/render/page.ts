@@ -106,7 +106,10 @@ function fits(b: Box, canvas: Canvas): boolean {
 /** The question, small and grey, across the top of the canvas. */
 export function header(question: string, canvas: Canvas): Op[] {
   if (!question.trim()) return []
-  return [label('header', MARGIN, MARGIN - 6, canvas.w - 2 * MARGIN, question.trim(), { size: 14, bold: true, color: THEME.muted }), seg('header', MARGIN, MARGIN + HEADER - 14, canvas.w - MARGIN, MARGIN + HEADER - 14, THEME.border)]
+  return [
+    label('header', MARGIN, MARGIN - 6, canvas.w - 2 * MARGIN, question.trim(), { size: 14, bold: true, color: THEME.muted }),
+    seg('header', MARGIN, MARGIN + HEADER - 14, canvas.w - MARGIN, MARGIN + HEADER - 14, THEME.border),
+  ]
 }
 
 /** Page buttons in the bottom-right corner when the answer needs more than one page. */

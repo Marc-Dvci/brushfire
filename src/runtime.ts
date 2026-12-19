@@ -23,7 +23,10 @@ export class Answer {
   private view: RendererView | null = null
   readonly outgoing: OutgoingAction[] = []
 
-  constructor(tools: ToolProviderInput = null, private readonly onOutgoing: (action: OutgoingAction) => void = () => {}) {
+  constructor(
+    tools: ToolProviderInput = null,
+    private readonly onOutgoing: (action: OutgoingAction) => void = () => {},
+  ) {
     this.runtime = createRendererRuntime({
       library: openuiLibrary,
       toolProvider: () => tools,

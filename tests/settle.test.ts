@@ -57,7 +57,8 @@ describe('reach', () => {
 })
 
 describe('settled', () => {
-  const program = 'root = Stack([title, chart])\ntitle = TextContent("Hi")\nchart = BarChart(labels, [s1])\nlabels = ["a"]\ns1 = Series("x", [1])\n'
+  const program =
+    'root = Stack([title, chart])\ntitle = TextContent("Hi")\nchart = BarChart(labels, [s1])\nlabels = ["a"]\ns1 = Series("x", [1])\n'
 
   it('settles everything once the answer has ended', () => {
     expect(settled(undefined, statements(''), ['x'], false)).toBe(true)

@@ -1,5 +1,5 @@
 import type { ElementNode } from '@openuidev/lang-core'
-import { fit, textWidth } from '../../layout/text.js'
+import { textWidth } from '../../layout/text.js'
 import type { Op, PaintShape, TextSize } from '../../paint/ops.js'
 import { lineHeight } from '../../paint/ops.js'
 import type { PaintColor } from '../../paint/palette.js'
@@ -42,7 +42,8 @@ const InlineHeader: Painter = (node, x, y, w, _env, key) =>
     2,
   )
 
-const Label: Painter = (node, x, y, w, _env, key) => paragraph(key, x, y, w, str(node.props.text), { size: 12, bold: true, color: THEME.text }, 2)
+const Label: Painter = (node, x, y, w, _env, key) =>
+  paragraph(key, x, y, w, str(node.props.text), { size: 12, bold: true, color: THEME.text }, 2)
 
 const Separator: Painter = (node, x, y, w, _env, key) => {
   if (node.props.orientation === 'vertical') return { h: 24, ops: [seg(key, x + w / 2, y, x + w / 2, y + 24, THEME.border)], hits: [] }
@@ -62,8 +63,7 @@ function callout(variant: string, title: string, description: string, x: number,
     2,
   )
   const h = inner.h + 2 * pad
-  const frame: Op[] =
-    variant === 'neutral' ? [rect(key, x, y, w, h, THEME.border)] : [rect(key, x, y, w, h, undefined, tone.fill)]
+  const frame: Op[] = variant === 'neutral' ? [rect(key, x, y, w, h, THEME.border)] : [rect(key, x, y, w, h, undefined, tone.fill)]
   return { h, ops: [...frame, rect(key, x, y, 6, h, undefined, tone.accent), ...inner.ops], hits: [] }
 }
 
@@ -88,7 +88,8 @@ const CodeBlock: Painter = (node, x, y, w, _env, key) => {
   const ops: Op[] = [rect(key, x, y, w, h, THEME.border), rect(key, x, y, 6, h, undefined, 'Blue-gray')]
   ops.push(label(key, x + pad + 6, y + 6, w - 2 * pad, str(node.props.language, 'code'), { size: 10, bold: true, color: THEME.muted }))
   lines.forEach((l, i) => {
-    if (l.trim()) ops.push(label(key, x + pad + 6, y + head + pad + i * lh, w - 2 * pad - 6, l, { size: 12, color: THEME.text, font: 'Consolas' }))
+    if (l.trim())
+      ops.push(label(key, x + pad + 6, y + head + pad + i * lh, w - 2 * pad - 6, l, { size: 12, color: THEME.text, font: 'Consolas' }))
   })
   return { h, ops, hits: [] }
 }
@@ -100,7 +101,16 @@ const MarkDownRenderer: Painter = (node, x, y, w, _env, key) => {
   const pad = framed ? 16 : 0
   const body = column(
     blocks.map((b) => (cy: number) => {
-      if (b.kind === 'heading') return paragraph(key, x + pad, cy, w - 2 * pad, b.text, { size: b.level <= 1 ? 20 : b.level === 2 ? 18 : 16, bold: true, color: THEME.text }, 3)
+      if (b.kind === 'heading')
+        return paragraph(
+          key,
+          x + pad,
+          cy,
+          w - 2 * pad,
+          b.text,
+          { size: b.level <= 1 ? 20 : b.level === 2 ? 18 : 16, bold: true, color: THEME.text },
+          3,
+        )
       if (b.kind === 'bullet' || b.kind === 'number') {
         const mark = b.kind === 'bullet' ? '•' : `${b.n}.`
         const indent = 22 + b.depth * 18
@@ -162,7 +172,17 @@ export function markdownBlocks(md: string): MdBlock[] {
       blocks.push({ kind: 'number', depth, n: Number(m[1]), text: plainMarkdown(m[2]!) })
     } else if (t.startsWith('|')) {
       flush()
-      if (!/^\|[\s:|-]+\|?$/.test(t)) blocks.push({ kind: 'text', text: plainMarkdown(t.replace(/^\||\|$/g, '').split('|').map((c) => c.trim()).join('   ')) })
+      if (!/^\|[\s:|-]+\|?$/.test(t))
+        blocks.push({
+          kind: 'text',
+          text: plainMarkdown(
+            t
+              .replace(/^\||\|$/g, '')
+              .split('|')
+              .map((c) => c.trim())
+              .join('   '),
+          ),
+        })
     } else if (t.startsWith('>')) {
       flush()
       blocks.push({ kind: 'text', text: plainMarkdown(t.replace(/^>\s?/, '')) })
@@ -201,13 +221,22 @@ export function tag(text: string, variant: string, size: string, x: number, y: n
   return {
     h: s.h,
     w,
-    ops: [round(key, x, y, w, s.h, undefined, tone.fill), label(key, x + s.pad, ty, w - 2 * s.pad + 4, text, { size: s.size, bold: true, color: tone.text })],
+    ops: [
+      round(key, x, y, w, s.h, undefined, tone.fill),
+      label(key, x + s.pad, ty, w - 2 * s.pad + 4, text, { size: s.size, bold: true, color: tone.text }),
+    ],
     hits: [],
   }
 }
 
 /** Lays out small things in rows, wrapping when a row is full. */
-export function flowRow(items: { w: number; draw: (x: number, y: number) => Drawing }[], x: number, y: number, w: number, gap = 8): Drawing {
+export function flowRow(
+  items: { w: number; draw: (x: number, y: number) => Drawing }[],
+  x: number,
+  y: number,
+  w: number,
+  gap = 8,
+): Drawing {
   const ops: Op[] = []
   const hits: Hit[] = []
   let cx = x
@@ -228,13 +257,17 @@ export function flowRow(items: { w: number; draw: (x: number, y: number) => Draw
   return { h: items.length ? cy - y + rowH : 0, ops, hits }
 }
 
-const Tag: Painter = (node, x, y, w, _env, key) => tag(str(node.props.text), str(node.props.variant, 'neutral'), str(node.props.size, 'md'), x, y, key, w)
+const Tag: Painter = (node, x, y, w, _env, key) =>
+  tag(str(node.props.text), str(node.props.variant, 'neutral'), str(node.props.size, 'md'), x, y, key, w)
 
 const TagBlock: Painter = (node, x, y, w, _env, key) => {
   const size = str(node.props.size, 'md')
   const tags = (Array.isArray(node.props.tags) ? node.props.tags : []).map((t) => str(t))
   return flowRow(
-    tags.map((t, i) => ({ w: Math.min(tagWidth(t, size), w), draw: (tx: number, ty: number) => tag(t, 'neutral', size, tx, ty, `${key}/${i}`, w) })),
+    tags.map((t, i) => ({
+      w: Math.min(tagWidth(t, size), w),
+      draw: (tx: number, ty: number) => tag(t, 'neutral', size, tx, ty, `${key}/${i}`, w),
+    })),
     x,
     y,
     w,
@@ -267,7 +300,10 @@ const ICON_SHAPES: Record<string, PaintShape> = {
 }
 
 export function icon(name: string, x: number, y: number, size: number, color: PaintColor, key: string): Op[] {
-  const n = name.toLowerCase().replace(/^lucide[-:]/, '').replace(/icon$/, '')
+  const n = name
+    .toLowerCase()
+    .replace(/^lucide[-:]/, '')
+    .replace(/icon$/, '')
   const shape = ICON_SHAPES[n]
   if (shape) return [{ kind: 'shape', key, name: shape, x, y, w: size, h: size, fill: color }]
   const drawn = pictogram(n, x, y, size, color, key)
@@ -277,12 +313,29 @@ export function icon(name: string, x: number, y: number, size: number, color: Pa
   // Any other icon: a disc with the name's first letter.
   const letter = (n.replace(/[^a-z0-9]/g, '')[0] ?? '?').toUpperCase()
   const ts: TextSize = size >= 32 ? 16 : size >= 24 ? 12 : 10
-  return [oval(key, x, y, size, size, undefined, color), line(key, x, y + (size - lineHeight(ts)) / 2, size, letter, { size: ts, bold: true, color: 'White' }, 'center')]
+  return [
+    oval(key, x, y, size, size, undefined, color),
+    line(key, x, y + (size - lineHeight(ts)) / 2, size, letter, { size: ts, bold: true, color: 'White' }, 'center'),
+  ]
 }
 
-const Icon: Painter = (node, x, y, _w, _env, key) => ({ h: 28, w: 28, ops: icon(str(node.props.name), x, y, 28, THEME.accent, key), hits: [] })
+const Icon: Painter = (node, x, y, _w, _env, key) => ({
+  h: 28,
+  w: 28,
+  ops: icon(str(node.props.name), x, y, 28, THEME.accent, key),
+  hits: [],
+})
 
-const ICON_TONES: Record<string, PaintColor> = { neutral: 'Gray', info: 'Turquoise', success: 'Green', warning: 'Orange', danger: 'Red', inverted: 'Black', filled: 'Indigo', soft: 'Lavender' }
+const ICON_TONES: Record<string, PaintColor> = {
+  neutral: 'Gray',
+  info: 'Turquoise',
+  success: 'Green',
+  warning: 'Orange',
+  danger: 'Red',
+  inverted: 'Black',
+  filled: 'Indigo',
+  soft: 'Lavender',
+}
 const ICON_SIZES: Record<string, number> = { xs: 16, s: 20, sm: 20, m: 28, md: 28, l: 36, lg: 36, xl: 44 }
 
 const IconText: Painter = (node, x, y, w, _env, key) => {
@@ -300,7 +353,11 @@ const IconText: Painter = (node, x, y, w, _env, key) => {
     vertical ? y + size + 8 : y,
     0,
   )
-  return { h: Math.max(vertical ? size + 8 + text.h : text.h, size), ops: [...icon(iconNode, x, y, size, tone, key), ...text.ops], hits: [] }
+  return {
+    h: Math.max(vertical ? size + 8 + text.h : text.h, size),
+    ops: [...icon(iconNode, x, y, size, tone, key), ...text.ops],
+    hits: [],
+  }
 }
 
 /** A picture: the fetched image when there is one, else a little landscape doodle with the alt text under it. */
@@ -325,7 +382,8 @@ const Image: Painter = (node, x, y, w, env, key) => {
   return picture(str(node.props.src), str(node.props.alt), x, y, pw, Math.round(pw * 0.6), env, key)
 }
 
-const ImageBlock: Painter = (node, x, y, w, env, key) => picture(str(node.props.src), str(node.props.alt), x, y, w, Math.round(Math.min(w * 0.56, 320)), env, key)
+const ImageBlock: Painter = (node, x, y, w, env, key) =>
+  picture(str(node.props.src), str(node.props.alt), x, y, w, Math.round(Math.min(w * 0.56, 320)), env, key)
 
 const ImageGallery: Painter = (node, x, y, w, env, key) => {
   const images = Array.isArray(node.props.images) ? (node.props.images as Record<string, unknown>[]) : []
@@ -334,7 +392,16 @@ const ImageGallery: Painter = (node, x, y, w, env, key) => {
   const ch = Math.round(cw * 0.66)
   const ops: Op[] = []
   images.slice(0, 9).forEach((img, i) => {
-    const d = picture(str(img.src), str(img.alt ?? img.details), x + (i % cols) * (cw + 10), y + Math.floor(i / cols) * (ch + 10), cw, ch, env, `${key}/${i}`)
+    const d = picture(
+      str(img.src),
+      str(img.alt ?? img.details),
+      x + (i % cols) * (cw + 10),
+      y + Math.floor(i / cols) * (ch + 10),
+      cw,
+      ch,
+      env,
+      `${key}/${i}`,
+    )
     ops.push(...d.ops)
   })
   const rows = Math.ceil(Math.min(images.length, 9) / cols)
@@ -367,7 +434,10 @@ function trend(t: unknown, x: number, y: number, key: string): { w: number; ops:
   const text = `${num(value)}%`
   return {
     w: 26 + textWidth(text, 14, true) + 8,
-    ops: [{ kind: 'shape', key, name: up ? 'Up arrow' : 'Down arrow', x, y: y + 4, w: 18, h: 20, fill: color }, line(key, x + 22, y + 2, 80, text, { size: 14, bold: true, color })],
+    ops: [
+      { kind: 'shape', key, name: up ? 'Up arrow' : 'Down arrow', x, y: y + 4, w: 18, h: 20, fill: color },
+      line(key, x + 22, y + 2, 80, text, { size: 14, bold: true, color }),
+    ],
   }
 }
 
@@ -393,7 +463,10 @@ const MetricIndicatorWithStrikethrough: Painter = (node, x, y, w, _env, key) => 
   let cx = x + vw + 16
   if (prev) {
     const pw = textWidth(prev, 16)
-    ops.push(line(key, cx, y + 12, pw, prev, { size: 16, color: THEME.muted }), seg(key, cx + 2, y + 12 + lineHeight(16) / 2 + 1, cx + pw + 6, y + 12 + lineHeight(16) / 2 + 1, THEME.muted, 1))
+    ops.push(
+      line(key, cx, y + 12, pw, prev, { size: 16, color: THEME.muted }),
+      seg(key, cx + 2, y + 12 + lineHeight(16) / 2 + 1, cx + pw + 6, y + 12 + lineHeight(16) / 2 + 1, THEME.muted, 1),
+    )
     cx += pw + 18
   }
   ops.push(...trend(node.props.trend, cx, y + 10, key).ops)
@@ -421,7 +494,9 @@ const EntityList: Painter = (node, x, y, w, _env, key) => {
     const right = str(r.right)
     const rw = Math.min(textWidth(right, size, r.bold) + 4, w / 2)
     ops.push(label(key, x, ry + 7, w - rw - 16, str(r.left), { size, bold: r.bold, color: THEME.text }))
-    ops.push(label(key, x + w - rw - 4, ry + 7, rw + 4, right, { size, bold: r.bold || r.rightVariant === 'number', color: THEME.text }, 'right'))
+    ops.push(
+      label(key, x + w - rw - 4, ry + 7, rw + 4, right, { size, bold: r.bold || r.rightVariant === 'number', color: THEME.text }, 'right'),
+    )
     if (i < rows.length - 1) ops.push(seg(key, x, ry + rowH, x + w, ry + rowH, THEME.border))
   })
   return { h: rows.length * rowH, ops, hits: [] }
@@ -438,7 +513,17 @@ const ListBlock: Painter = (node, x, y, w, env, key) => {
       const ops: Op[] = []
       if (numbered) {
         ops.push(oval(k, x, cy + 2, marker, marker, undefined, THEME.soft))
-        ops.push(line(k, x, cy + 2 + (marker - lineHeight(12)) / 2, marker, String(i + 1), { size: 12, bold: true, color: THEME.accent }, 'center'))
+        ops.push(
+          line(
+            k,
+            x,
+            cy + 2 + (marker - lineHeight(12)) / 2,
+            marker,
+            String(i + 1),
+            { size: 12, bold: true, color: THEME.accent },
+            'center',
+          ),
+        )
       } else {
         ops.push(...picture('', '', x, cy, marker + 10, marker + 10, env, k).ops)
       }
@@ -447,8 +532,12 @@ const ListBlock: Painter = (node, x, y, w, env, key) => {
       const aw = action ? textWidth(action, 12, true) + 28 : 0
       const text = column(
         [
-          (ty) => paragraph(k, tx, ty, w - (tx - x) - aw - 8, str(item.props.title), { size: small ? 12 : 14, bold: true, color: THEME.text }, 2),
-          (ty) => (item.props.subtitle ? paragraph(k, tx, ty, w - (tx - x) - aw - 8, str(item.props.subtitle), { size: 12, color: THEME.muted }, 3) : EMPTY),
+          (ty) =>
+            paragraph(k, tx, ty, w - (tx - x) - aw - 8, str(item.props.title), { size: small ? 12 : 14, bold: true, color: THEME.text }, 2),
+          (ty) =>
+            item.props.subtitle
+              ? paragraph(k, tx, ty, w - (tx - x) - aw - 8, str(item.props.subtitle), { size: 12, color: THEME.muted }, 3)
+              : EMPTY,
         ],
         cy,
         0,
@@ -456,7 +545,10 @@ const ListBlock: Painter = (node, x, y, w, env, key) => {
       const hits: Hit[] = []
       if (action) {
         const bx = x + w - aw
-        ops.push(round(k, bx, cy, aw, 30, THEME.accent, 'White'), line(k, bx, cy + 3, aw, action, { size: 12, bold: true, color: THEME.accent }, 'center'))
+        ops.push(
+          round(k, bx, cy, aw, 30, THEME.accent, 'White'),
+          line(k, bx, cy + 3, aw, action, { size: 12, bold: true, color: THEME.accent }, 'center'),
+        )
         hits.push({ x: bx, y: cy, w: aw, h: 30, key: k, kind: 'button', label: action, run: () => env.act(action, item.props.action) })
       }
       return { h: Math.max(text.h, marker + 4), ops: [...ops, ...text.ops], hits }
@@ -474,14 +566,21 @@ const Steps: Painter = (node, x, y, w, _env, key) => {
     const text = column(
       [
         (ty) => paragraph(k, x + r + 14, ty, w - r - 14, str(item.props.title), { size: 14, bold: true, color: THEME.text }, 2),
-        (ty) => (item.props.details ? paragraph(k, x + r + 14, ty, w - r - 14, str(item.props.details), { size: 12, color: THEME.muted }, 4) : EMPTY),
+        (ty) =>
+          item.props.details
+            ? paragraph(k, x + r + 14, ty, w - r - 14, str(item.props.details), { size: 12, color: THEME.muted }, 4)
+            : EMPTY,
       ],
       cy + 2,
       2,
     )
     return {
       h: Math.max(text.h + 2, r),
-      ops: [oval(k, x, cy, r, r, undefined, THEME.accent), line(k, x, cy + (r - lineHeight(12)) / 2, r, String(i + 1), { size: 12, bold: true, color: 'White' }, 'center'), ...text.ops],
+      ops: [
+        oval(k, x, cy, r, r, undefined, THEME.accent),
+        line(k, x, cy + (r - lineHeight(12)) / 2, r, String(i + 1), { size: 12, bold: true, color: 'White' }, 'center'),
+        ...text.ops,
+      ],
       hits: [],
     }
   })
@@ -495,12 +594,22 @@ const Steps: Painter = (node, x, y, w, _env, key) => {
 function imageText(node: ElementNode, x: number, y: number, w: number, env: Env, key: string, large: boolean): Drawing {
   const vertical = large || node.props.layout === 'vertical'
   const size = large ? Math.min(w, 320) : Math.max(32, Math.min(96, num(node.props.imageSize, 48)))
-  const pic = picture(str(node.props.src), '', x, y, vertical && large ? w : size, vertical && large ? Math.round(w * 0.5) : size, env, `${key}/img`)
+  const pic = picture(
+    str(node.props.src),
+    '',
+    x,
+    y,
+    vertical && large ? w : size,
+    vertical && large ? Math.round(w * 0.5) : size,
+    env,
+    `${key}/img`,
+  )
   const tx = vertical ? x : x + size + 12
   const tw = vertical ? w : w - size - 12
   const text = column(
     [
-      (cy) => paragraph(key, tx, cy, tw, str(node.props.title), { size: large ? 18 : 14, bold: node.props.bold !== false, color: THEME.text }, 2),
+      (cy) =>
+        paragraph(key, tx, cy, tw, str(node.props.title), { size: large ? 18 : 14, bold: node.props.bold !== false, color: THEME.text }, 2),
       (cy) => (node.props.subtitle ? paragraph(key, tx, cy, tw, str(node.props.subtitle), { size: 12, color: THEME.muted }, 3) : EMPTY),
     ],
     vertical ? y + pic.h + 8 : y,
@@ -515,8 +624,10 @@ const ImageTextLarge: Painter = (node, x, y, w, env, key) => imageText(node, x, 
 register({
   ImageText,
   ImageTextLarge,
-  StepsItem: (node, x, y, w, env, key) => Steps({ type: 'element', typeName: 'Steps', partial: false, props: { items: [node] } }, x, y, w, env, key),
-  ListItem: (node, x, y, w, env, key) => ListBlock({ type: 'element', typeName: 'ListBlock', partial: false, props: { items: [node] } }, x, y, w, env, key),
+  StepsItem: (node, x, y, w, env, key) =>
+    Steps({ type: 'element', typeName: 'Steps', partial: false, props: { items: [node] } }, x, y, w, env, key),
+  ListItem: (node, x, y, w, env, key) =>
+    ListBlock({ type: 'element', typeName: 'ListBlock', partial: false, props: { items: [node] } }, x, y, w, env, key),
   TextContent,
   CardHeader,
   InlineHeader,

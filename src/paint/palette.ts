@@ -31,15 +31,4 @@ export function hex(color: PaintColor): string {
 }
 
 /** Series colours for charts, in order, chosen to stay apart on Paint's palette. */
-export const SERIES: PaintColor[] = [
-  'Indigo',
-  'Orange',
-  'Green',
-  'Turquoise',
-  'Purple',
-  'Red',
-  'Gold',
-  'Brown',
-  'Blue-gray',
-  'Rose',
-]
+export const SERIES: PaintColor[] = ['Indigo', 'Orange', 'Green', 'Turquoise', 'Purple', 'Red', 'Gold', 'Brown', 'Blue-gray', 'Rose']

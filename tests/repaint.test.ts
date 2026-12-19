@@ -36,7 +36,9 @@ async function click(session: Session, kind: string, label: string | RegExp, at 
   await session.click(hit.x + hit.w * at, hit.y + hit.h / 2)
 }
 
-const turkey = loadRecording('turkey').chunks.map((c) => c[0]).join('')
+const turkey = loadRecording('turkey')
+  .chunks.map((c) => c[0])
+  .join('')
 
 describe('repaints after clicks', () => {
   it('leave the turkey planner as a fresh painting of the same state', async () => {

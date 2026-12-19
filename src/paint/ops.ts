@@ -6,9 +6,30 @@ import type { PaintColor } from './palette.js'
  * fill uses Fill (the bucket), pencil uses Pencil.
  */
 export type Op =
-  | { kind: 'rect' | 'round' | 'oval'; x: number; y: number; w: number; h: number; outline?: PaintColor; fill?: PaintColor; stroke?: StrokeSize; key: string }
+  | {
+      kind: 'rect' | 'round' | 'oval'
+      x: number
+      y: number
+      w: number
+      h: number
+      outline?: PaintColor
+      fill?: PaintColor
+      stroke?: StrokeSize
+      key: string
+    }
   | { kind: 'line'; x1: number; y1: number; x2: number; y2: number; color: PaintColor; stroke: StrokeSize; key: string }
-  | { kind: 'text'; x: number; y: number; w: number; text: string; size: TextSize; color: PaintColor; bold?: boolean; font?: Font; key: string }
+  | {
+      kind: 'text'
+      x: number
+      y: number
+      w: number
+      text: string
+      size: TextSize
+      color: PaintColor
+      bold?: boolean
+      font?: Font
+      key: string
+    }
   | { kind: 'fill'; x: number; y: number; color: PaintColor; key: string }
   | { kind: 'pencil'; points: [number, number][]; color: PaintColor; stroke?: number; key: string }
   | { kind: 'shape'; name: PaintShape; x: number; y: number; w: number; h: number; fill?: PaintColor; outline?: PaintColor; key: string }
@@ -96,7 +117,22 @@ export function union(boxes: Box[]): Box | null {
 
 /** Measured in Paint 11.2609: the height of one line of Segoe UI text at each size, in pixels. */
 const LINE_HEIGHTS: Record<TextSize, number> = {
-  8: 15, 9: 17, 10: 18, 11: 20, 12: 23, 14: 26, 16: 30, 18: 33, 20: 37, 22: 41, 24: 44, 26: 48, 28: 50, 36: 67, 48: 89, 72: 133,
+  8: 15,
+  9: 17,
+  10: 18,
+  11: 20,
+  12: 23,
+  14: 26,
+  16: 30,
+  18: 33,
+  20: 37,
+  22: 41,
+  24: 44,
+  26: 48,
+  28: 50,
+  36: 67,
+  48: 89,
+  72: 133,
 }
 
 export function lineHeight(size: TextSize): number {

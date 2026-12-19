@@ -105,7 +105,15 @@ async function draw(ctx: SKRSContext2D, op: Op, width: number, height: number): 
 }
 
 /** Paint's bucket: pours over the pixels that share the clicked pixel's colour, within a small tolerance. */
-export function flood(ctx: SKRSContext2D, x: number, y: number, rgb: readonly [number, number, number], width: number, height: number, tolerance = 40): void {
+export function flood(
+  ctx: SKRSContext2D,
+  x: number,
+  y: number,
+  rgb: readonly [number, number, number],
+  width: number,
+  height: number,
+  tolerance = 40,
+): void {
   if (x < 0 || y < 0 || x >= width || y >= height) return
   const image = ctx.getImageData(0, 0, width, height)
   const d = image.data
@@ -135,7 +143,8 @@ export function flood(ctx: SKRSContext2D, x: number, y: number, rgb: readonly [n
 }
 
 function shapePath(ctx: SKRSContext2D, name: PaintShape, x: number, y: number, w: number, h: number): void {
-  const poly = (pts: [number, number][]) => pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(x + px * w, y + py * h) : ctx.lineTo(x + px * w, y + py * h)))
+  const poly = (pts: [number, number][]) =>
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(x + px * w, y + py * h) : ctx.lineTo(x + px * w, y + py * h)))
   const star = (n: number, inner: number) =>
     poly(
       Array.from({ length: 2 * n }, (_, i) => {
@@ -160,38 +169,108 @@ function shapePath(ctx: SKRSContext2D, name: PaintShape, x: number, y: number, w
       star(6, 0.55)
       break
     case 'Lightning':
-      poly([[0.55, 0], [0.15, 0.55], [0.45, 0.55], [0.3, 1], [0.85, 0.4], [0.55, 0.4], [0.75, 0]])
+      poly([
+        [0.55, 0],
+        [0.15, 0.55],
+        [0.45, 0.55],
+        [0.3, 1],
+        [0.85, 0.4],
+        [0.55, 0.4],
+        [0.75, 0],
+      ])
       break
     case 'Right arrow':
-      poly([[0, 0.3], [0.55, 0.3], [0.55, 0], [1, 0.5], [0.55, 1], [0.55, 0.7], [0, 0.7]])
+      poly([
+        [0, 0.3],
+        [0.55, 0.3],
+        [0.55, 0],
+        [1, 0.5],
+        [0.55, 1],
+        [0.55, 0.7],
+        [0, 0.7],
+      ])
       break
     case 'Left arrow':
-      poly([[1, 0.3], [0.45, 0.3], [0.45, 0], [0, 0.5], [0.45, 1], [0.45, 0.7], [1, 0.7]])
+      poly([
+        [1, 0.3],
+        [0.45, 0.3],
+        [0.45, 0],
+        [0, 0.5],
+        [0.45, 1],
+        [0.45, 0.7],
+        [1, 0.7],
+      ])
       break
     case 'Up arrow':
-      poly([[0.3, 1], [0.3, 0.45], [0, 0.45], [0.5, 0], [1, 0.45], [0.7, 0.45], [0.7, 1]])
+      poly([
+        [0.3, 1],
+        [0.3, 0.45],
+        [0, 0.45],
+        [0.5, 0],
+        [1, 0.45],
+        [0.7, 0.45],
+        [0.7, 1],
+      ])
       break
     case 'Down arrow':
-      poly([[0.3, 0], [0.3, 0.55], [0, 0.55], [0.5, 1], [1, 0.55], [0.7, 0.55], [0.7, 0]])
+      poly([
+        [0.3, 0],
+        [0.3, 0.55],
+        [0, 0.55],
+        [0.5, 1],
+        [1, 0.55],
+        [0.7, 0.55],
+        [0.7, 0],
+      ])
       break
     case 'Triangle':
-      poly([[0.5, 0], [1, 1], [0, 1]])
+      poly([
+        [0.5, 0],
+        [1, 1],
+        [0, 1],
+      ])
       break
     case 'Right triangle':
-      poly([[0, 0], [1, 1], [0, 1]])
+      poly([
+        [0, 0],
+        [1, 1],
+        [0, 1],
+      ])
       break
     case 'Diamond':
-      poly([[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]])
+      poly([
+        [0.5, 0],
+        [1, 0.5],
+        [0.5, 1],
+        [0, 0.5],
+      ])
       break
     case 'Pentagon':
-      poly([[0.5, 0], [1, 0.38], [0.81, 1], [0.19, 1], [0, 0.38]])
+      poly([
+        [0.5, 0],
+        [1, 0.38],
+        [0.81, 1],
+        [0.19, 1],
+        [0, 0.38],
+      ])
       break
     case 'Hexagon':
-      poly([[0.25, 0], [0.75, 0], [1, 0.5], [0.75, 1], [0.25, 1], [0, 0.5]])
+      poly([
+        [0.25, 0],
+        [0.75, 0],
+        [1, 0.5],
+        [0.75, 1],
+        [0.25, 1],
+        [0, 0.5],
+      ])
       break
     default:
       ctx.roundRect(x, y, w, h * 0.8, Math.min(w, h) * 0.2)
-      poly([[0.25, 0.8], [0.2, 1], [0.45, 0.8]])
+      poly([
+        [0.25, 0.8],
+        [0.2, 1],
+        [0.45, 0.8],
+      ])
   }
   ctx.closePath()
 }

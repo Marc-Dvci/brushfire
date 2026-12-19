@@ -33,7 +33,12 @@ export function findKey(env: NodeJS.ProcessEnv = process.env, home = homedir()):
 export class ModelError extends Error {}
 
 /** Streams a chat completion (OpenAI-compatible SSE) and yields the text as it arrives. */
-export async function* stream(config: ModelConfig, messages: ChatMessage[], signal?: AbortSignal, fetcher: typeof fetch = fetch): AsyncGenerator<string> {
+export async function* stream(
+  config: ModelConfig,
+  messages: ChatMessage[],
+  signal?: AbortSignal,
+  fetcher: typeof fetch = fetch,
+): AsyncGenerator<string> {
   const response = await fetcher(`${config.baseUrl.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${config.key}`, 'Content-Type': 'application/json', 'User-Agent': 'brushfire/1.0' },
@@ -42,7 +47,11 @@ export async function* stream(config: ModelConfig, messages: ChatMessage[], sign
   })
   if (!response.ok || !response.body) {
     const detail = await response.text().catch(() => '')
-    throw new ModelError(response.status === 401 ? 'The OpenUI Gateway refused the key (HTTP 401).' : `The model service answered HTTP ${response.status}: ${detail.slice(0, 300)}`)
+    throw new ModelError(
+      response.status === 401
+        ? 'The OpenUI Gateway refused the key (HTTP 401).'
+        : `The model service answered HTTP ${response.status}: ${detail.slice(0, 300)}`,
+    )
   }
   const decoder = new TextDecoder()
   let buffer = ''

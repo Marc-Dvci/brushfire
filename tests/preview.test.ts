@@ -12,8 +12,22 @@ import { paintNode } from '../src/render/registry.js'
 import { texts } from './helpers.js'
 
 const SHAPES: PaintShape[] = [
-  'Heart', 'Five-point star', 'Four-point star', 'Six-point star', 'Lightning', 'Right arrow', 'Left arrow', 'Up arrow',
-  'Down arrow', 'Triangle', 'Right triangle', 'Diamond', 'Pentagon', 'Hexagon', 'Cloud callout', 'Oval callout',
+  'Heart',
+  'Five-point star',
+  'Four-point star',
+  'Six-point star',
+  'Lightning',
+  'Right arrow',
+  'Left arrow',
+  'Up arrow',
+  'Down arrow',
+  'Triangle',
+  'Right triangle',
+  'Diamond',
+  'Pentagon',
+  'Hexagon',
+  'Cloud callout',
+  'Oval callout',
   'Rounded rectangular callout',
 ]
 
@@ -24,7 +38,17 @@ function at(data: Uint8ClampedArray, w: number, x: number, y: number): number[] 
 
 describe('the preview', () => {
   it("draws each of Paint's gallery shapes, filled", async () => {
-    const ops: Op[] = SHAPES.map((name, i) => ({ kind: 'shape', key: name, name, x: 10 + i * 60, y: 10, w: 50, h: 50, fill: 'Red', outline: 'Black' }))
+    const ops: Op[] = SHAPES.map((name, i) => ({
+      kind: 'shape',
+      key: name,
+      name,
+      x: 10 + i * 60,
+      y: 10,
+      w: 50,
+      h: 50,
+      fill: 'Red',
+      outline: 'Black',
+    }))
     const data = await pixels(ops, 1100, 80)
     SHAPES.forEach((name, i) => {
       // The middle of each shape (the lower middle for the heart and the arrows pointing up) is red.
@@ -34,7 +58,7 @@ describe('the preview', () => {
     })
   })
 
-  it("pours the bucket like Paint: over the clicked colour, up to the outline", async () => {
+  it('pours the bucket like Paint: over the clicked colour, up to the outline', async () => {
     const ops: Op[] = [
       { kind: 'rect', key: 'r', x: 10, y: 10, w: 40, h: 40, outline: 'Black', stroke: 1 },
       { kind: 'fill', key: 'r', x: 30, y: 30, color: 'Gold' },
@@ -77,8 +101,20 @@ describe('pictograms', () => {
 
 describe('a component Brushfire does not know', () => {
   it('is drawn as a labelled box, never left out', () => {
-    const node = { type: 'element', typeName: 'Sparkler', partial: false, props: { title: 'Bright', count: 3, on: true } } as unknown as ElementNode
-    const env = { ui: newUiState(), streaming: false, pictures: new Map(), field: () => ({ value: undefined, set: () => {} }), act: async () => {}, changed: () => {} }
+    const node = {
+      type: 'element',
+      typeName: 'Sparkler',
+      partial: false,
+      props: { title: 'Bright', count: 3, on: true },
+    } as unknown as ElementNode
+    const env = {
+      ui: newUiState(),
+      streaming: false,
+      pictures: new Map(),
+      field: () => ({ value: undefined, set: () => {} }),
+      act: async () => {},
+      changed: () => {},
+    }
     const d = paintNode(node, 20, 20, 400, env, 'k')
     expect(d.h).toBe(44)
     expect(texts(d.ops)).toEqual(['Sparkler: Bright · 3'])

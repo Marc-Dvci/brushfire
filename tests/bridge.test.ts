@@ -28,7 +28,15 @@ describe('the Paint driver, as a child process', () => {
 
   it('turns a refused request into a DriverError that says how far the draw got', async () => {
     const hand = new PaintHand(fake)
-    const failure = await hand.draw([{ kind: 'fill', key: 'a', x: 1, y: 2, color: 'Gold' }, { kind: 'fill', key: 'pause', x: 1, y: 2, color: 'Gold' }], false).catch((e) => e)
+    const failure = await hand
+      .draw(
+        [
+          { kind: 'fill', key: 'a', x: 1, y: 2, color: 'Gold' },
+          { kind: 'fill', key: 'pause', x: 1, y: 2, color: 'Gold' },
+        ],
+        false,
+      )
+      .catch((e) => e)
     expect(failure).toBeInstanceOf(DriverError)
     expect(failure).toMatchObject({ code: 'user_active', done: 1 })
     await hand.close()

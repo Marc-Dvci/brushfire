@@ -6,8 +6,16 @@ import '../src/render/components/index.js'
 import type { Session } from '../src/session.js'
 import { fixture, painted, texts } from './helpers.js'
 
-const env = { ui: newUiState(), streaming: false, pictures: new Map(), field: () => ({ value: undefined, set: () => {} }), act: async () => {}, changed: () => {} }
-const el = (typeName: string, props: Record<string, unknown>): ElementNode => ({ type: 'element', typeName, partial: false, props }) as unknown as ElementNode
+const env = {
+  ui: newUiState(),
+  streaming: false,
+  pictures: new Map(),
+  field: () => ({ value: undefined, set: () => {} }),
+  act: async () => {},
+  changed: () => {},
+}
+const el = (typeName: string, props: Record<string, unknown>): ElementNode =>
+  ({ type: 'element', typeName, partial: false, props }) as unknown as ElementNode
 
 describe('a part that belongs inside another, given on its own', () => {
   const cases: [string, Record<string, unknown>, string][] = [
@@ -84,7 +92,7 @@ describe('more of the gallery, clicked', () => {
     expect(texts(session.painted)).toContain('2026-12-25')
   })
 
-  it("closes the Modal with its X", async () => {
+  it('closes the Modal with its X', async () => {
     const { session } = await painted(fixture('gallery.oui'), 'Every component')
     await page(session, 4)
     const x = await hit(session, 'close', 'Close')

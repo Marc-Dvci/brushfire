@@ -65,7 +65,13 @@ describe('the user and the pen', () => {
     const hand = new Shy()
     const lines: string[] = []
     const waits: number[] = []
-    const session = new Session({ hand, source: chunks(planner), system: 's', log: (l) => lines.push(l), sleep: async (ms) => void waits.push(ms) })
+    const session = new Session({
+      hand,
+      source: chunks(planner),
+      system: 's',
+      log: (l) => lines.push(l),
+      sleep: async (ms) => void waits.push(ms),
+    })
     await session.open()
     await session.ask('Q')
     expect(lines).toContain('Paused: the user is using the mouse or keyboard.')

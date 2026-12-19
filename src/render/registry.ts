@@ -33,7 +33,10 @@ function unknown(node: ElementNode, x: number, y: number, w: number, key: string
   const h = 44
   return {
     h,
-    ops: [rect(key, x, y, w, h, THEME.border), label(key, x + 12, y + 9, w - 24, `${node.typeName}${text ? ': ' + text : ''}`, { size: 14, color: THEME.muted })],
+    ops: [
+      rect(key, x, y, w, h, THEME.border),
+      label(key, x + 12, y + 9, w - 24, `${node.typeName}${text ? ': ' + text : ''}`, { size: 14, color: THEME.muted }),
+    ],
     hits: [],
   }
 }

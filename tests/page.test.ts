@@ -25,7 +25,9 @@ describe('layout', () => {
 
   it('starts a new page when no column has room', () => {
     const parts = Array.from({ length: 12 }, (_, i) => `p${i}`)
-    const program = `root = Stack([${parts.join(', ')}])\n` + parts.map((p) => `${p} = Card([TextContent("${'Long line of text. '.repeat(30)}")])`).join('\n')
+    const program =
+      `root = Stack([${parts.join(', ')}])\n` +
+      parts.map((p) => `${p} = Card([TextContent("${'Long line of text. '.repeat(30)}")])`).join('\n')
     const { answer, root } = evaluate(program)
     const l = layout(root, canvas, envFor(answer))
     expect(l.pages.length).toBeGreaterThan(1)
@@ -43,7 +45,8 @@ describe('layout', () => {
   })
 
   it('lets a title that opens the answer span the page, with the parts below it', () => {
-    const program = 'root = Stack([t, a, b])\nt = TextContent("Christmas planner", "large-heavy")\na = TextContent("One")\nb = TextContent("Two")\n'
+    const program =
+      'root = Stack([t, a, b])\nt = TextContent("Christmas planner", "large-heavy")\na = TextContent("One")\nb = TextContent("Two")\n'
     const { answer, root } = evaluate(program)
     const [title, a, b] = layout(root, canvas, envFor(answer)).pages[0]!.parts
     expect(title!.box.w).toBe(canvas.w - 2 * MARGIN)

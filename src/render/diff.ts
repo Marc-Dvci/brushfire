@@ -180,7 +180,7 @@ export function touches(op: Op, area: Box): boolean {
   const b = bounds(op)
   if (!intersects(b, area)) return false
   if (!outlineOnly(op)) return true
-  const t = (op.kind === 'line' ? 1 : (op as { stroke?: number }).stroke ?? 1) + 2
+  const t = (op.kind === 'line' ? 1 : ((op as { stroke?: number }).stroke ?? 1)) + 2
   const edges: Box[] = [
     { x: b.x, y: b.y, w: b.w, h: t },
     { x: b.x, y: b.y + b.h - t, w: b.w, h: t },

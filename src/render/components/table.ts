@@ -30,7 +30,11 @@ export function columnWidths(columns: { label: string; cells: string[] }[], widt
 const Table: Painter = (node, x, y, w, env, key) => {
   const cols: Column[] = children(node.props.columns).map((c) => {
     const data = Array.isArray(c.props.data) ? (c.props.data as unknown[]) : c.props.data === undefined ? [] : [c.props.data]
-    return { label: str(c.props.label), cells: data, numeric: c.props.type === 'number' || (data.length > 0 && data.every((d) => typeof d === 'number')) }
+    return {
+      label: str(c.props.label),
+      cells: data,
+      numeric: c.props.type === 'number' || (data.length > 0 && data.every((d) => typeof d === 'number')),
+    }
   })
   if (!cols.length) return EMPTY
   const pad = 10
@@ -47,7 +51,9 @@ const Table: Painter = (node, x, y, w, env, key) => {
   const hits: Hit[] = []
   let cx = x
   cols.forEach((c, i) => {
-    ops.push(label(key, cx + pad, y + 8, widths[i]! - 2 * pad, c.label, { size: 14, bold: true, color: THEME.text }, c.numeric ? 'right' : 'left'))
+    ops.push(
+      label(key, cx + pad, y + 8, widths[i]! - 2 * pad, c.label, { size: 14, bold: true, color: THEME.text }, c.numeric ? 'right' : 'left'),
+    )
     cx += widths[i]!
   })
   let ry = y + headH
@@ -64,7 +70,9 @@ const Table: Painter = (node, x, y, w, env, key) => {
         hits.push(...d.hits)
         rowH = Math.max(rowH, d.h + 12)
       } else if (cell !== undefined && cell !== null) {
-        rowOps.push(label(k, cx + pad, ry + 7, widths[i]! - 2 * pad, str(cell), { size: 14, color: THEME.text }, c.numeric ? 'right' : 'left'))
+        rowOps.push(
+          label(k, cx + pad, ry + 7, widths[i]! - 2 * pad, str(cell), { size: 14, color: THEME.text }, c.numeric ? 'right' : 'left'),
+        )
       }
       cx += widths[i]!
     })
@@ -81,5 +89,9 @@ const Table: Painter = (node, x, y, w, env, key) => {
 
 register({
   Table,
-  Col: (n, x, y, w, _e, key) => ({ h: lineHeight(14), ops: [label(key, x, y, w, str(n.props.label), { size: 14, bold: true, color: THEME.text })], hits: [] }),
+  Col: (n, x, y, w, _e, key) => ({
+    h: lineHeight(14),
+    ops: [label(key, x, y, w, str(n.props.label), { size: 14, bold: true, color: THEME.text })],
+    hits: [],
+  }),
 })

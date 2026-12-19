@@ -19,7 +19,15 @@ export interface TextStyle {
  * the measured font widths, and typed left-aligned: Paint centres a line in the box it first opens (about ten
  * characters wide, whatever the width asked for), so its own alignment would put short text in the wrong place.
  */
-export function line(key: string, x: number, y: number, w: number, text: string, style: TextStyle, align: 'left' | 'center' | 'right' = 'left'): Op {
+export function line(
+  key: string,
+  x: number,
+  y: number,
+  w: number,
+  text: string,
+  style: TextStyle,
+  align: 'left' | 'center' | 'right' = 'left',
+): Op {
   const ink = textWidth(text, style.size, style.bold, style.font)
   const left = align === 'center' ? x + (w - ink) / 2 : align === 'right' ? x + w - ink : x
   return {
@@ -61,20 +69,82 @@ export function paragraph(
 }
 
 /** A single line cut to the width, with an ellipsis when cut. */
-export function label(key: string, x: number, y: number, w: number, text: string, style: TextStyle, align: 'left' | 'center' | 'right' = 'left'): Op {
+export function label(
+  key: string,
+  x: number,
+  y: number,
+  w: number,
+  text: string,
+  style: TextStyle,
+  align: 'left' | 'center' | 'right' = 'left',
+): Op {
   return line(key, x, y, w, fit(text, w, style.size, style.bold, style.font), style, align)
 }
 
-export function rect(key: string, x: number, y: number, w: number, h: number, outline?: PaintColor, fill?: PaintColor, stroke: StrokeSize = 1): Op {
-  return { kind: 'rect', key, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), ...(outline ? { outline, stroke } : {}), ...(fill ? { fill } : {}) }
+export function rect(
+  key: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  outline?: PaintColor,
+  fill?: PaintColor,
+  stroke: StrokeSize = 1,
+): Op {
+  return {
+    kind: 'rect',
+    key,
+    x: Math.round(x),
+    y: Math.round(y),
+    w: Math.round(w),
+    h: Math.round(h),
+    ...(outline ? { outline, stroke } : {}),
+    ...(fill ? { fill } : {}),
+  }
 }
 
-export function round(key: string, x: number, y: number, w: number, h: number, outline?: PaintColor, fill?: PaintColor, stroke: StrokeSize = 1): Op {
-  return { kind: 'round', key, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), ...(outline ? { outline, stroke } : {}), ...(fill ? { fill } : {}) }
+export function round(
+  key: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  outline?: PaintColor,
+  fill?: PaintColor,
+  stroke: StrokeSize = 1,
+): Op {
+  return {
+    kind: 'round',
+    key,
+    x: Math.round(x),
+    y: Math.round(y),
+    w: Math.round(w),
+    h: Math.round(h),
+    ...(outline ? { outline, stroke } : {}),
+    ...(fill ? { fill } : {}),
+  }
 }
 
-export function oval(key: string, x: number, y: number, w: number, h: number, outline?: PaintColor, fill?: PaintColor, stroke: StrokeSize = 1): Op {
-  return { kind: 'oval', key, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), ...(outline ? { outline, stroke } : {}), ...(fill ? { fill } : {}) }
+export function oval(
+  key: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  outline?: PaintColor,
+  fill?: PaintColor,
+  stroke: StrokeSize = 1,
+): Op {
+  return {
+    kind: 'oval',
+    key,
+    x: Math.round(x),
+    y: Math.round(y),
+    w: Math.round(w),
+    h: Math.round(h),
+    ...(outline ? { outline, stroke } : {}),
+    ...(fill ? { fill } : {}),
+  }
 }
 
 export function seg(key: string, x1: number, y1: number, x2: number, y2: number, color: PaintColor, stroke: StrokeSize = 1): Op {
@@ -90,7 +160,13 @@ export function bucket(key: string, x: number, y: number, color: PaintColor): Op
  * shape to set down, about ten times faster than lines with the Line tool.
  */
 export function mark(key: string, points: [number, number][], color: PaintColor, stroke = 1): Op {
-  return { kind: 'pencil', key, points: points.map(([px, py]) => [Math.round(px), Math.round(py)] as [number, number]), color, ...(stroke !== 1 ? { stroke } : {}) }
+  return {
+    kind: 'pencil',
+    key,
+    points: points.map(([px, py]) => [Math.round(px), Math.round(py)] as [number, number]),
+    color,
+    ...(stroke !== 1 ? { stroke } : {}),
+  }
 }
 
 /** A tick, in one pencil stroke. */
@@ -110,7 +186,14 @@ export function tick(key: string, x: number, y: number, size: number, color: Pai
 }
 
 /** A small chevron, in one pencil stroke. */
-export function chevron(key: string, cx: number, cy: number, color: PaintColor, dir: 'down' | 'right' | 'left' | 'up' = 'down', size = 6): Op[] {
+export function chevron(
+  key: string,
+  cx: number,
+  cy: number,
+  color: PaintColor,
+  dir: 'down' | 'right' | 'left' | 'up' = 'down',
+  size = 6,
+): Op[] {
   const s = size
   const points: Record<typeof dir, [number, number][]> = {
     down: [

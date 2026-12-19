@@ -26,7 +26,11 @@ export function loadRecording(name: string, folder = EXAMPLES): Recording {
 }
 
 /** Plays a recording back at its own pace (`speed` 2 = twice as fast, 0 = at once). */
-export async function* replay(recording: Recording, speed = 1, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))): AsyncGenerator<string> {
+export async function* replay(
+  recording: Recording,
+  speed = 1,
+  sleep = (ms: number) => new Promise((r) => setTimeout(r, ms)),
+): AsyncGenerator<string> {
   let clock = 0
   for (const [text, at] of recording.chunks) {
     if (speed > 0 && at > clock) await sleep((at - clock) / speed)

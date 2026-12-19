@@ -31,7 +31,8 @@ async function all(source: AsyncIterable<string>): Promise<string> {
 describe('the model, streamed', () => {
   it('yields the text of each event, across chunk boundaries, and stops at [DONE]', async () => {
     const event = (text: string) => `data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n`
-    const whole = event('root = ') + ': keep-alive\n' + event('Stack([])') + 'data: {broken\n' + event('\n') + 'data: [DONE]\n' + event('late')
+    const whole =
+      event('root = ') + ': keep-alive\n' + event('Stack([])') + 'data: {broken\n' + event('\n') + 'data: [DONE]\n' + event('late')
     const parts = [whole.slice(0, 17), whole.slice(17, 60), whole.slice(60)]
     expect(await all(stream(config, [{ role: 'user', content: 'Q' }], undefined, sse(parts)))).toBe('root = Stack([])\n')
   })
@@ -82,7 +83,16 @@ describe('recorded answers', () => {
   })
 
   it('play back at their own pace, faster on request, or at once', async () => {
-    const recording: Recording = { question: 'Q', model: 'm', recorded: '2026-12-19', chunks: [['a', 100], ['b', 300], ['c', 300]] }
+    const recording: Recording = {
+      question: 'Q',
+      model: 'm',
+      recorded: '2026-12-19',
+      chunks: [
+        ['a', 100],
+        ['b', 300],
+        ['c', 300],
+      ],
+    }
     const waits: number[] = []
     const sleep = async (ms: number) => void waits.push(ms)
     expect(await all(replay(recording, 1, sleep))).toBe('abc')
@@ -99,7 +109,12 @@ describe('recorded answers', () => {
     const { Answer } = await import('../src/runtime.js')
     for (const name of listRecordings()) {
       const answer = new Answer()
-      const root = answer.update(loadRecording(name).chunks.map((c) => c[0]).join(''), true)
+      const root = answer.update(
+        loadRecording(name)
+          .chunks.map((c) => c[0])
+          .join(''),
+        true,
+      )
       expect(root, name).not.toBeNull()
       expect(answer.parse()?.meta.errors ?? [], name).toEqual([])
     }

@@ -67,17 +67,24 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   } else {
     const key = findKey()
     if (!key) {
-      console.error('No key for the OpenUI Gateway. Run `npx @openuidev/cli@latest generate-api-key`, or set THESYS_API_KEY. Try `--replay turkey` with no key.')
+      console.error(
+        'No key for the OpenUI Gateway. Run `npx @openuidev/cli@latest generate-api-key`, or set THESYS_API_KEY. Try `--replay turkey` with no key.',
+      )
       return 2
     }
     const model = values.model ?? DEFAULT_MODEL
     source = (messages) => stream({ baseUrl: GATEWAY, model, key }, messages)
   }
   const size = values.size?.match(/^(\d+)x(\d+)$/)
-  const hand: Hand = values.preview ? new MemoryHand(size ? { width: Number(size[1]), height: Number(size[2]) } : undefined) : new PaintHand()
+  const hand: Hand = values.preview
+    ? new MemoryHand(size ? { width: Number(size[1]), height: Number(size[2]) } : undefined)
+    : new PaintHand()
   const session = new Session({ hand, source, system: systemPrompt(), strict: values.strict ?? false, log: (l) => console.log(l) })
   try {
-    await session.open({ ...(size ? { width: Number(size[1]), height: Number(size[2]) } : {}), ...(values.pace ? { pace: Number(values.pace) } : {}) })
+    await session.open({
+      ...(size ? { width: Number(size[1]), height: Number(size[2]) } : {}),
+      ...(values.pace ? { pace: Number(values.pace) } : {}),
+    })
     const turn = await session.ask(question)
     if (values.preview) {
       writeFileSync(values.preview, await (hand as MemoryHand).png())

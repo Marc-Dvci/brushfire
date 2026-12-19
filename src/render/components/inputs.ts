@@ -24,7 +24,17 @@ export function buttonWidth(node: ElementNode): number {
   return Math.ceil(textWidth(str(node.props.label), s.size, true)) + 2 * s.pad
 }
 
-export function button(text: string, variant: string, destructive: boolean, size: string, x: number, y: number, w: number, key: string, run: Hit['run']): Drawing {
+export function button(
+  text: string,
+  variant: string,
+  destructive: boolean,
+  size: string,
+  x: number,
+  y: number,
+  w: number,
+  key: string,
+  run: Hit['run'],
+): Drawing {
   const s = BUTTON_SIZES[size] ?? BUTTON_SIZES.medium!
   const tone: PaintColor = destructive ? THEME.danger : THEME.accent
   const ops: Op[] = []
@@ -44,7 +54,17 @@ export function button(text: string, variant: string, destructive: boolean, size
 const Button: Painter = (node, x, y, w, env, key) => {
   const text = str(node.props.label)
   const bw = Math.min(buttonWidth(node), w)
-  return button(text, str(node.props.variant, 'primary'), node.props.type === 'destructive', str(node.props.size, 'medium'), x, y, bw, key, () => env.act(text, node.props.action))
+  return button(
+    text,
+    str(node.props.variant, 'primary'),
+    node.props.type === 'destructive',
+    str(node.props.size, 'medium'),
+    x,
+    y,
+    bw,
+    key,
+    () => env.act(text, node.props.action),
+  )
 }
 
 const Buttons: Painter = (node, x, y, w, env, key) => {
@@ -64,7 +84,10 @@ const IconButton: Painter = (node, x, y, _w, env, key) => {
   const variant = str(node.props.variant, 'primary')
   const fill: PaintColor | undefined = variant === 'primary' ? THEME.accent : undefined
   const ink: PaintColor = variant === 'primary' ? 'White' : THEME.accent
-  const shape = node.props.shape === 'circle' ? oval(key, x, y, s.h, s.h, variant === 'secondary' ? THEME.accent : undefined, fill) : round(key, x, y, s.h, s.h, variant === 'secondary' ? THEME.accent : undefined, fill)
+  const shape =
+    node.props.shape === 'circle'
+      ? oval(key, x, y, s.h, s.h, variant === 'secondary' ? THEME.accent : undefined, fill)
+      : round(key, x, y, s.h, s.h, variant === 'secondary' ? THEME.accent : undefined, fill)
   const name = isElement(node.props.icon) ? str(node.props.icon.props.name) : str(node.props.icon)
   const pad = Math.round(s.h * 0.25)
   const text = str(node.props.name, name)
@@ -116,7 +139,13 @@ function textField(node: ElementNode, kind: string, rows: number, x: number, y: 
     ops,
     hits: [
       {
-        x, y, w, h, key, kind: 'input', label: str(node.props.name),
+        x,
+        y,
+        w,
+        h,
+        key,
+        kind: 'input',
+        label: str(node.props.name),
         input: { x: x + 12, y: y + 9, w: w - 24, size, multiline: rows > 1, set: (v) => field.set(v) },
       },
     ],
@@ -124,15 +153,31 @@ function textField(node: ElementNode, kind: string, rows: number, x: number, y: 
 }
 
 const Input: Painter = (node, x, y, w, env, key) => textField(node, 'Input', 1, x, y, w, env, key)
-const TextArea: Painter = (node, x, y, w, env, key) => textField(node, 'TextArea', Math.max(2, Math.min(8, num(node.props.rows, 3))), x, y, w, env, key)
+const TextArea: Painter = (node, x, y, w, env, key) =>
+  textField(node, 'TextArea', Math.max(2, Math.min(8, num(node.props.rows, 3))), x, y, w, env, key)
 
 const DatePicker: Painter = (node, x, y, w, env, key) => {
   const field = env.field<unknown>(str(node.props.name), 'DatePicker', node.props.value)
   const v = field.value
-  const text = Array.isArray(v) ? v.map((d) => str(d)).join(' – ') : v && typeof v === 'object' ? Object.values(v as object).map((d) => str(d)).join(' – ') : str(v)
+  const text = Array.isArray(v)
+    ? v.map((d) => str(d)).join(' – ')
+    : v && typeof v === 'object'
+      ? Object.values(v as object)
+          .map((d) => str(d))
+          .join(' – ')
+      : str(v)
   const h = 42
   const ops: Op[] = [rect(key, x, y, w, h, THEME.muted)]
-  ops.push(label(key, x + 12, y + 8, w - 60, text || (node.props.mode === 'range' ? 'Pick dates (YYYY-MM-DD – YYYY-MM-DD)' : 'Pick a date (YYYY-MM-DD)'), { size: 14, color: text ? THEME.text : THEME.muted }))
+  ops.push(
+    label(
+      key,
+      x + 12,
+      y + 8,
+      w - 60,
+      text || (node.props.mode === 'range' ? 'Pick dates (YYYY-MM-DD – YYYY-MM-DD)' : 'Pick a date (YYYY-MM-DD)'),
+      { size: 14, color: text ? THEME.text : THEME.muted },
+    ),
+  )
   // A small calendar: a box with a bar across its top.
   ops.push(rect(key, x + w - 36, y + 11, 22, 20, THEME.accent), rect(key, x + w - 36, y + 11, 22, 6, undefined, THEME.accent))
   return {
@@ -140,11 +185,24 @@ const DatePicker: Painter = (node, x, y, w, env, key) => {
     ops,
     hits: [
       {
-        x, y, w, h, key, kind: 'input', label: str(node.props.name),
+        x,
+        y,
+        w,
+        h,
+        key,
+        kind: 'input',
+        label: str(node.props.name),
         input: {
-          x: x + 12, y: y + 8, w: w - 60, size: 14, multiline: false,
+          x: x + 12,
+          y: y + 8,
+          w: w - 60,
+          size: 14,
+          multiline: false,
           set: (s) => {
-            const parts = s.split(/\s*(?:–|-{1,2}|to)\s*(?=\d{4}-)/).map((p) => p.trim()).filter(Boolean)
+            const parts = s
+              .split(/\s*(?:–|-{1,2}|to)\s*(?=\d{4}-)/)
+              .map((p) => p.trim())
+              .filter(Boolean)
             field.set(node.props.mode === 'range' ? { from: parts[0], to: parts[1] ?? parts[0] } : s.trim())
           },
         },
@@ -160,12 +218,23 @@ const Select: Painter = (node, x, y, w, env, key) => {
   const h = node.props.size === 'small' ? 36 : node.props.size === 'large' ? 48 : 42
   const ops: Op[] = [rect(key, x, y, w, h, THEME.muted)]
   const ty = y + (h - lineHeight(14)) / 2
-  ops.push(label(key, x + 12, ty, w - 50, chosen ? str(chosen.props.label) : str(node.props.placeholder, 'Choose…'), { size: 14, color: chosen ? THEME.text : THEME.muted }))
+  ops.push(
+    label(key, x + 12, ty, w - 50, chosen ? str(chosen.props.label) : str(node.props.placeholder, 'Choose…'), {
+      size: 14,
+      color: chosen ? THEME.text : THEME.muted,
+    }),
+  )
   const isOpen = env.ui.openSelect === key
   ops.push(...chevron(key, x + w - 22, y + h / 2, THEME.muted, isOpen ? 'up' : 'down'))
   const hits: Hit[] = [
     {
-      x, y, w, h, key, kind: 'select', label: str(node.props.name),
+      x,
+      y,
+      w,
+      h,
+      key,
+      kind: 'select',
+      label: str(node.props.name),
       run: () => {
         env.ui.openSelect = isOpen ? null : key
         env.changed()
@@ -184,7 +253,13 @@ const Select: Painter = (node, x, y, w, env, key) => {
     if (on) listOps.push(rect(k, x + 1, ry, w - 2, rowH, undefined, THEME.soft))
     listOps.push(label(k, x + 14, ry + 7, w - 28, str(it.props.label), { size: 14, bold: on, color: THEME.text }))
     hits.push({
-      x, y: ry, w, h: rowH, key: k, kind: 'option', label: str(it.props.label),
+      x,
+      y: ry,
+      w,
+      h: rowH,
+      key: k,
+      kind: 'option',
+      label: str(it.props.label),
       run: () => {
         env.ui.openSelect = null
         field.set(str(it.props.value))
@@ -214,7 +289,9 @@ const Slider: Painter = (node, x, y, w, env, key) => {
   const step = num(node.props.step, node.props.variant === 'discrete' ? 1 : (max - min) / 100)
   const field = env.field<number[]>(str(node.props.name), 'Slider', node.props.value)
   const fallback = Array.isArray(node.props.defaultValue) ? (node.props.defaultValue as unknown[]).map((v) => num(v, min)) : [min]
-  const values = (Array.isArray(field.value) ? field.value : typeof field.value === 'number' ? [field.value] : fallback).map((v) => num(v, min))
+  const values = (Array.isArray(field.value) ? field.value : typeof field.value === 'number' ? [field.value] : fallback).map((v) =>
+    num(v, min),
+  )
   const shown = values.map((v) => formatNumber(snap(v, min, max, step))).join(' – ')
   const ops: Op[] = []
   let top = y
@@ -237,21 +314,39 @@ const Slider: Painter = (node, x, y, w, env, key) => {
   if (node.props.variant === 'discrete' && steps <= 20) {
     for (let i = 0; i <= steps; i++) {
       const tx = x0 + (i / steps) * (x1 - x0)
-      ops.push(mark(key, [[tx, cy + thumb / 2 + 2], [tx, cy + thumb / 2 + 8]], THEME.muted))
+      ops.push(
+        mark(
+          key,
+          [
+            [tx, cy + thumb / 2 + 2],
+            [tx, cy + thumb / 2 + 8],
+          ],
+          THEME.muted,
+        ),
+      )
     }
   }
   for (const v of values) ops.push(oval(key, at(v) - thumb / 2, cy - thumb / 2, thumb, thumb, THEME.accent, 'White', 3))
   const lo = formatNumber(min)
   const hi = formatNumber(max)
   const below = cy + thumb / 2 + 10
-  ops.push(line(key, x, below, 80, lo, { size: 12, color: THEME.muted }), line(key, x + w - 100, below, 100, hi, { size: 12, color: THEME.muted }, 'right'))
+  ops.push(
+    line(key, x, below, 80, lo, { size: 12, color: THEME.muted }),
+    line(key, x + w - 100, below, 100, hi, { size: 12, color: THEME.muted }, 'right'),
+  )
   const h = below + lineHeight(12) - y
   return {
     h,
     ops,
     hits: [
       {
-        x, y: top - 4, w, h: thumb + 12, key, kind: 'slider', label: title || str(node.props.name),
+        x,
+        y: top - 4,
+        w,
+        h: thumb + 12,
+        key,
+        kind: 'slider',
+        label: title || str(node.props.name),
         run: ({ x: px }) => {
           const v = snap(min + ((px - x0) / (x1 - x0)) * (max - min), min, max, step)
           if (values.length < 2) return field.set([v])
@@ -281,18 +376,33 @@ function choiceRow(mark: Op[], title: string, description: string, x: number, y:
 }
 
 function checkbox(on: boolean, x: number, y: number, key: string): Op[] {
-  return on ? [rect(key, x, y + 2, 22, 22, undefined, THEME.accent), ...tick(key, x, y + 2, 22, 'White')] : [rect(key, x, y + 2, 22, 22, THEME.muted)]
+  return on
+    ? [rect(key, x, y + 2, 22, 22, undefined, THEME.accent), ...tick(key, x, y + 2, 22, 'White')]
+    : [rect(key, x, y + 2, 22, 22, THEME.muted)]
 }
 
 function radio(on: boolean, x: number, y: number, key: string): Op[] {
-  return on ? [oval(key, x, y + 2, 22, 22, THEME.accent, 'White', 3), oval(key, x + 6, y + 8, 10, 10, undefined, THEME.accent)] : [oval(key, x, y + 2, 22, 22, THEME.muted)]
+  return on
+    ? [oval(key, x, y + 2, 22, 22, THEME.accent, 'White', 3), oval(key, x + 6, y + 8, 10, 10, undefined, THEME.accent)]
+    : [oval(key, x, y + 2, 22, 22, THEME.muted)]
 }
 
 function switchMark(on: boolean, x: number, y: number, key: string): Op[] {
-  return [round(key, x, y + 3, 40, 22, undefined, on ? THEME.accent : THEME.border), oval(key, on ? x + 21 : x + 3, y + 6, 16, 16, undefined, 'White')]
+  return [
+    round(key, x, y + 3, 40, 22, undefined, on ? THEME.accent : THEME.border),
+    oval(key, on ? x + 21 : x + 3, y + 6, 16, 16, undefined, 'White'),
+  ]
 }
 
-function booleanGroup(node: ElementNode, kind: 'CheckBoxGroup' | 'SwitchGroup', x: number, y: number, w: number, env: Env, key: string): Drawing {
+function booleanGroup(
+  node: ElementNode,
+  kind: 'CheckBoxGroup' | 'SwitchGroup',
+  x: number,
+  y: number,
+  w: number,
+  env: Env,
+  key: string,
+): Drawing {
   const items = children(node.props.items)
   const field = env.field<Record<string, boolean>>(str(node.props.name), kind, node.props.value)
   const defaults = Object.fromEntries(items.map((it) => [str(it.props.name), it.props.defaultChecked === true]))
@@ -303,8 +413,20 @@ function booleanGroup(node: ElementNode, kind: 'CheckBoxGroup' | 'SwitchGroup', 
       const k = childKey(it, key, i)
       const on = current[name] === true
       const mark = kind === 'CheckBoxGroup' ? checkbox(on, x, cy, k) : switchMark(on, x + w - 40, cy, k)
-      const d = kind === 'CheckBoxGroup' ? choiceRow(mark, str(it.props.label), str(it.props.description), x, cy, w, k) : switchRow(mark, str(it.props.label, name), str(it.props.description), x, cy, w, k)
-      d.hits.push({ x, y: cy, w, h: d.h, key: k, kind: kind === 'CheckBoxGroup' ? 'checkbox' : 'switch', label: str(it.props.label, name), run: () => field.set({ ...current, [name]: !on }) })
+      const d =
+        kind === 'CheckBoxGroup'
+          ? choiceRow(mark, str(it.props.label), str(it.props.description), x, cy, w, k)
+          : switchRow(mark, str(it.props.label, name), str(it.props.description), x, cy, w, k)
+      d.hits.push({
+        x,
+        y: cy,
+        w,
+        h: d.h,
+        key: k,
+        kind: kind === 'CheckBoxGroup' ? 'checkbox' : 'switch',
+        label: str(it.props.label, name),
+        run: () => field.set({ ...current, [name]: !on }),
+      })
       return d
     }),
     y,
@@ -328,7 +450,15 @@ function switchRow(mark: Op[], title: string, description: string, x: number, y:
 const CheckBoxGroup: Painter = (node, x, y, w, env, key) => booleanGroup(node, 'CheckBoxGroup', x, y, w, env, key)
 
 const SwitchGroup: Painter = (node, x, y, w, env, key) =>
-  framed((ix, iy, iw) => booleanGroup(node, 'SwitchGroup', ix, iy, iw, env, key), x, y, w, key, node.props.variant === 'card' || node.props.variant === 'sunk' ? str(node.props.variant) : 'clear', 14)
+  framed(
+    (ix, iy, iw) => booleanGroup(node, 'SwitchGroup', ix, iy, iw, env, key),
+    x,
+    y,
+    w,
+    key,
+    node.props.variant === 'card' || node.props.variant === 'sunk' ? str(node.props.variant) : 'clear',
+    14,
+  )
 
 const RadioGroup: Painter = (node, x, y, w, env, key) => {
   const items = children(node.props.items)
@@ -374,10 +504,26 @@ const Chips: Painter = (node, x, y, w, env, key) => {
     const k = childKey(it, key, i)
     const on = chosen.includes(value)
     ops.push(round(k, cx, cy, cw, h, on ? undefined : THEME.muted, on ? THEME.accent : 'White'))
-    ops.push(label(k, cx, cy + (h - lineHeight(12)) / 2, cw, text, { size: 12, bold: true, color: on ? 'White' : it.props.disabled ? THEME.border : THEME.text }, 'center'))
+    ops.push(
+      label(
+        k,
+        cx,
+        cy + (h - lineHeight(12)) / 2,
+        cw,
+        text,
+        { size: 12, bold: true, color: on ? 'White' : it.props.disabled ? THEME.border : THEME.text },
+        'center',
+      ),
+    )
     if (!it.props.disabled) {
       hits.push({
-        x: cx, y: cy, w: cw, h, key: k, kind: 'chip', label: text,
+        x: cx,
+        y: cy,
+        w: cw,
+        h,
+        key: k,
+        kind: 'chip',
+        label: text,
         run: () => field.set(multiple ? (on ? chosen.filter((c) => c !== value) : [...chosen, value]) : value),
       })
     }
@@ -408,7 +554,8 @@ const OptionCards: Painter = (node, x, y, w, env, key) => {
         [
           (ty) => (isElement(it.props.topContent) ? paintNode(it.props.topContent, cx + 14, ty, cw - 28, env, `${k}/top`) : EMPTY),
           (ty) => paragraph(k, cx + 14, ty, cw - 28, str(it.props.title), { size: 14, bold: true, color: THEME.text }, 2),
-          (ty) => (it.props.subtitle ? paragraph(k, cx + 14, ty, cw - 28, str(it.props.subtitle), { size: 12, color: THEME.muted }, 3) : EMPTY),
+          (ty) =>
+            it.props.subtitle ? paragraph(k, cx + 14, ty, cw - 28, str(it.props.subtitle), { size: 12, color: THEME.muted }, 3) : EMPTY,
         ],
         cy + 14,
         6,
@@ -417,7 +564,13 @@ const OptionCards: Painter = (node, x, y, w, env, key) => {
       ops.push(...text.ops, rect(k, cx, cy, cw, h, on ? THEME.accent : THEME.border, undefined, on ? 3 : 1))
       if (!it.props.disabled) {
         hits.push({
-          x: cx, y: cy, w: cw, h, key: k, kind: 'chip', label: str(it.props.title),
+          x: cx,
+          y: cy,
+          w: cw,
+          h,
+          key: k,
+          kind: 'chip',
+          label: str(it.props.title),
           run: () => field.set(multiple ? (on ? chosen.filter((c) => c !== value) : [...chosen, value]) : value),
         })
       }
@@ -440,17 +593,32 @@ const EditableTable: Painter = (node, x, y, w, env, key) => {
   const rowH = lineHeight(14) + 16
   const ops: Op[] = [rect(key, x, y, w, rowH, undefined, 'Light gray')]
   const hits: Hit[] = []
-  cols.forEach((c, i) => ops.push(label(key, x + i * cw + 10, y + 8, cw - 20, str(c.header ?? c.key), { size: 14, bold: true, color: THEME.text })))
+  cols.forEach((c, i) =>
+    ops.push(label(key, x + i * cw + 10, y + 8, cw - 20, str(c.header ?? c.key), { size: 14, bold: true, color: THEME.text })),
+  )
   data.forEach((r, ri) => {
     const ry = y + (ri + 1) * rowH
     ;(r.values ?? []).slice(0, n).forEach((v, ci) => {
       const k = `${key}/r${ri}c${ci}`
       ops.push(label(k, x + ci * cw + 10, ry + 8, cw - 20, str(v), { size: 14, color: THEME.text }))
       hits.push({
-        x: x + ci * cw, y: ry, w: cw, h: rowH, key: k, kind: 'input', label: `${str(cols[ci]?.header)} ${ri + 1}`,
+        x: x + ci * cw,
+        y: ry,
+        w: cw,
+        h: rowH,
+        key: k,
+        kind: 'input',
+        label: `${str(cols[ci]?.header)} ${ri + 1}`,
         input: {
-          x: x + ci * cw + 10, y: ry + 8, w: cw - 20, size: 14, multiline: false,
-          set: (value) => field.set(data.map((row, j) => (j === ri ? { ...row, values: (row.values ?? []).map((old, k2) => (k2 === ci ? value : old)) } : row))),
+          x: x + ci * cw + 10,
+          y: ry + 8,
+          w: cw - 20,
+          size: 14,
+          multiline: false,
+          set: (value) =>
+            field.set(
+              data.map((row, j) => (j === ri ? { ...row, values: (row.values ?? []).map((old, k2) => (k2 === ci ? value : old)) } : row)),
+            ),
         },
       })
     })
@@ -480,9 +648,19 @@ register({
   EditableTable,
   // Items painted on their own (outside their group) still show their label.
   SelectItem: (n, x, y, w, _e, key) => paragraph(key, x, y, w, str(n.props.label), { size: 14, color: THEME.text }, 2),
-  CheckBoxItem: (n, x, y, w, _e, key) => choiceRow(checkbox(n.props.defaultChecked === true, x, y, key), str(n.props.label), str(n.props.description), x, y, w, key),
+  CheckBoxItem: (n, x, y, w, _e, key) =>
+    choiceRow(checkbox(n.props.defaultChecked === true, x, y, key), str(n.props.label), str(n.props.description), x, y, w, key),
   RadioItem: (n, x, y, w, _e, key) => choiceRow(radio(false, x, y, key), str(n.props.label), str(n.props.description), x, y, w, key),
-  SwitchItem: (n, x, y, w, _e, key) => switchRow(switchMark(n.props.defaultChecked === true, x + w - 40, y, key), str(n.props.label, str(n.props.name)), str(n.props.description), x, y, w, key),
+  SwitchItem: (n, x, y, w, _e, key) =>
+    switchRow(
+      switchMark(n.props.defaultChecked === true, x + w - 40, y, key),
+      str(n.props.label, str(n.props.name)),
+      str(n.props.description),
+      x,
+      y,
+      w,
+      key,
+    ),
   ChipItem: (n, x, y, w, _e, key) => paragraph(key, x, y, w, str(n.props.label), { size: 12, bold: true, color: THEME.text }, 1),
   OptionCard: (n, x, y, w, _e, key) => paragraph(key, x, y, w, str(n.props.title), { size: 14, bold: true, color: THEME.text }, 2),
 })

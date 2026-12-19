@@ -15,7 +15,10 @@ interface Series {
 }
 
 function series(value: unknown): Series[] {
-  return children(value).map((s) => ({ name: str(s.props.category), values: (Array.isArray(s.props.values) ? s.props.values : []).map((v) => num(v)) }))
+  return children(value).map((s) => ({
+    name: str(s.props.category),
+    values: (Array.isArray(s.props.values) ? s.props.values : []).map((v) => num(v)),
+  }))
 }
 
 function labels(value: unknown): string[] {
@@ -111,7 +114,17 @@ function xTicks(names: string[], frame: Frame, key: string, centers: number[]): 
     // Labels at the ends of a line chart are kept inside the chart's width.
     const lx = Math.max(frame.plotX - lw / 4, Math.min(centers[i]! - lw / 2, frame.plotX + frame.plotW - lw))
     const align = lx < centers[i]! - lw / 2 - 1 ? 'right' : lx > centers[i]! - lw / 2 + 1 ? 'left' : 'center'
-    return [label(key, lx, frame.plotY + frame.plotH + 6, lw, n, { size: 12, color: THEME.muted }, align === 'right' ? 'right' : align === 'left' ? 'left' : 'center')]
+    return [
+      label(
+        key,
+        lx,
+        frame.plotY + frame.plotH + 6,
+        lw,
+        n,
+        { size: 12, color: THEME.muted },
+        align === 'right' ? 'right' : align === 'left' ? 'left' : 'center',
+      ),
+    ]
   })
 }
 
@@ -120,14 +133,29 @@ function verticalBars(node: ElementNode, x: number, y: number, w: number, key: s
   const data = series(node.props.series)
   if (!names.length || !data.length) return EMPTY
   const stacked = node.props.variant === 'stacked'
-  const lead = legend(data.map((s) => s.name), x, y, w, key)
+  const lead = legend(
+    data.map((s) => s.name),
+    x,
+    y,
+    w,
+    key,
+  )
   const head = chartTitle(str(node.props.xLabel), str(node.props.yLabel), x, y + lead.h + (lead.h ? 6 : 0), w, key)
   const top = y + lead.h + (lead.h ? 6 : 0) + (head.length ? lineHeight(12) + 4 : 0)
   const h = Math.max(160, Math.min(360, num(node.props.height, 260)))
   const totals = names.map((_, i) => data.reduce((s, d) => s + Math.max(0, d.values[i] ?? 0), 0))
   const negatives = names.map((_, i) => data.reduce((s, d) => s + Math.min(0, d.values[i] ?? 0), 0))
   const all = data.flatMap((d) => d.values)
-  const frame = axes(x, top, w, h, stacked ? Math.min(...negatives) : Math.min(...all), stacked ? Math.max(...totals) : Math.max(...all), key, str(node.props.yLabel))
+  const frame = axes(
+    x,
+    top,
+    w,
+    h,
+    stacked ? Math.min(...negatives) : Math.min(...all),
+    stacked ? Math.max(...totals) : Math.max(...all),
+    key,
+    str(node.props.yLabel),
+  )
   const ops: Op[] = [...lead.ops, ...head, ...frame.ops]
   const slot = frame.plotW / names.length
   const groupW = Math.min(slot * 0.72, 90 * (stacked ? 1 : data.length))
@@ -157,7 +185,8 @@ function verticalBars(node: ElementNode, x: number, y: number, w: number, key: s
       }
       const yA = frame.yOf(Math.max(from, to))
       const yB = frame.yOf(Math.min(from, to))
-      if (yB - yA >= 1) ops.push(rect(`${key}/b${i}.${s}`, x0 + (stacked ? 0 : 1), yA, Math.max(2, bw - (stacked ? 0 : 2)), yB - yA, undefined, color))
+      if (yB - yA >= 1)
+        ops.push(rect(`${key}/b${i}.${s}`, x0 + (stacked ? 0 : 1), yA, Math.max(2, bw - (stacked ? 0 : 2)), yB - yA, undefined, color))
     })
   })
   ops.push(...xTicks(names, frame, key, centers))
@@ -169,7 +198,13 @@ function horizontalBars(node: ElementNode, x: number, y: number, w: number, key:
   const data = series(node.props.series)
   if (!names.length || !data.length) return EMPTY
   const stacked = node.props.variant === 'stacked'
-  const lead = legend(data.map((s) => s.name), x, y, w, key)
+  const lead = legend(
+    data.map((s) => s.name),
+    x,
+    y,
+    w,
+    key,
+  )
   const top = y + lead.h + (lead.h ? 8 : 0)
   const labelW = Math.min(w * 0.3, Math.max(...names.map((n) => textWidth(n, 12))) + 12)
   const barH = stacked ? 22 : Math.max(10, Math.min(22, 40 / data.length))
@@ -204,7 +239,13 @@ function lines(node: ElementNode, x: number, y: number, w: number, key: string, 
   const names = labels(node.props.labels)
   const data = series(node.props.series)
   if (!names.length || !data.length) return EMPTY
-  const lead = legend(data.map((s) => s.name), x, y, w, key)
+  const lead = legend(
+    data.map((s) => s.name),
+    x,
+    y,
+    w,
+    key,
+  )
   const head = chartTitle(str(node.props.xLabel), str(node.props.yLabel), x, y + lead.h + (lead.h ? 6 : 0), w, key)
   const top = y + lead.h + (lead.h ? 6 : 0) + (head.length ? lineHeight(12) + 4 : 0)
   const h = Math.max(160, Math.min(360, num(node.props.height, 240)))
@@ -233,7 +274,11 @@ function lines(node: ElementNode, x: number, y: number, w: number, key: string, 
       const zero = frame.yOf(Math.max(frame.min, Math.min(frame.max, 0)))
       const first = pts[0]!
       const last = pts[pts.length - 1]!
-      ops.push(seg(`${key}/s0`, first[0], first[1], first[0], zero, color, 3), seg(`${key}/s0`, last[0], last[1], last[0], zero, color, 3), seg(`${key}/s0`, first[0], zero, last[0], zero, color, 3))
+      ops.push(
+        seg(`${key}/s0`, first[0], first[1], first[0], zero, color, 3),
+        seg(`${key}/s0`, last[0], last[1], last[0], zero, color, 3),
+        seg(`${key}/s0`, first[0], zero, last[0], zero, color, 3),
+      )
       const peak = stepped ? pts.slice(0, -1).reduce((a, b) => (b[1] < a[1] ? b : a)) : pts.reduce((a, b) => (b[1] < a[1] ? b : a))
       const next = pts[pts.indexOf(peak) + 1]
       const px = stepped && next ? (peak[0] + next[0]) / 2 : peak[0] + (peak === last ? -6 : 6)
@@ -246,7 +291,14 @@ function lines(node: ElementNode, x: number, y: number, w: number, key: string, 
   return { h: top + h - y, ops, hits: [] }
 }
 
-const SOFT: Partial<Record<PaintColor, PaintColor>> = { Indigo: 'Lavender', Orange: 'Gold', Green: 'Lime', Turquoise: 'Light turquoise', Purple: 'Lavender', Red: 'Rose' }
+const SOFT: Partial<Record<PaintColor, PaintColor>> = {
+  Indigo: 'Lavender',
+  Orange: 'Gold',
+  Green: 'Lime',
+  Turquoise: 'Light turquoise',
+  Purple: 'Lavender',
+  Red: 'Rose',
+}
 
 /** A pie in Paint's way: a circle, its spokes, then the bucket poured into each slice. */
 function pie(names: string[], values: number[], x: number, y: number, w: number, key: string, donut: boolean, semi: boolean): Drawing {
@@ -285,7 +337,12 @@ function pie(names: string[], values: number[], x: number, y: number, w: number,
   names.forEach((n, i) => {
     const share = Math.max(0, values[i] ?? 0) / total
     ops.push(rect(key, lx, y + 8 + i * lh + 3, 12, 12, undefined, SERIES[i % SERIES.length]!))
-    ops.push(label(key, lx + 18, y + 8 + i * lh, w - (lx - x) - 18, `${n}  ${formatNumber(Number((share * 100).toFixed(1)))}%`, { size: 12, color: THEME.text }))
+    ops.push(
+      label(key, lx + 18, y + 8 + i * lh, w - (lx - x) - 18, `${n}  ${formatNumber(Number((share * 100).toFixed(1)))}%`, {
+        size: 12,
+        color: THEME.text,
+      }),
+    )
   })
   return { h: Math.max(semi ? r + 12 : d + 8, 8 + names.length * lh), ops, hits: [] }
 }
@@ -294,7 +351,10 @@ function sliceData(node: ElementNode): { names: string[]; values: number[] } {
   // PieChart takes labels and values; Slice elements are accepted too.
   const slices = children(node.props.labels).filter((c) => c.typeName === 'Slice')
   if (slices.length) return { names: slices.map((s) => str(s.props.category)), values: slices.map((s) => num(s.props.value)) }
-  return { names: labels(node.props.labels), values: (Array.isArray(node.props.values) ? node.props.values : []).map((v) => (isElement(v) ? num(v.props.value) : num(v))) }
+  return {
+    names: labels(node.props.labels),
+    values: (Array.isArray(node.props.values) ? node.props.values : []).map((v) => (isElement(v) ? num(v.props.value) : num(v))),
+  }
 }
 
 const PieChart: Painter = (node, x, y, w, _env, key) => {
@@ -314,7 +374,13 @@ const SingleStackedBarChart: Painter = (node, x, y, w, _env, key) => {
     if (bw >= 1) ops.push(rect(`${key}/b${i}`, cx, y, bw, 28, undefined, SERIES[i % SERIES.length]!))
     cx += bw
   })
-  const lead = legend(names.map((n, i) => `${n} ${formatNumber(Number(((Math.max(0, values[i] ?? 0) / total) * 100).toFixed(1)))}%`), x, y + 38, w, key)
+  const lead = legend(
+    names.map((n, i) => `${n} ${formatNumber(Number(((Math.max(0, values[i] ?? 0) / total) * 100).toFixed(1)))}%`),
+    x,
+    y + 38,
+    w,
+    key,
+  )
   return { h: 38 + lead.h, ops: [...ops, ...lead.ops], hits: [] }
 }
 
@@ -338,14 +404,29 @@ const RadialChart: Painter = (node, x, y, w, _env, key) => {
 }
 
 function round(key: string, x: number, y: number, w: number, h: number, outline?: PaintColor, fill?: PaintColor): Op {
-  return { kind: 'round', key, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), ...(outline ? { outline, stroke: 1 as const } : {}), ...(fill ? { fill } : {}) }
+  return {
+    kind: 'round',
+    key,
+    x: Math.round(x),
+    y: Math.round(y),
+    w: Math.round(w),
+    h: Math.round(h),
+    ...(outline ? { outline, stroke: 1 as const } : {}),
+    ...(fill ? { fill } : {}),
+  }
 }
 
 const RadarChart: Painter = (node, x, y, w, _env, key) => {
   const names = labels(node.props.labels)
   const data = series(node.props.series)
   if (names.length < 3 || !data.length) return EMPTY
-  const lead = legend(data.map((s) => s.name), x, y, w, key)
+  const lead = legend(
+    data.map((s) => s.name),
+    x,
+    y,
+    w,
+    key,
+  )
   const top = y + lead.h + (lead.h ? 8 : 0)
   const r = Math.min(130, w * 0.3)
   const cx = x + w / 2
@@ -357,7 +438,17 @@ const RadarChart: Painter = (node, x, y, w, _env, key) => {
     for (let i = 0; i < names.length; i++) {
       const a = angle(i)
       const b = angle(i + 1)
-      ops.push(seg(key, cx + ring * r * Math.cos(a), cy + ring * r * Math.sin(a), cx + ring * r * Math.cos(b), cy + ring * r * Math.sin(b), THEME.border, 1))
+      ops.push(
+        seg(
+          key,
+          cx + ring * r * Math.cos(a),
+          cy + ring * r * Math.sin(a),
+          cx + ring * r * Math.cos(b),
+          cy + ring * r * Math.sin(b),
+          THEME.border,
+          1,
+        ),
+      )
     }
   }
   names.forEach((n, i) => {
@@ -366,7 +457,12 @@ const RadarChart: Painter = (node, x, y, w, _env, key) => {
     const lx = cx + (r + 14) * Math.cos(a)
     const ly = cy + (r + 14) * Math.sin(a)
     const lw = textWidth(n, 12) + 8
-    ops.push(label(key, Math.cos(a) < -0.2 ? lx - lw : Math.cos(a) > 0.2 ? lx : lx - lw / 2, ly - lineHeight(12) / 2, lw, n, { size: 12, color: THEME.muted }))
+    ops.push(
+      label(key, Math.cos(a) < -0.2 ? lx - lw : Math.cos(a) > 0.2 ? lx : lx - lw / 2, ly - lineHeight(12) / 2, lw, n, {
+        size: 12,
+        color: THEME.muted,
+      }),
+    )
   })
   data.forEach((d, s) => {
     const color = SERIES[s % SERIES.length]!
@@ -389,7 +485,13 @@ const ScatterChart: Painter = (node, x, y, w, _env, key) => {
   }))
   const all = sets.flatMap((s) => s.points)
   if (!all.length) return EMPTY
-  const lead = legend(sets.map((s) => s.name), x, y, w, key)
+  const lead = legend(
+    sets.map((s) => s.name),
+    x,
+    y,
+    w,
+    key,
+  )
   const head = chartTitle(str(node.props.xLabel), str(node.props.yLabel), x, y + lead.h + (lead.h ? 6 : 0), w, key)
   const top = y + lead.h + (lead.h ? 6 : 0) + (head.length ? lineHeight(12) + 4 : 0)
   const h = 260
@@ -418,8 +520,33 @@ register({
   RadarChart,
   ScatterChart,
   // Data items painted on their own show their numbers.
-  Series: (n, x, y, w, _e, key) => ({ h: lineHeight(14), ops: [label(key, x, y, w, `${str(n.props.category)}: ${(Array.isArray(n.props.values) ? n.props.values : []).map((v) => short(num(v))).join(', ')}`, { size: 14, color: THEME.text })], hits: [] }),
-  Slice: (n, x, y, w, _e, key) => ({ h: lineHeight(14), ops: [label(key, x, y, w, `${str(n.props.category)}: ${short(num(n.props.value))}`, { size: 14, color: THEME.text })], hits: [] }),
-  ScatterSeries: (n, x, y, w, _e, key) => ({ h: lineHeight(14), ops: [label(key, x, y, w, `${str(n.props.name)}: ${children(n.props.points).length} points`, { size: 14, color: THEME.text })], hits: [] }),
-  Point: (n, x, y, w, _e, key) => ({ h: lineHeight(14), ops: [label(key, x, y, w, `(${short(num(n.props.x))}, ${short(num(n.props.y))})`, { size: 14, color: THEME.text })], hits: [] }),
+  Series: (n, x, y, w, _e, key) => ({
+    h: lineHeight(14),
+    ops: [
+      label(
+        key,
+        x,
+        y,
+        w,
+        `${str(n.props.category)}: ${(Array.isArray(n.props.values) ? n.props.values : []).map((v) => short(num(v))).join(', ')}`,
+        { size: 14, color: THEME.text },
+      ),
+    ],
+    hits: [],
+  }),
+  Slice: (n, x, y, w, _e, key) => ({
+    h: lineHeight(14),
+    ops: [label(key, x, y, w, `${str(n.props.category)}: ${short(num(n.props.value))}`, { size: 14, color: THEME.text })],
+    hits: [],
+  }),
+  ScatterSeries: (n, x, y, w, _e, key) => ({
+    h: lineHeight(14),
+    ops: [label(key, x, y, w, `${str(n.props.name)}: ${children(n.props.points).length} points`, { size: 14, color: THEME.text })],
+    hits: [],
+  }),
+  Point: (n, x, y, w, _e, key) => ({
+    h: lineHeight(14),
+    ops: [label(key, x, y, w, `(${short(num(n.props.x))}, ${short(num(n.props.y))})`, { size: 14, color: THEME.text })],
+    hits: [],
+  }),
 })

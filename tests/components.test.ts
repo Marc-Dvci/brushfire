@@ -39,7 +39,11 @@ async function click(session: Session, kind: string, label: string): Promise<voi
 describe("OpenUI's default library, painted", () => {
   it('has a painter for every one of its components', () => {
     expect(library.length).toBeGreaterThanOrEqual(82)
-    expect(painters().filter((p) => library.includes(p)).sort()).toEqual([...library].sort())
+    expect(
+      painters()
+        .filter((p) => library.includes(p))
+        .sort(),
+    ).toEqual([...library].sort())
   })
 
   it('paints the gallery, which uses every component, inside the canvas with Paint colours only', () => {

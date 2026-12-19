@@ -12,7 +12,10 @@ const key = findKey()
 if (!key) throw new Error('No OpenUI Gateway key')
 const started = Date.now()
 const chunks: [string, number][] = []
-for await (const text of stream({ baseUrl: GATEWAY, model, key }, [{ role: 'system', content: systemPrompt() }, { role: 'user', content: question }])) {
+for await (const text of stream({ baseUrl: GATEWAY, model, key }, [
+  { role: 'system', content: systemPrompt() },
+  { role: 'user', content: question },
+])) {
   chunks.push([text, Date.now() - started])
 }
 const recording: Recording = { question, model, recorded: new Date().toISOString().slice(0, 10), chunks }

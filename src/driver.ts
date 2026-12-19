@@ -58,7 +58,8 @@ export class PaintHand implements Hand {
     this.child.stderr.on('data', (d: Buffer) => (this.stderr = (this.stderr + d.toString()).slice(-4000)))
     createInterface({ input: this.child.stdout }).on('line', (line) => this.receive(line))
     this.child.on('exit', (code) => {
-      for (const { reject } of this.waiting.values()) reject(new DriverError('driver_exit', `The Paint driver stopped (code ${code}). ${this.stderr.trim()}`))
+      for (const { reject } of this.waiting.values())
+        reject(new DriverError('driver_exit', `The Paint driver stopped (code ${code}). ${this.stderr.trim()}`))
       this.waiting.clear()
     })
   }
@@ -78,7 +79,10 @@ export class PaintHand implements Hand {
     if (!pending) return
     this.waiting.delete(message.id!)
     if (message.ok) pending.resolve(message.result)
-    else pending.reject(new DriverError(message.error?.code ?? 'driver_error', message.error?.message ?? 'The driver failed', message.error?.done ?? 0))
+    else
+      pending.reject(
+        new DriverError(message.error?.code ?? 'driver_error', message.error?.message ?? 'The driver failed', message.error?.done ?? 0),
+      )
   }
 
   private call<T>(cmd: string, body: Record<string, unknown> = {}): Promise<T> {

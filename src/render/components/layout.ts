@@ -43,7 +43,17 @@ export function row(nodes: ElementNode[], x: number, y: number, w: number, gap: 
   return { h: cy - gap - y, ops, hits }
 }
 
-export function stack(nodes: ElementNode[], x: number, y: number, w: number, env: Env, key: string, direction = 'column', gapName = 'm', justify = 'start'): Drawing {
+export function stack(
+  nodes: ElementNode[],
+  x: number,
+  y: number,
+  w: number,
+  env: Env,
+  key: string,
+  direction = 'column',
+  gapName = 'm',
+  justify = 'start',
+): Drawing {
   const gap = GAP[gapName] ?? THEME.gap
   if (direction === 'row') return row(nodes, x, y, w, gap, env, key, justify)
   return column(
@@ -54,10 +64,28 @@ export function stack(nodes: ElementNode[], x: number, y: number, w: number, env
 }
 
 const Stack: Painter = (node, x, y, w, env, key) =>
-  stack(children(node.props.children), x, y, w, env, key, str(node.props.direction, 'column'), str(node.props.gap, 'm'), str(node.props.justify, 'start'))
+  stack(
+    children(node.props.children),
+    x,
+    y,
+    w,
+    env,
+    key,
+    str(node.props.direction, 'column'),
+    str(node.props.gap, 'm'),
+    str(node.props.justify, 'start'),
+  )
 
 /** A card is its content with a frame drawn around it; the frame comes last, so it never covers the content. */
-export function framed(inner: (x: number, y: number, w: number) => Drawing, x: number, y: number, w: number, key: string, variant = 'card', pad: number = THEME.pad): Drawing {
+export function framed(
+  inner: (x: number, y: number, w: number) => Drawing,
+  x: number,
+  y: number,
+  w: number,
+  key: string,
+  variant = 'card',
+  pad: number = THEME.pad,
+): Drawing {
   if (variant === 'clear') return inner(x, y, w)
   const body = inner(x + pad, y + pad, w - 2 * pad)
   const h = body.h + 2 * pad
@@ -66,7 +94,25 @@ export function framed(inner: (x: number, y: number, w: number) => Drawing, x: n
 }
 
 const Card: Painter = (node, x, y, w, env, key) =>
-  framed((ix, iy, iw) => stack(children(node.props.children), ix, iy, iw, env, key, str(node.props.direction, 'column'), str(node.props.gap, 'm'), str(node.props.justify, 'start')), x, y, w, key, str(node.props.variant, 'card'))
+  framed(
+    (ix, iy, iw) =>
+      stack(
+        children(node.props.children),
+        ix,
+        iy,
+        iw,
+        env,
+        key,
+        str(node.props.direction, 'column'),
+        str(node.props.gap, 'm'),
+        str(node.props.justify, 'start'),
+      ),
+    x,
+    y,
+    w,
+    key,
+    str(node.props.variant, 'card'),
+  )
 
 const Tabs: Painter = (node, x, y, w, env, key) => {
   const items = children(node.props.items)
@@ -84,7 +130,13 @@ const Tabs: Painter = (node, x, y, w, env, key) => {
     ops.push(label(`${key}/tab${i}`, cx + 14, y + 6, tw - 20, trigger, { size: 14, bold: true, color: on ? THEME.accent : THEME.muted }))
     if (on) ops.push(seg(`${key}/tab${i}`, cx + 6, y + lh + 14, cx + tw - 6, y + lh + 14, THEME.accent, 3))
     hits.push({
-      x: cx, y, w: tw, h: lh + 16, key: `${key}/tab${i}`, kind: 'tab', label: trigger,
+      x: cx,
+      y,
+      w: tw,
+      h: lh + 16,
+      key: `${key}/tab${i}`,
+      kind: 'tab',
+      label: trigger,
       run: () => {
         env.ui.tabs.set(key, value)
         env.changed()
@@ -109,10 +161,19 @@ const Accordion: Painter = (node, x, y, w, env, key) => {
       const value = str(item.props.value)
       const k = childKey(item, key, i)
       const isOpen = open.has(value)
-      const ops: Op[] = [label(k, x + 4, cy + 10, w - 40, str(item.props.trigger, value), { size: 14, bold: true, color: THEME.text }), ...chevron(k, x + w - 16, cy + rowH / 2, THEME.muted, isOpen ? 'up' : 'down')]
+      const ops: Op[] = [
+        label(k, x + 4, cy + 10, w - 40, str(item.props.trigger, value), { size: 14, bold: true, color: THEME.text }),
+        ...chevron(k, x + w - 16, cy + rowH / 2, THEME.muted, isOpen ? 'up' : 'down'),
+      ]
       const hits: Hit[] = [
         {
-          x, y: cy, w, h: rowH, key: k, kind: 'accordion', label: str(item.props.trigger, value),
+          x,
+          y: cy,
+          w,
+          h: rowH,
+          key: k,
+          kind: 'accordion',
+          label: str(item.props.trigger, value),
           run: () => {
             const next = new Set(open)
             if (next.has(value)) next.delete(value)
@@ -142,7 +203,14 @@ const Carousel: Painter = (node, x, y, w, env, key) => {
   if (slides.length === 0) return EMPTY
   const index = Math.min(env.ui.carousel.get(key) ?? 0, slides.length - 1)
   const slide = children(slides[index])
-  const body = framed((ix, iy, iw) => stack(slide, ix, iy, iw, env, `${key}/s${index}`), x, y, w, key, node.props.variant === 'sunk' ? 'sunk' : 'card')
+  const body = framed(
+    (ix, iy, iw) => stack(slide, ix, iy, iw, env, `${key}/s${index}`),
+    x,
+    y,
+    w,
+    key,
+    node.props.variant === 'sunk' ? 'sunk' : 'card',
+  )
   const cy = y + body.h + 10
   const ops: Op[] = [...body.ops]
   const hits: Hit[] = [...body.hits]
@@ -152,7 +220,10 @@ const Carousel: Painter = (node, x, y, w, env, key) => {
     env.ui.carousel.set(key, (index + delta + slides.length) % slides.length)
     env.changed()
   }
-  ops.push(...chevron(`${key}/prev`, x + w / 2 - 90, cy + 11, THEME.accent, 'left', 7), ...chevron(`${key}/next`, x + w / 2 + 90, cy + 11, THEME.accent, 'right', 7))
+  ops.push(
+    ...chevron(`${key}/prev`, x + w / 2 - 90, cy + 11, THEME.accent, 'left', 7),
+    ...chevron(`${key}/next`, x + w / 2 + 90, cy + 11, THEME.accent, 'right', 7),
+  )
   hits.push({ x: x + w / 2 - 110, y: cy - 6, w: 40, h: 34, key: `${key}/prev`, kind: 'carousel', label: 'Previous', run: move(-1) })
   hits.push({ x: x + w / 2 + 70, y: cy - 6, w: 40, h: 34, key: `${key}/next`, kind: 'carousel', label: 'Next', run: move(1) })
   return { h: body.h + 10 + lineHeight(12), ops, hits }
@@ -168,12 +239,23 @@ const Modal: Painter = (node, x, y, w, env, key) => {
   const h = pad + title.h + 12 + body.h + pad
   const ops: Op[] = [...title.ops, ...body.ops, rect(key, x, y, w, h, 'Black', undefined, 3)]
   ops.push(...icon('x', x + w - pad - 20, y + pad + 2, 20, THEME.text, `${key}/close`))
-  const hits: Hit[] = [...body.hits, { x: x + w - pad - 30, y: y + pad - 8, w: 40, h: 40, key: `${key}/close`, kind: 'close', label: 'Close', run: () => open.set(false) }]
+  const hits: Hit[] = [
+    ...body.hits,
+    { x: x + w - pad - 30, y: y + pad - 8, w: 40, h: 40, key: `${key}/close`, kind: 'close', label: 'Close', run: () => open.set(false) },
+  ]
   return { h, ops, hits }
 }
 
 /** The card blocks (snippet, overview, context, composite, visual) share one grid. */
-function cardGrid(node: ElementNode, x: number, y: number, w: number, env: Env, key: string, drawItem: (item: ElementNode, ix: number, iy: number, iw: number, k: string) => Drawing): Drawing {
+function cardGrid(
+  node: ElementNode,
+  x: number,
+  y: number,
+  w: number,
+  env: Env,
+  key: string,
+  drawItem: (item: ElementNode, ix: number, iy: number, iw: number, k: string) => Drawing,
+): Drawing {
   const items = children(node.props.items)
   const cols = Math.max(1, Math.min(items.length, Math.floor(w / 230)))
   const gap = 12
@@ -188,7 +270,17 @@ function cardGrid(node: ElementNode, x: number, y: number, w: number, env: Env, 
       const d = framed((ix, iy, iw) => drawItem(item, ix, iy, iw, k), x + j * (cw + gap), cy, cw, k, 'card', 14)
       ops.push(...d.ops)
       hits.push(...d.hits)
-      if (node.props.action) hits.push({ x: x + j * (cw + gap), y: cy, w: cw, h: d.h, key: k, kind: 'card', label: str(item.props.id, k), run: () => env.act(str(item.props.id, ''), node.props.action) })
+      if (node.props.action)
+        hits.push({
+          x: x + j * (cw + gap),
+          y: cy,
+          w: cw,
+          h: d.h,
+          key: k,
+          kind: 'card',
+          label: str(item.props.id, k),
+          run: () => env.act(str(item.props.id, ''), node.props.action),
+        })
       rowH = Math.max(rowH, d.h)
     })
     cy += rowH + gap
@@ -208,13 +300,18 @@ const SnippetCardBlock: Painter = (n, x, y, w, env, key) =>
   })
 
 const OverviewCardBlock: Painter = (n, x, y, w, env, key) =>
-  cardGrid(n, x, y, w, env, key, (item, ix, iy, iw, k) => stack([...node(item.props.top), ...node(item.props.bottom)], ix, iy, iw, env, k, 'column', 's'))
+  cardGrid(n, x, y, w, env, key, (item, ix, iy, iw, k) =>
+    stack([...node(item.props.top), ...node(item.props.bottom)], ix, iy, iw, env, k, 'column', 's'),
+  )
 
 const ContextCardBlock: Painter = (n, x, y, w, env, key) =>
   cardGrid(n, x, y, w, env, key, (item, ix, iy, iw, k) =>
     column(
       [
-        (cy) => (isElement(item.props.title) ? paintNode(item.props.title, ix, cy, iw, env, `${k}/t`) : paragraph(k, ix, cy, iw, str(item.props.title), { size: 14, bold: true, color: THEME.text }, 2)),
+        (cy) =>
+          isElement(item.props.title)
+            ? paintNode(item.props.title, ix, cy, iw, env, `${k}/t`)
+            : paragraph(k, ix, cy, iw, str(item.props.title), { size: 14, bold: true, color: THEME.text }, 2),
         (cy) => (item.props.body ? paragraph(k, ix, cy, iw, str(item.props.body), { size: 12, color: THEME.muted }, 5) : EMPTY),
       ],
       iy,
@@ -232,7 +329,9 @@ const CompositeCardBlock: Painter = (n, x, y, w, env, key) =>
 const VisualCardBlock: Painter = (n, x, y, w, env, key) =>
   cardGrid(n, x, y, w, env, key, (item, ix, iy, iw, k) => {
     const pic = picture(str(item.props.bgImageSrc), '', ix, iy, iw, Math.round(iw * 0.5), env, `${k}/img`)
-    const t = isElement(item.props.tag) ? tag(str(item.props.tag.props.text), str(item.props.tag.props.variant, 'neutral'), 'sm', ix + 8, iy + 8, `${k}/tag`, iw - 16) : EMPTY
+    const t = isElement(item.props.tag)
+      ? tag(str(item.props.tag.props.text), str(item.props.tag.props.variant, 'neutral'), 'sm', ix + 8, iy + 8, `${k}/tag`, iw - 16)
+      : EMPTY
     const body = stack(node(item.props.body), ix, iy + pic.h + 8, iw, env, k)
     return { h: pic.h + 8 + body.h, ops: [...pic.ops, ...t.ops, ...body.ops], hits: body.hits }
   })
@@ -241,7 +340,16 @@ const VisualCardBlock: Painter = (n, x, y, w, env, key) =>
 const itemAsStack =
   (...props: string[]): Painter =>
   (n, x, y, w, env, key) =>
-    stack(props.flatMap((p) => node(n.props[p])), x, y, w, env, key, 'column', 's')
+    stack(
+      props.flatMap((p) => node(n.props[p])),
+      x,
+      y,
+      w,
+      env,
+      key,
+      'column',
+      's',
+    )
 
 register({
   Stack,
@@ -259,8 +367,10 @@ register({
   OverviewCardItem: itemAsStack('top', 'bottom'),
   CompositeCardItem: itemAsStack('header', 'body'),
   VisualCardItem: itemAsStack('tag', 'body'),
-  ContextCardItem: (n, x, y, w, _env, key) => paragraph(key, x, y, w, `${str(n.props.title)}${n.props.body ? ': ' + str(n.props.body) : ''}`, { size: 14, color: THEME.text }, 4),
+  ContextCardItem: (n, x, y, w, _env, key) =>
+    paragraph(key, x, y, w, `${str(n.props.title)}${n.props.body ? ': ' + str(n.props.body) : ''}`, { size: 14, color: THEME.text }, 4),
   // An item given on its own paints as a one-item Tabs or Accordion, its title included.
   TabItem: (n, x, y, w, env, key) => Tabs({ type: 'element', typeName: 'Tabs', partial: false, props: { items: [n] } }, x, y, w, env, key),
-  AccordionItem: (n, x, y, w, env, key) => Accordion({ type: 'element', typeName: 'Accordion', partial: false, props: { items: [n] } }, x, y, w, env, key),
+  AccordionItem: (n, x, y, w, env, key) =>
+    Accordion({ type: 'element', typeName: 'Accordion', partial: false, props: { items: [n] } }, x, y, w, env, key),
 })
