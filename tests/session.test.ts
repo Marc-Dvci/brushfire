@@ -134,7 +134,7 @@ describe('session events', () => {
     await session.ask('Turkey?')
     const at = hitCenter(session, 'Reset')
     await session.click(at.x, at.y)
-    expect(seen[0]).toBe('question:Turkey?')
+    expect(seen.slice(0, 2)).toEqual(['question:Turkey?', 'streaming:Turkey?'])
     expect(seen).toContain('part:title')
     expect(seen.slice(-3)).toEqual(['answer:Turkey?', 'click:Reset', 'repainted:Reset'])
   })

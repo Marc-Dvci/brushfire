@@ -31,7 +31,7 @@ export interface SessionOptions {
 }
 
 export interface SessionEvent {
-  kind: 'question' | 'part' | 'answer' | 'click' | 'repainted'
+  kind: 'question' | 'streaming' | 'part' | 'answer' | 'click' | 'repainted'
   /** The question, the part's statement, or the clicked control's label. */
   detail: string
   /** Milliseconds since the epoch. */
@@ -123,6 +123,7 @@ export class Session {
     let paintedParts = 0
     let opsCount = 0
     for await (const chunk of this.options.source(this.messages)) {
+      if (!text) this.tell('streaming', question)
       text += chunk
       const program = stripFence(text)
       const root = answer.update(program, false)
