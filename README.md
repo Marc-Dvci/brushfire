@@ -127,7 +127,7 @@ npm run live             # 9 tests that draw in the real Paint and read the pixe
 - **The live suite reads Paint's pixels.** Outlines and fills, lines that share an end, pencil marks, white text on a
   coloured disc, ten texts each followed at once by a tool change, the bucket, and a captured click.
 
-Coverage: 98 % of lines in the TypeScript core.
+Coverage: 97 % of lines in the TypeScript core.
 
 ## Layout
 
