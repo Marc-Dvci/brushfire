@@ -140,3 +140,32 @@ def test_a_click_on_the_canvas_is_captured_while_brushfire_holds_it(paint: Any) 
     assert [(c.x, c.y) for c in clicks] == [(x, y)]
     # Paint never saw it: the Select tool would have started a selection there.
     assert near(snap(paint).getpixel((400, 400)), "White")
+
+
+def test_shapes_from_paints_gallery(paint: Any) -> None:
+    paint.shape_named("Heart", 250, 250, 60, 60, outline=None, fill="Red")
+    paint.shape_named("Five-point star", 330, 250, 60, 60, outline=None, fill="Gold")
+    image = snap(paint)
+    assert near(image.getpixel((280, 290)), "Red")
+    assert near(image.getpixel((360, 285)), "Gold")
+
+
+def test_a_field_takes_what_the_user_types_in_paints_text_box(paint: Any) -> None:
+    import io
+    import json
+
+    from brushfire_paint import win32
+    from brushfire_paint.server import Server
+
+    out = io.StringIO()
+    server = Server(out, lambda request: paint)
+    server.paint = paint
+    server.handle({"id": 1, "cmd": "type", "x": 420, "y": 300, "w": 300, "size": 14, "field": "name"})
+    win32.type_text("Ada Lovelace\n")
+    deadline = time.monotonic() + 5
+    while '"typed"' not in out.getvalue() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    server.stop_listening()
+    events = [json.loads(line) for line in out.getvalue().splitlines() if '"event"' in line]
+    assert events[-1] == {"event": "typed", "field": "name", "text": "Ada Lovelace"}
+    assert ink(snap(paint), (420, 295, 560, 325), "Black") > 30

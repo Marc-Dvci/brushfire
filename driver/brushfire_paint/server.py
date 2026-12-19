@@ -18,7 +18,10 @@ from typing import Any, TextIO
 
 from . import __version__
 from .ops import TextPlacement, run_op
-from .paint import DriverError, Paint
+from .paint import DriverError, Paint, UserActive
+
+# Seconds without mouse or keyboard input before a paused draw takes Paint back.
+IDLE_BEFORE_RESUMING = 2.0
 
 Handler = Callable[[dict[str, Any]], dict[str, Any]]
 
@@ -83,14 +86,20 @@ class Server:
         paint.strict = bool(request.get("strict", True))
         paint.since = time.monotonic()
         paint.watch.capture = paint.over_canvas
-        paint.front()
-        if self.interrupted:
-            paint.recover()
-            self.interrupted = False
         ops = list(request.get("ops") or [])
         started = time.monotonic()
         done = 0
         try:
+            if self.interrupted:
+                # After a pause, Paint comes back to the front only once the user has left mouse and keyboard alone
+                # for a moment; until then it stays behind whatever they are using.
+                if paint.watch.user_active_since(time.monotonic() - IDLE_BEFORE_RESUMING, moves=True):
+                    raise UserActive("The user is still using the computer")
+                paint.front()
+                paint.recover()
+                self.interrupted = False
+            else:
+                paint.front()
             for op in ops:
                 run_op(paint, op, self.placement)
                 done += 1

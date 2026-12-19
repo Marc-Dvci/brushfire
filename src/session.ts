@@ -169,16 +169,22 @@ export class Session {
     this.painted.push(...ops)
   }
 
-  /** Paints ops; when the user interrupts, waits and goes on from the op that was not painted. */
+  /**
+   * Paints ops. When the user takes the computer, waits for as long as they use it (the driver brings Paint back only
+   * once mouse and keyboard have been still for a moment), then goes on from the op that was not painted.
+   */
   private async drawRaw(ops: Op[]): Promise<void> {
     let rest = ops
-    for (let attempt = 0; rest.length; attempt++) {
+    let paused = false
+    while (rest.length) {
       try {
         await this.hand.draw(rest, this.options.strict ?? false)
+        if (paused) this.log('Going on.')
         return
       } catch (error) {
-        if (!(error instanceof DriverError) || error.code !== 'user_active' || attempt >= 40) throw error
-        this.log('Paused: the user is using the mouse or keyboard.')
+        if (!(error instanceof DriverError) || error.code !== 'user_active') throw error
+        if (!paused) this.log('Paused: the user is using the mouse or keyboard.')
+        paused = true
         rest = rest.slice(error.done)
         await this.sleep(1500)
       }

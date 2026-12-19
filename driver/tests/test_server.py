@@ -183,6 +183,21 @@ class TestServer:
         assert s.handle({"id": 3, "cmd": "draw", "ops": ops[2:]})["result"]["done"] == 2
         assert r.recovered == 1 and not s.interrupted
 
+    def test_after_a_pause_paint_stays_behind_while_the_user_is_still_busy(self) -> None:
+        s, _, r = make_server(Recorder(stop_at=0))
+        s.handle({"id": 1, "cmd": "open"})
+        ops = [{"kind": "fill", "x": 1, "y": 2, "color": "Gold"}]
+        assert s.handle({"id": 2, "cmd": "draw", "ops": ops})["error"]["code"] == "user_active"
+        r.stop_at = None
+        r.watch.active = True
+        r.calls.clear()
+        answer = s.handle({"id": 3, "cmd": "draw", "ops": ops})
+        assert answer["error"]["code"] == "user_active" and "done" not in answer["error"]
+        assert r.calls == [] and s.interrupted  # Paint was not brought to the front
+        r.watch.active = False
+        assert s.handle({"id": 4, "cmd": "draw", "ops": ops})["result"]["done"] == 1
+        assert r.calls[0] == ("front", None) and r.recovered == 1
+
     def test_snapshot_writes_the_canvas(self, tmp_path: Any, monkeypatch: Any) -> None:
         monkeypatch.setattr(server_module.time, "sleep", lambda s: None)
         s, _, _ = make_server()
