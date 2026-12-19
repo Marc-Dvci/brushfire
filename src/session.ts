@@ -31,7 +31,7 @@ export interface SessionOptions {
 }
 
 export interface SessionEvent {
-  kind: 'question' | 'streaming' | 'part' | 'answer' | 'click' | 'repainted'
+  kind: 'question' | 'streaming' | 'part' | 'answer' | 'click' | 'repainted' | 'typed'
   /** The question, the part's statement, or the clicked control's label. */
   detail: string
   /** Milliseconds since the epoch. */
@@ -309,6 +309,7 @@ export class Session {
       try {
         // The typed text is already on the canvas, as Paint printed it: the painting now records it too.
         await this.refresh()
+        this.tell('typed', event.text ?? '')
       } finally {
         this.busy = false
         this.typings++
