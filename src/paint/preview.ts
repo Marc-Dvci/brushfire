@@ -69,7 +69,13 @@ async function draw(ctx: SKRSContext2D, op: Op, width: number, height: number): 
       ctx.textBaseline = 'alphabetic'
       const baseline = op.y + lineHeight(op.size) * 0.74
       ctx.textAlign = 'left'
+      // Paint prints a text box's letters inside the box and nowhere else.
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(op.x, op.y, op.w, lineHeight(op.size))
+      ctx.clip()
       ctx.fillText(op.text, op.x, baseline)
+      ctx.restore()
       return
     }
     case 'pencil':
