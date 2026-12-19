@@ -199,15 +199,24 @@ class Server:
         paint = self.paint
         if paint is None:
             return
-        while self.listening:
-            if self.typing is not None:
-                self._follow_typing(paint)
-            for click in paint.watch.take_clicks():
-                point = paint.to_canvas(click.x, click.y)
-                start = paint.to_canvas(click.down_x, click.down_y)
-                if point is not None and self.typing is None:
-                    self.send({"event": "click", "x": point[0], "y": point[1], "from": list(start) if start else None})
-            time.sleep(self.idle_poll)
+        # This thread reads Paint's text box through UI Automation, which needs COM set up on the thread that uses it.
+        import uiautomation as auto
+
+        with auto.UIAutomationInitializerInThread():
+            while self.listening:
+                try:
+                    if self.typing is not None:
+                        self._follow_typing(paint)
+                    for click in paint.watch.take_clicks():
+                        point = paint.to_canvas(click.x, click.y)
+                        start = paint.to_canvas(click.down_x, click.down_y)
+                        if point is not None and self.typing is None:
+                            self.send(
+                                {"event": "click", "x": point[0], "y": point[1], "from": list(start) if start else None}
+                            )
+                except Exception as error:  # a failed read is retried: the thread must outlive it
+                    print(f"brushfire listener: {error!r}", file=sys.stderr, flush=True)
+                time.sleep(self.idle_poll)
 
     def _follow_typing(self, paint: Paint) -> None:
         typing = self.typing
