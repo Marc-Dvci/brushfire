@@ -1,6 +1,6 @@
 {
   "name": "brushfire",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "OpenUI answers painted live in Microsoft Paint, with working buttons.",
@@ -21,8 +21,9 @@
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run coverage",
     "prepare": "tsc -p tsconfig.json",
-    "setup": "py -3.12 -m venv .venv && .venv\\Scripts\\python -m pip install -q -e ./driver",
-    "live": "set BRUSHFIRE_LIVE=1&& .venv\\Scripts\\python -m pytest driver/tests/live -q"
+    "setup": "py -3 -m venv .venv && .venv\\Scripts\\python -m pip install -q -e ./driver",
+    "live": "set BRUSHFIRE_LIVE=1&& .venv\\Scripts\\python -m pytest driver/tests/live -q",
+    "demo": "tsx tools/demo.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.100",

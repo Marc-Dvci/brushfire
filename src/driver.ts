@@ -41,7 +41,7 @@ export function pythonCommand(): string[] {
   if (process.env.BRUSHFIRE_PYTHON) return [process.env.BRUSHFIRE_PYTHON]
   const venv = join(ROOT, '.venv', 'Scripts', 'python.exe')
   if (existsSync(venv)) return [venv]
-  return process.platform === 'win32' ? ['py', '-3.12'] : ['python3']
+  return process.platform === 'win32' ? ['py', '-3'] : ['python3']
 }
 
 /** The Python driver as a child process, spoken to in JSON lines. */
