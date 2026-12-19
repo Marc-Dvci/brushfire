@@ -1,7 +1,8 @@
 // Paints a recorded answer in Paint, then clicks through its demo script with the real mouse, as a person would:
 // each click waits until Paint has repainted what the last one changed. Used for the film and the README pictures.
 // Usage: npx tsx tools/demo.ts turkey [--speed 1] [--pace 1] [--hold 2.5] [--snapshot out.png] [--events out.jsonl]
-import { appendFileSync, readFileSync } from 'node:fs'
+//        [--shots dir]   a snapshot of Paint's canvas once the answer is painted and after every step
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { PaintHand } from '../src/driver.js'
@@ -20,6 +21,7 @@ const { values, positionals } = parseArgs({
     hold: { type: 'string' },
     snapshot: { type: 'string' },
     events: { type: 'string' },
+    shots: { type: 'string' },
   },
 })
 const name = positionals[0] ?? 'turkey'
@@ -38,7 +40,23 @@ const session = new Session({
 try {
   await session.open(values.pace ? { pace: Number(values.pace) } : {})
   await session.ask(recording.question)
+  const note = (record: object) =>
+    values.events && appendFileSync(resolve(values.events), JSON.stringify({ ...record, at: Date.now() }) + '\n')
+  const shot = async (n: number) => {
+    if (!values.shots) return
+    mkdirSync(resolve(values.shots), { recursive: true })
+    await hand.snapshot(resolve(values.shots, `${name}-${n}.png`))
+  }
+  // Where everything is, for rings in the film: the canvas on the screen and each part on the canvas.
+  note({
+    kind: 'layout',
+    detail: 'canvas',
+    canvas: await hand.where(),
+    parts: session.layout(session.answer!.tree(), session.answer!).pages[session.page]?.parts.map((p) => ({ key: p.key, box: p.box })),
+  })
+  await shot(0)
   await hand.listen()
+  let n = 0
   for (const [kind, label, across = 0.5] of steps) {
     await sleep(hold)
     const match = label.startsWith('/') ? new RegExp(label.slice(1, -1)) : null
@@ -47,6 +65,8 @@ try {
     const before = session.clicks
     await hand.userClick(hit.x + hit.w * across, hit.y + hit.h / 2)
     while (session.clicks === before || !session.idle) await sleep(50)
+    await shot(++n)
+    await hand.listen()
   }
   await sleep(hold)
   if (values.snapshot) await hand.snapshot(resolve(values.snapshot))

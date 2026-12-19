@@ -76,6 +76,9 @@ class Recorder:
     def recover(self) -> None:
         self.recovered += 1
 
+    def origin(self) -> tuple[int, int]:
+        return (100, 200)
+
     def over_canvas(self, x: int, y: int) -> bool:
         return 0 <= x < 800 and 0 <= y < 600
 
@@ -197,6 +200,11 @@ class TestServer:
         r.watch.active = False
         assert s.handle({"id": 4, "cmd": "draw", "ops": ops})["result"]["done"] == 1
         assert r.calls[0] == ("front", None) and r.recovered == 1
+
+    def test_where_tells_where_the_canvas_is_on_the_screen(self) -> None:
+        s, _, _ = make_server()
+        s.handle({"id": 1, "cmd": "open"})
+        assert s.handle({"id": 2, "cmd": "where"})["result"] == {"x": 100, "y": 200, "width": 800, "height": 600}
 
     def test_snapshot_writes_the_canvas(self, tmp_path: Any, monkeypatch: Any) -> None:
         monkeypatch.setattr(server_module.time, "sleep", lambda s: None)

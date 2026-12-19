@@ -18,6 +18,7 @@ describe('the Paint driver, as a child process', () => {
     await hand.listen()
     await hand.type({ x: 1, y: 2, w: 100, size: 14, multiline: false, field: 'name' })
     await hand.snapshot('x.png')
+    expect(await hand.where()).toEqual({ x: 178, y: 302, width: 640, height: 480 })
     await new Promise((r) => setTimeout(r, 50))
     expect(events).toEqual([
       { event: 'click', x: 5, y: 6 },

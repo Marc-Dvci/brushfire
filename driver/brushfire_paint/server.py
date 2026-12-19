@@ -156,6 +156,13 @@ class Server:
             self._listener.start()
         return {"typing": True}
 
+    def cmd_where(self, _: dict[str, Any]) -> dict[str, Any]:
+        """Where Paint shows the canvas on the screen, in physical pixels."""
+        paint = self.need_paint()
+        x, y = paint.origin()
+        width, height = paint._size
+        return {"x": x, "y": y, "width": width, "height": height}
+
     def cmd_user_click(self, request: dict[str, Any]) -> dict[str, Any]:
         """Moves the real mouse to a canvas point and clicks there, as the user would (the demo and the film use it).
         The click comes back as an event like any other."""
