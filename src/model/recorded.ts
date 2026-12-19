@@ -16,7 +16,7 @@ export const EXAMPLES = join(dirname(fileURLToPath(import.meta.url)), '..', '..'
 
 export function listRecordings(folder = EXAMPLES): string[] {
   return readdirSync(folder)
-    .filter((f) => f.endsWith('.json'))
+    .filter((f) => f.endsWith('.json') && !f.endsWith('.demo.json'))
     .map((f) => f.replace(/\.json$/, ''))
     .sort()
 }

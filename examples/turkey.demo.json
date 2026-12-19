@@ -1,0 +1,8 @@
+[
+  ["slider", "kg", 0.714],
+  ["slider", ":00", 0.857],
+  ["select", "stuffed"],
+  ["option", "/^Stuffed/"],
+  ["tab", "/^While Turkey Rests/"],
+  ["button", "/^Reset/"]
+]

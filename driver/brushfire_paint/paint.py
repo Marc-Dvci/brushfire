@@ -853,6 +853,18 @@ class Paint:
         time.sleep(0.02)
         self.held.tool = "Text"
 
+    def close(self) -> None:
+        """Closes this Paint window without saving the picture."""
+        if not self.alive():
+            return
+        self.window.ButtonControl(Name="Close", searchDepth=3).GetInvokePattern().Invoke(waitTime=0)
+        for name in ("Don't save", "Don\u2019t save", "Don't Save"):
+            button = self.window.ButtonControl(Name=name, searchDepth=12)
+            if button.Exists(1.5, 0.1):
+                button.GetInvokePattern().Invoke(waitTime=0)
+                break
+        wait_until(lambda: not self.alive(), 3.0, 0.1)
+
     # ─── reading ───────────────────────────────────────────────────────────
 
     def snapshot(self) -> Image.Image:

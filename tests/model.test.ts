@@ -41,7 +41,7 @@ describe('the model, streamed', () => {
     let seen: { url: string; init: RequestInit } | null = null
     const fetcher = (async (url: string, init: RequestInit) => {
       seen = { url, init }
-      return sse([])()
+      return sse([])('')
     }) as unknown as typeof fetch
     await all(stream(config, [{ role: 'user', content: 'Q' }], undefined, fetcher))
     expect(seen!.url).toBe('https://gateway.test/v1/chat/completions')

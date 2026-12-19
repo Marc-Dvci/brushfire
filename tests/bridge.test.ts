@@ -44,7 +44,7 @@ describe('the Paint driver, as a child process', () => {
 
   it('fails every waiting request when the driver stops', async () => {
     const hand = new PaintHand(fake) as unknown as { call: (cmd: string) => Promise<unknown> }
-    const failure = await hand.call('crash').catch((e) => e)
+    const failure = (await hand.call('crash').catch((e: unknown) => e)) as DriverError
     expect(failure).toMatchObject({ code: 'driver_exit' })
     expect(String(failure.message)).toContain('fake driver ready')
   })

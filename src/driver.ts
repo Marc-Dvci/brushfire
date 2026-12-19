@@ -113,6 +113,11 @@ export class PaintHand implements Hand {
     await this.call('snapshot', { path })
   }
 
+  /** Moves the real mouse to a canvas point, gliding, and clicks there as the user would. */
+  async userClick(x: number, y: number, glide = 0.6) {
+    await this.call('user_click', { x, y, glide })
+  }
+
   onEvent(listener: (event: DriverEvent) => void) {
     this.listeners.push(listener)
   }

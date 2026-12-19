@@ -203,6 +203,13 @@ export class Session {
 
   /** A click that came while Paint was busy: it runs as soon as Paint is free (the latest one wins). */
   private queued: { x: number; y: number } | null = null
+  /** Clicks run so far, painted and all. */
+  clicks = 0
+
+  /** Nothing being painted and no click waiting. */
+  get idle(): boolean {
+    return !this.busy && !this.queued
+  }
 
   /** Runs a click as the painted app would, then repaints what changed. */
   async click(x: number, y: number): Promise<Hit | undefined> {
@@ -225,6 +232,7 @@ export class Session {
       await this.settle()
     } finally {
       this.busy = false
+      this.clicks++
     }
     return hit
   }

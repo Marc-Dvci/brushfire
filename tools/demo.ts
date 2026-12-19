@@ -1,0 +1,48 @@
+// Paints a recorded answer in Paint, then clicks through its demo script with the real mouse, as a person would:
+// each click waits until Paint has repainted what the last one changed. Used for the film and the README pictures.
+// Usage: npx tsx tools/demo.ts turkey [--speed 1] [--pace 1] [--hold 2.5] [--snapshot out.png]
+import { readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { PaintHand } from '../src/driver.js'
+import { EXAMPLES, loadRecording, replay } from '../src/model/recorded.js'
+import { systemPrompt } from '../src/model/prompt.js'
+import { Session } from '../src/session.js'
+
+/** One click: the kind of painted control, its label (or /pattern/), and where across it (0 to 1). */
+type Step = [kind: string, label: string, across?: number]
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { speed: { type: 'string' }, pace: { type: 'string' }, hold: { type: 'string' }, snapshot: { type: 'string' } },
+})
+const name = positionals[0] ?? 'turkey'
+const recording = loadRecording(name)
+const steps = JSON.parse(readFileSync(join(EXAMPLES, `${name}.demo.json`), 'utf8')) as Step[]
+const hold = Number(values.hold ?? 2.5) * 1000
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const hand = new PaintHand()
+const session = new Session({
+  hand,
+  source: () => replay(recording, values.speed === undefined ? 1 : Number(values.speed)),
+  system: systemPrompt(),
+  log: (line) => console.log(new Date().toISOString().slice(11, 19), line),
+})
+try {
+  await session.open(values.pace ? { pace: Number(values.pace) } : {})
+  await session.ask(recording.question)
+  await hand.listen()
+  for (const [kind, label, across = 0.5] of steps) {
+    await sleep(hold)
+    const match = label.startsWith('/') ? new RegExp(label.slice(1, -1)) : null
+    const hit = session.hits.find((h) => h.kind === kind && (match ? match.test(h.label) : h.label === label))
+    if (!hit) throw new Error(`No ${kind} "${label}" on the canvas: ${session.hits.map((h) => `${h.kind}:${h.label}`).join(', ')}`)
+    const before = session.clicks
+    await hand.userClick(hit.x + hit.w * across, hit.y + hit.h / 2)
+    while (session.clicks === before || !session.idle) await sleep(50)
+  }
+  await sleep(hold)
+  if (values.snapshot) await hand.snapshot(resolve(values.snapshot))
+} finally {
+  await hand.close()
+}

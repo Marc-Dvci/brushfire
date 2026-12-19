@@ -147,6 +147,16 @@ class Server:
             self._listener.start()
         return {"typing": True}
 
+    def cmd_user_click(self, request: dict[str, Any]) -> dict[str, Any]:
+        """Moves the real mouse to a canvas point and clicks there, as the user would (the demo and the film use it).
+        The click comes back as an event like any other."""
+        from . import win32
+
+        paint = self.need_paint()
+        x, y = paint.to_screen(float(request["x"]), float(request["y"]))
+        win32.user_click(x, y, glide=float(request.get("glide", 0.6)))
+        return {"clicked": [x, y]}
+
     def cmd_close(self, _: dict[str, Any]) -> dict[str, Any]:
         self.stop_listening()
         return {"closed": True}

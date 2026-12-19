@@ -32,7 +32,7 @@ describe('a turn', () => {
     const asked: string[] = []
     const source: Source = (messages) => {
       asked.push(messages[messages.length - 1]!.content)
-      return chunks(asked.length === 1 ? planner : 'root = Stack([t])\nt = TextContent("Timer set for 4 h", "large-heavy")\n')()
+      return chunks(asked.length === 1 ? planner : 'root = Stack([t])\nt = TextContent("Timer set for 4 h", "large-heavy")\n')(messages)
     }
     const hand = new MemoryHand()
     const session = new Session({ hand, source, system: 'system' })
