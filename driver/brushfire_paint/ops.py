@@ -10,28 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from .paint import PALETTE, DriverError
+from .paint import GALLERY, PALETTE, DriverError
 
 SHAPES = {"rect", "round", "oval"}
-GALLERY = {
-    "Heart",
-    "Five-point star",
-    "Four-point star",
-    "Six-point star",
-    "Lightning",
-    "Right arrow",
-    "Left arrow",
-    "Up arrow",
-    "Down arrow",
-    "Triangle",
-    "Right triangle",
-    "Diamond",
-    "Pentagon",
-    "Hexagon",
-    "Cloud callout",
-    "Oval callout",
-    "Rounded rectangular callout",
-}
 
 
 class Canvas(Protocol):
@@ -97,7 +78,7 @@ def run_op(paint: Canvas, op: dict[str, Any], placement: TextPlacement = TextPla
     elif kind == "fill":
         paint.bucket(op["x"], op["y"], color=_color(op["color"], "color") or "Black")
     elif kind == "pencil":
-        paint.pencil([tuple(p) for p in op["points"]], color=_color(op["color"], "color") or "Black")
+        paint.pencil([tuple(p) for p in op["points"]], color=_color(op["color"], "color") or "Black", stroke=int(op.get("stroke", 1)))
     elif kind == "shape":
         name = str(op["name"])
         if name not in GALLERY:

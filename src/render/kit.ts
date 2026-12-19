@@ -14,20 +14,24 @@ export interface TextStyle {
   font?: Font
 }
 
-/** One line of text whose top-left is (x, y). The box is made wide enough for the line. */
+/**
+ * One line of text whose top-left is (x, y), in a box `w` wide. Centred and right-aligned text is placed here, from
+ * the measured font widths, and typed left-aligned: Paint centres a line in the box it first opens (about ten
+ * characters wide, whatever the width asked for), so its own alignment would put short text in the wrong place.
+ */
 export function line(key: string, x: number, y: number, w: number, text: string, style: TextStyle, align: 'left' | 'center' | 'right' = 'left'): Op {
-  const need = textWidth(text, style.size, style.bold, style.font) + TEXT_SLACK
+  const ink = textWidth(text, style.size, style.bold, style.font)
+  const left = align === 'center' ? x + (w - ink) / 2 : align === 'right' ? x + w - ink : x
   return {
     kind: 'text',
     key,
-    x: Math.round(x),
+    x: Math.round(left),
     y: Math.round(y),
-    w: Math.round(align === 'left' ? Math.max(w, need) : Math.max(w, need)),
+    w: Math.round(align === 'left' ? Math.max(w, ink + TEXT_SLACK) : ink + TEXT_SLACK),
     text,
     size: style.size,
     color: style.color,
     ...(style.bold ? { bold: true } : {}),
-    ...(align !== 'left' ? { align } : {}),
     ...(style.font && style.font !== 'Segoe UI' ? { font: style.font } : {}),
   }
 }
@@ -81,23 +85,56 @@ export function bucket(key: string, x: number, y: number, color: PaintColor): Op
   return { kind: 'fill', key, x: Math.round(x), y: Math.round(y), color }
 }
 
-/** A tick, drawn with two lines. */
-export function tick(key: string, x: number, y: number, size: number, color: PaintColor): Op[] {
-  return [seg(key, x + size * 0.2, y + size * 0.52, x + size * 0.42, y + size * 0.74, color, 3), seg(key, x + size * 0.42, y + size * 0.74, x + size * 0.82, y + size * 0.28, color, 3)]
+/**
+ * A small mark drawn in one pencil stroke through the points. Small marks are the pencil's: one stroke with no
+ * shape to set down, about ten times faster than lines with the Line tool.
+ */
+export function mark(key: string, points: [number, number][], color: PaintColor, stroke = 1): Op {
+  return { kind: 'pencil', key, points: points.map(([px, py]) => [Math.round(px), Math.round(py)] as [number, number]), color, ...(stroke !== 1 ? { stroke } : {}) }
 }
 
-/** A small chevron pointing down (or right), drawn with two lines. */
+/** A tick, in one pencil stroke. */
+export function tick(key: string, x: number, y: number, size: number, color: PaintColor): Op[] {
+  return [
+    mark(
+      key,
+      [
+        [x + size * 0.22, y + size * 0.52],
+        [x + size * 0.42, y + size * 0.72],
+        [x + size * 0.8, y + size * 0.3],
+      ],
+      color,
+      3,
+    ),
+  ]
+}
+
+/** A small chevron, in one pencil stroke. */
 export function chevron(key: string, cx: number, cy: number, color: PaintColor, dir: 'down' | 'right' | 'left' | 'up' = 'down', size = 6): Op[] {
-  switch (dir) {
-    case 'down':
-      return [seg(key, cx - size, cy - size / 2, cx, cy + size / 2, color, 3), seg(key, cx, cy + size / 2, cx + size, cy - size / 2, color, 3)]
-    case 'up':
-      return [seg(key, cx - size, cy + size / 2, cx, cy - size / 2, color, 3), seg(key, cx, cy - size / 2, cx + size, cy + size / 2, color, 3)]
-    case 'right':
-      return [seg(key, cx - size / 2, cy - size, cx + size / 2, cy, color, 3), seg(key, cx + size / 2, cy, cx - size / 2, cy + size, color, 3)]
-    case 'left':
-      return [seg(key, cx + size / 2, cy - size, cx - size / 2, cy, color, 3), seg(key, cx - size / 2, cy, cx + size / 2, cy + size, color, 3)]
+  const s = size
+  const points: Record<typeof dir, [number, number][]> = {
+    down: [
+      [cx - s, cy - s / 2],
+      [cx, cy + s / 2],
+      [cx + s, cy - s / 2],
+    ],
+    up: [
+      [cx - s, cy + s / 2],
+      [cx, cy - s / 2],
+      [cx + s, cy + s / 2],
+    ],
+    right: [
+      [cx - s / 2, cy - s],
+      [cx + s / 2, cy],
+      [cx - s / 2, cy + s],
+    ],
+    left: [
+      [cx + s / 2, cy - s],
+      [cx - s / 2, cy],
+      [cx + s / 2, cy + s],
+    ],
   }
+  return [mark(key, points[dir], color, 3)]
 }
 
 /** Stacks drawings top to bottom from y, with a gap. Returns the combined drawing. */

@@ -62,16 +62,21 @@ export function mergeBoxes(boxes: Box[]): Box[] {
 export function repaint(before: Op[], after: Op[], canvas: { w: number; h: number }): Repaint {
   const old = byKey(before)
   const now = byKey(after)
+  const painted = before.map(bounds)
   const dirty: Box[] = []
+  // New components over bare canvas: drawn, with nothing to erase first.
+  const fresh = new Set<string>()
   for (const [key, ops] of now) {
     const prev = old.get(key)
     if (!prev || JSON.stringify(prev) !== JSON.stringify(ops)) {
       if (prev) dirty.push(box(prev))
-      dirty.push(box(ops))
+      const area = box(ops)
+      if (prev || painted.some((b) => intersects(b, area))) dirty.push(area)
+      else fresh.add(key)
     }
   }
   for (const [key, ops] of old) if (!now.has(key)) dirty.push(box(ops))
-  if (dirty.length === 0) return { erase: [], ops: [] }
+  if (dirty.length === 0) return { erase: [], ops: after.filter((op) => fresh.has(op.key)) }
   // Erasing stays 8 px inside the canvas: Paint's resize handles sit on its edge.
   const clamp = (b: Box): Box => {
     const x = Math.max(8, b.x)
@@ -85,7 +90,12 @@ export function repaint(before: Op[], after: Op[], canvas: { w: number; h: numbe
   let redraw = new Set<string>()
   for (let round = 0; round < 12; round++) {
     const touched = new Set<string>()
-    for (const [key, ops] of now) if (ops.some((op) => erase.some((e) => touches(op, e)))) touched.add(key)
+    for (const [key, ops] of now) {
+      // The bucket's paint reaches anywhere inside its component, so such a component is as wide as its box.
+      const pours = ops.some((op) => op.kind === 'fill' || op.kind === 'image')
+      const hit = pours ? erase.some((e) => intersects(e, box(ops))) : ops.some((op) => erase.some((e) => touches(op, e)))
+      if (hit) touched.add(key)
+    }
     const grow: Box[] = [...erase]
     for (const key of touched) {
       const ops = now.get(key)!
@@ -98,7 +108,7 @@ export function repaint(before: Op[], after: Op[], canvas: { w: number; h: numbe
     erase = merged
     if (stable) break
   }
-  return { erase, ops: after.filter((op) => redraw.has(op.key)) }
+  return { erase, ops: after.filter((op) => redraw.has(op.key) || fresh.has(op.key)) }
 }
 
 function padded(b: Box): Box {

@@ -8,9 +8,9 @@ import type { PaintColor } from './palette.js'
 export type Op =
   | { kind: 'rect' | 'round' | 'oval'; x: number; y: number; w: number; h: number; outline?: PaintColor; fill?: PaintColor; stroke?: StrokeSize; key: string }
   | { kind: 'line'; x1: number; y1: number; x2: number; y2: number; color: PaintColor; stroke: StrokeSize; key: string }
-  | { kind: 'text'; x: number; y: number; w: number; text: string; size: TextSize; color: PaintColor; bold?: boolean; align?: 'left' | 'center' | 'right'; font?: Font; key: string }
+  | { kind: 'text'; x: number; y: number; w: number; text: string; size: TextSize; color: PaintColor; bold?: boolean; font?: Font; key: string }
   | { kind: 'fill'; x: number; y: number; color: PaintColor; key: string }
-  | { kind: 'pencil'; points: [number, number][]; color: PaintColor; key: string }
+  | { kind: 'pencil'; points: [number, number][]; color: PaintColor; stroke?: number; key: string }
   | { kind: 'shape'; name: PaintShape; x: number; y: number; w: number; h: number; fill?: PaintColor; outline?: PaintColor; key: string }
   | { kind: 'image'; x: number; y: number; w: number; h: number; file: string; key: string }
 
@@ -70,11 +70,13 @@ export function bounds(op: Op): Box {
     case 'fill':
       return { x: op.x, y: op.y, w: 1, h: 1 }
     case 'pencil': {
+      // A pencil stroke covers its own pixels and half its width on each side.
+      const pad = Math.floor((op.stroke ?? 1) / 2)
       const xs = op.points.map((p) => p[0])
       const ys = op.points.map((p) => p[1])
-      const x = Math.min(...xs)
-      const y = Math.min(...ys)
-      return { x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1 }
+      const x = Math.min(...xs) - pad
+      const y = Math.min(...ys) - pad
+      return { x, y, w: Math.max(...xs) + pad - x + 1, h: Math.max(...ys) + pad - y + 1 }
     }
   }
 }

@@ -52,6 +52,28 @@ PALETTE: dict[str, tuple[int, int, int]] = {
 }
 
 SHAPE_TOOLS = {"rect": "Rectangle", "round": "Rounded rectangle", "oval": "Oval", "line": "Line"}
+# Paint's other shapes, by their names in the Shapes gallery.
+GALLERY = frozenset(
+    {
+        "Heart",
+        "Five-point star",
+        "Four-point star",
+        "Six-point star",
+        "Lightning",
+        "Right arrow",
+        "Left arrow",
+        "Up arrow",
+        "Down arrow",
+        "Triangle",
+        "Right triangle",
+        "Diamond",
+        "Pentagon",
+        "Hexagon",
+        "Cloud callout",
+        "Oval callout",
+        "Rounded rectangular callout",
+    }
+)
 TEXT_SIZES = (8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72)
 SHAPE_SIZES = (1, 3, 5, 8)
 # Paint keeps resize handles just outside the canvas: a stroke that starts there resizes the picture.
@@ -108,7 +130,10 @@ class Tools:
     tool: str = ""
     color1: str = ""
     color2: str = ""
-    size: int = 0
+    # Every shape tool (lines included) shares one stroke size, which Paint keeps while other tools are picked; the
+    # pencil has a size of its own.
+    shape_size: int = 0
+    pen_size: int = 0
     outline: str = ""
     fill: str = ""
     text: tuple[Any, ...] = ()
@@ -375,15 +400,27 @@ class Paint:
             self.control("select").GetInvokePattern().Invoke(waitTime=0)
         else:
             self._toggle(name)
-        was_shape = self.held.tool in SHAPE_TOOLS.values()
         self.held.tool = name
-        if was_shape != (name in SHAPE_TOOLS.values()):
-            self.held.size = 0  # shapes and pencils keep separate sizes
         self.stats.tool_changes += 1
 
     def commit(self) -> None:
-        """Ends the shape Paint is still holding, by picking another tool."""
+        """Ends the shape Paint is still holding, by picking another tool.
+
+        Paint takes the Select tool a moment after it is asked. Until then its old tool still reads as picked, so a
+        next "pick the Line tool" would see Line held, do nothing, and the next stroke would draw a selection marquee
+        instead of a line. The commit waits until the old tool reads as released.
+        """
+        previous = self.held.tool
         self.tool("Select")
+        control = self._controls.get("tool:" + previous.rstrip("*")) if previous else None
+        if control is None:
+            return
+        pattern = control.GetTogglePattern()
+        for _ in range(3):
+            if wait_until(lambda: pattern.ToggleState == 0, 0.4, 0.01):
+                return
+            self.control("select").GetInvokePattern().Invoke(waitTime=0)
+        raise DriverError(f"Paint did not let go of the {previous} tool")
 
     def color(self, name: str, slot: int = 1) -> None:
         if name not in PALETTE:
@@ -402,6 +439,18 @@ class Paint:
         self.stats.color_changes += 1
 
     def _choose(self, button: str, wanted: str) -> None:
+        """Picks an entry in one of Paint's dropdowns. Paint drops a click that comes while it is still busy with the
+        pen, so the whole choice is made again (three times at most) before giving up."""
+        for attempt in range(3):
+            try:
+                self._choose_once(button, wanted)
+                return
+            except DriverError:
+                if attempt == 2:
+                    raise
+                time.sleep(0.15)
+
+    def _choose_once(self, button: str, wanted: str) -> None:
         """Opens one of Paint's dropdowns and picks the entry whose label is ``wanted``.
 
         The menu is found through the keyboard focus, which lands on its first entry. A menu that has just closed
@@ -417,7 +466,7 @@ class Paint:
 
         expand = control.GetExpandCollapsePattern()
         wait_until(lambda: expand.ExpandCollapseState == 1, 1.0, 0.02)
-        deadline = time.monotonic() + 1.5
+        deadline = time.monotonic() + 1.0
         while time.monotonic() < deadline:
             time.sleep(0.03)
             try:
@@ -439,10 +488,10 @@ class Paint:
 
     def size(self, px: int) -> None:
         """Stroke width. Shapes and lines offer 1, 3, 5 and 8 px; the nearest one is taken."""
-        shape = self.held.tool in SHAPE_TOOLS.values()
+        shape = self.held.tool in SHAPE_TOOLS.values() or self.held.tool in GALLERY
         if shape:
             px = min(SHAPE_SIZES, key=lambda s: (abs(s - px), s))
-        if self.held.size == px:
+        if (self.held.shape_size if shape else self.held.pen_size) == px:
             return
         if shape:
             self._choose("Size", f"{px}px")
@@ -455,7 +504,10 @@ class Paint:
                 self._controls["slider:Size"] = slider
             pattern = slider.GetRangeValuePattern()
             pattern.SetValue(max(pattern.Minimum, min(pattern.Maximum, px)), waitTime=0)
-        self.held.size = px
+        if shape:
+            self.held.shape_size = px
+        else:
+            self.held.pen_size = px
 
     def shape_style(self, outline: bool, fill: bool) -> None:
         want_outline = "Solid outline" if outline else "No outline"
@@ -732,6 +784,11 @@ class Paint:
             corners[0],
         )
         self.tap(*far)
+        # Paint prints the text when the next tool is picked. A tool picked before Paint has handled the closing tap
+        # throws the box away, text and all, so the box must have let go of the keyboard first.
+        if not wait_until(lambda: self.open_box_text() is None, 0.6, 0.01):
+            raise DriverError("Paint's text box did not close")
+        time.sleep(0.02)
         self.held.tool = "Text"
 
     # ─── reading ───────────────────────────────────────────────────────────

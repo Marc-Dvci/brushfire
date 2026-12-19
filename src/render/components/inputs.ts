@@ -5,7 +5,7 @@ import { lineHeight } from '../../paint/ops.js'
 import type { PaintColor } from '../../paint/palette.js'
 import type { Drawing, Env, Hit, Painter } from '../env.js'
 import { children, formatNumber, isElement, num, str, THEME } from '../env.js'
-import { chevron, column, EMPTY, label, line, oval, paragraph, rect, round, seg, tick } from '../kit.js'
+import { chevron, column, EMPTY, label, line, mark, oval, paragraph, rect, round, seg, tick } from '../kit.js'
 import { childKey, paintNode, register } from '../registry.js'
 import { icon } from './content.js'
 import { framed, row } from './layout.js'
@@ -237,7 +237,7 @@ const Slider: Painter = (node, x, y, w, env, key) => {
   if (node.props.variant === 'discrete' && steps <= 20) {
     for (let i = 0; i <= steps; i++) {
       const tx = x0 + (i / steps) * (x1 - x0)
-      ops.push(seg(key, tx, cy + thumb / 2 + 2, tx, cy + thumb / 2 + 8, THEME.muted, 1))
+      ops.push(mark(key, [[tx, cy + thumb / 2 + 2], [tx, cy + thumb / 2 + 8]], THEME.muted))
     }
   }
   for (const v of values) ops.push(oval(key, at(v) - thumb / 2, cy - thumb / 2, thumb, thumb, THEME.accent, 'White', 3))

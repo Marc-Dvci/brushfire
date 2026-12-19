@@ -97,6 +97,8 @@ class Server:
 
     def cmd_snapshot(self, request: dict[str, Any]) -> dict[str, Any]:
         paint = self.need_paint()
+        # Paint shows the last shape set down a moment after the tool changes.
+        time.sleep(0.25)
         image = paint.snapshot()
         path = Path(str(request["path"]))
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -214,6 +216,9 @@ def main() -> None:  # pragma: no cover - wires real Paint; exercised by the liv
     from .paint import blank_canvas, launch
     from .watch import InputWatch
 
+    # The core writes UTF-8; Windows would read a pipe in the ANSI code page ("°" would arrive as "Â°").
+    sys.stdin.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
     win32.make_dpi_aware()
     watch = InputWatch()
     watch.start()

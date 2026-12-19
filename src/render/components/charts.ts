@@ -105,9 +105,14 @@ function xTicks(names: string[], frame: Frame, key: string, centers: number[]): 
   const slot = frame.plotW / Math.max(1, names.length)
   // Long label lists keep every second, third... label so they never overlap.
   const every = Math.max(1, Math.ceil(names.length / Math.max(1, Math.floor(frame.plotW / 70))))
-  return names.flatMap((n, i) =>
-    i % every === 0 ? [label(key, centers[i]! - (slot * every) / 2, frame.plotY + frame.plotH + 6, slot * every, n, { size: 12, color: THEME.muted }, 'center')] : [],
-  )
+  const lw = Math.min(slot * every, frame.plotW)
+  return names.flatMap((n, i) => {
+    if (i % every !== 0) return []
+    // Labels at the ends of a line chart are kept inside the chart's width.
+    const lx = Math.max(frame.plotX - lw / 4, Math.min(centers[i]! - lw / 2, frame.plotX + frame.plotW - lw))
+    const align = lx < centers[i]! - lw / 2 - 1 ? 'right' : lx > centers[i]! - lw / 2 + 1 ? 'left' : 'center'
+    return [label(key, lx, frame.plotY + frame.plotH + 6, lw, n, { size: 12, color: THEME.muted }, align === 'right' ? 'right' : align === 'left' ? 'left' : 'center')]
+  })
 }
 
 function verticalBars(node: ElementNode, x: number, y: number, w: number, key: string): Drawing {
@@ -205,7 +210,8 @@ function lines(node: ElementNode, x: number, y: number, w: number, key: string, 
   const h = Math.max(160, Math.min(360, num(node.props.height, 240)))
   const all = data.flatMap((d) => d.values)
   const frame = axes(x, top, w, h, Math.min(...all), Math.max(...all), key, str(node.props.yLabel))
-  const ops: Op[] = [...lead.ops, ...head, ...frame.ops]
+  // An area is poured with the bucket, so its outline is closed first and the gridlines come after it.
+  const ops: Op[] = [...lead.ops, ...head, ...(area ? [] : frame.ops)]
   const step = names.length > 1 ? frame.plotW / (names.length - 1) : 0
   const centers = names.map((_, i) => (names.length > 1 ? frame.plotX + i * step : frame.plotX + frame.plotW / 2))
   const stepped = node.props.variant === 'step'
@@ -222,16 +228,20 @@ function lines(node: ElementNode, x: number, y: number, w: number, key: string, 
       }
     }
     if (area && s === 0 && pts.length > 1) {
-      // The first series is filled down to zero with Paint's bucket, inside the shape its line closes.
+      // The first series is filled down to zero with Paint's bucket, inside the shape its line, its two ends and
+      // the zero line close. The pour starts under the highest point, half way down.
       const zero = frame.yOf(Math.max(frame.min, Math.min(frame.max, 0)))
       const first = pts[0]!
       const last = pts[pts.length - 1]!
-      ops.push(seg(`${key}/s0`, first[0], first[1], first[0], zero, color, 1), seg(`${key}/s0`, last[0], last[1], last[0], zero, color, 1))
-      const mid = pts[Math.floor(pts.length / 2)]!
-      if (zero - mid[1] > 8) ops.push(bucket(`${key}/s0`, mid[0] + 2, (mid[1] + zero) / 2, SOFT[color] ?? 'Lavender'))
+      ops.push(seg(`${key}/s0`, first[0], first[1], first[0], zero, color, 3), seg(`${key}/s0`, last[0], last[1], last[0], zero, color, 3), seg(`${key}/s0`, first[0], zero, last[0], zero, color, 3))
+      const peak = stepped ? pts.slice(0, -1).reduce((a, b) => (b[1] < a[1] ? b : a)) : pts.reduce((a, b) => (b[1] < a[1] ? b : a))
+      const next = pts[pts.indexOf(peak) + 1]
+      const px = stepped && next ? (peak[0] + next[0]) / 2 : peak[0] + (peak === last ? -6 : 6)
+      if (zero - peak[1] > 12) ops.push(bucket(`${key}/s0`, px, (peak[1] + zero) / 2 + 4, SOFT[color] ?? 'Lavender'))
     }
     if (pts.length <= 24) for (const [px, py] of pts) ops.push(oval(`${key}/s${s}`, px - 5, py - 5, 10, 10, color, 'White', 3))
   })
+  if (area) ops.push(...frame.ops)
   ops.push(...xTicks(names, frame, key, centers))
   return { h: top + h - y, ops, hits: [] }
 }
@@ -246,7 +256,7 @@ function pie(names: string[], values: number[], x: number, y: number, w: number,
   const r = d / 2
   const cx = x + r + 4
   const cy = y + r + 4
-  const ops: Op[] = [oval(key, cx - r, cy - r, d, d, 'Black', undefined, 1)]
+  const ops: Op[] = [oval(key, cx - r, cy - r, d, d, 'Black', undefined, 3)]
   let angle = semi ? Math.PI : -Math.PI / 2
   const sweep = semi ? Math.PI : 2 * Math.PI
   const slices: { mid: number; share: number; color: PaintColor }[] = []
@@ -254,11 +264,11 @@ function pie(names: string[], values: number[], x: number, y: number, w: number,
     const share = Math.max(0, v) / total
     const a0 = angle
     angle += share * sweep
-    if (values.length > 1) ops.push(seg(key, cx, cy, cx + r * Math.cos(a0), cy + r * Math.sin(a0), 'Black', 1))
+    if (values.length > 1) ops.push(seg(key, cx, cy, cx + r * Math.cos(a0), cy + r * Math.sin(a0), 'Black', 3))
     slices.push({ mid: (a0 + angle) / 2, share, color: SERIES[i % SERIES.length]! })
   })
   if (semi) {
-    ops.push(seg(key, cx - r, cy, cx + r, cy, 'Black', 1))
+    ops.push(seg(key, cx - r, cy, cx + r, cy, 'Black', 3))
     // The lower half is covered: a semicircular chart shows only the top.
     ops.push(rect(key, cx - r - 2, cy + 2, d + 4, r + 4, undefined, 'White'))
   }
@@ -268,7 +278,7 @@ function pie(names: string[], values: number[], x: number, y: number, w: number,
     const rr = donut ? r * 0.78 : r * 0.62
     ops.push(bucket(key, cx + rr * Math.cos(s.mid), cy + rr * Math.sin(s.mid), s.color))
   }
-  if (donut) ops.push(oval(key, cx - r * 0.55, cy - r * 0.55, r * 1.1, r * 1.1, 'Black', 'White', 1))
+  if (donut) ops.push(oval(key, cx - r * 0.55, cy - r * 0.55, r * 1.1, r * 1.1, 'Black', 'White', 3))
   // Legend with shares, beside the pie.
   const lx = x + d + 28
   const lh = lineHeight(12) + 6

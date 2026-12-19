@@ -59,16 +59,17 @@ async function draw(ctx: SKRSContext2D, op: Op, width: number, height: number): 
       ctx.fillStyle = hex(op.color)
       ctx.textBaseline = 'alphabetic'
       const baseline = op.y + lineHeight(op.size) * 0.74
-      const tx = op.align === 'center' ? op.x + op.w / 2 : op.align === 'right' ? op.x + op.w : op.x
-      ctx.textAlign = op.align ?? 'left'
-      ctx.fillText(op.text, tx, baseline)
+      ctx.textAlign = 'left'
+      ctx.fillText(op.text, op.x, baseline)
       return
     }
     case 'pencil':
       ctx.beginPath()
       op.points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
       ctx.strokeStyle = hex(op.color)
-      ctx.lineWidth = 1
+      ctx.lineWidth = op.stroke ?? 1
+      ctx.lineJoin = 'round'
+      ctx.lineCap = 'round'
       ctx.stroke()
       return
     case 'fill':

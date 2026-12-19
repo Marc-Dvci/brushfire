@@ -294,6 +294,11 @@ VK_CONTROL = 0x11
 VK_BACK = 0x08
 # Marks the driver's own key presses, so the input watcher can tell them from the user's.
 OWN_INPUT = 0xB7F1
+# Marks a click sent as the user's by the live tests and the film (`user_click`); the input watcher counts it.
+USER_CLICK = 0xB7F2
+INPUT_MOUSE = 0
+MOUSEEVENTF_LEFTDOWN = 0x2
+MOUSEEVENTF_LEFTUP = 0x4
 
 
 def _send(inputs: list[INPUT]) -> None:
@@ -306,6 +311,38 @@ def _key(vk: int, scan: int, flags: int) -> INPUT:
     event.type = INPUT_KEYBOARD
     event.u.ki = KEYBDINPUT(vk, scan, flags, 0, OWN_INPUT)
     return event
+
+
+def _mouse(flags: int) -> INPUT:
+    event = INPUT()
+    event.type = INPUT_MOUSE
+    event.u.mi = MOUSEINPUT(0, 0, 0, flags, 0, USER_CLICK)
+    return event
+
+
+def cursor() -> tuple[int, int]:
+    point = w.POINT()
+    user32.GetCursorPos(ctypes.byref(point))
+    return point.x, point.y
+
+
+def user_click(x: int, y: int, glide: float = 0.0) -> None:
+    """Moves the real mouse to (x, y), gliding over `glide` seconds, and clicks there as the user would."""
+    import time
+
+    if glide > 0:
+        x0, y0 = cursor()
+        steps = max(2, int(glide * 60))
+        for i in range(1, steps + 1):
+            t = i / steps
+            ease = t * t * (3 - 2 * t)
+            user32.SetCursorPos(round(x0 + (x - x0) * ease), round(y0 + (y - y0) * ease))
+            time.sleep(glide / steps)
+    user32.SetCursorPos(x, y)
+    time.sleep(0.03)
+    _send([_mouse(MOUSEEVENTF_LEFTDOWN)])
+    time.sleep(0.06)
+    _send([_mouse(MOUSEEVENTF_LEFTUP)])
 
 
 def tap_key(vk: int) -> None:

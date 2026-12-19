@@ -494,7 +494,32 @@ const Steps: Painter = (node, x, y, w, _env, key) => {
   return { h: d.h, ops: [...thread, ...d.ops], hits: d.hits }
 }
 
+/** A picture beside (or above) a title and a subtitle. */
+function imageText(node: ElementNode, x: number, y: number, w: number, env: Env, key: string, large: boolean): Drawing {
+  const vertical = large || node.props.layout === 'vertical'
+  const size = large ? Math.min(w, 320) : Math.max(32, Math.min(96, num(node.props.imageSize, 48)))
+  const pic = picture(str(node.props.src), '', x, y, vertical && large ? w : size, vertical && large ? Math.round(w * 0.5) : size, env, `${key}/img`)
+  const tx = vertical ? x : x + size + 12
+  const tw = vertical ? w : w - size - 12
+  const text = column(
+    [
+      (cy) => paragraph(key, tx, cy, tw, str(node.props.title), { size: large ? 18 : 14, bold: node.props.bold !== false, color: THEME.text }, 2),
+      (cy) => (node.props.subtitle ? paragraph(key, tx, cy, tw, str(node.props.subtitle), { size: 12, color: THEME.muted }, 3) : EMPTY),
+    ],
+    vertical ? y + pic.h + 8 : y,
+    2,
+  )
+  return { h: vertical ? pic.h + 8 + text.h : Math.max(pic.h, text.h), ops: [...pic.ops, ...text.ops], hits: [] }
+}
+
+const ImageText: Painter = (node, x, y, w, env, key) => imageText(node, x, y, w, env, key, false)
+const ImageTextLarge: Painter = (node, x, y, w, env, key) => imageText(node, x, y, w, env, key, true)
+
 register({
+  ImageText,
+  ImageTextLarge,
+  StepsItem: (node, x, y, w, env, key) => Steps({ type: 'element', typeName: 'Steps', partial: false, props: { items: [node] } }, x, y, w, env, key),
+  ListItem: (node, x, y, w, env, key) => ListBlock({ type: 'element', typeName: 'ListBlock', partial: false, props: { items: [node] } }, x, y, w, env, key),
   TextContent,
   CardHeader,
   InlineHeader,

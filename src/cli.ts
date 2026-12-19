@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { PaintHand, type Hand } from './driver.js'
 import { MemoryHand } from './hands.js'
 import { DEFAULT_MODEL, findKey, GATEWAY, stream } from './model/gateway.js'
@@ -83,7 +84,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       console.log(`Wrote ${values.preview}: ${turn.ops} ops`)
       return 0
     }
-    if (values.snapshot) await hand.snapshot(values.snapshot)
+    if (values.snapshot) await hand.snapshot(resolve(values.snapshot))
     if (values.once) return 0
     console.log('Click the painted buttons in Paint. Ctrl+C here to stop.')
     await hand.listen()

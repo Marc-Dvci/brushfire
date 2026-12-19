@@ -123,7 +123,8 @@ class InputWatch:
     def _on_mouse(self, code: int, wparam: int, lparam: int) -> int:
         if code >= 0:
             event = ctypes.cast(lparam, ctypes.POINTER(MSLLHOOKSTRUCT)).contents
-            if not event.flags & LLMHF_INJECTED:
+            # A click from `win32.user_click` (live tests, the film) counts as the user's; the pen never carries it.
+            if not event.flags & LLMHF_INJECTED or event.dwExtraInfo == win32.USER_CLICK:
                 now = time.monotonic()
                 self.last_user_input = now
                 if wparam == WM_MOUSEMOVE:
