@@ -82,7 +82,7 @@ describe('recorded answers', () => {
     expect(turkey.chunks.length).toBeGreaterThan(10)
   })
 
-  it('play back at their own pace, faster on request, or at once', async () => {
+  it('play back at their own pace from the first chunk, faster on request, or at once', async () => {
     const recording: Recording = {
       question: 'Q',
       model: 'm',
@@ -96,10 +96,10 @@ describe('recorded answers', () => {
     const waits: number[] = []
     const sleep = async (ms: number) => void waits.push(ms)
     expect(await all(replay(recording, 1, sleep))).toBe('abc')
-    expect(waits).toEqual([100, 200])
+    expect(waits).toEqual([200])
     waits.length = 0
     await all(replay(recording, 2, sleep))
-    expect(waits).toEqual([50, 100])
+    expect(waits).toEqual([100])
     waits.length = 0
     await all(replay(recording, 0, sleep))
     expect(waits).toEqual([])

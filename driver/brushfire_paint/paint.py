@@ -794,9 +794,10 @@ class Paint:
             box = self._text_box(1.5)
         rect = _rect(box)
         ox, oy = self.origin()
-        want_right = ox + round(x + width)
+        # The box is widened to the width asked for, but never past the canvas: its handle has to stay on it.
+        want_right = min(ox + round(x + width), ox + self._size[0] - EDGE - 10)
         for offset in (7, 5, 9):
-            if want_right <= rect.right + 2:
+            if want_right <= rect.right + 2 or rect.right + offset - ox > self._size[0] - EDGE:
                 break
             # A new box is about ten characters wide: its right handle is pulled out to the width asked for.
             cx, cy = rect.right + offset - ox, (rect.top + rect.bottom) // 2 - oy
