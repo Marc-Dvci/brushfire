@@ -21,7 +21,7 @@
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run coverage",
     "prepare": "tsc -p tsconfig.json",
-    "setup": "py -3 -m venv .venv && .venv\\Scripts\\python -m pip install -q -e ./driver",
+    "setup": "node tools/setup.mjs",
     "live": "set BRUSHFIRE_LIVE=1&& .venv\\Scripts\\python -m pytest driver/tests/live -q",
     "demo": "tsx tools/demo.ts"
   },
