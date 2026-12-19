@@ -44,9 +44,9 @@ describe('repaints after clicks', () => {
   it('leave the turkey planner as a fresh painting of the same state', async () => {
     const { session, hand } = await painted(turkey, 'Turkey')
     await same(session, hand, 'first')
-    await click(session, 'slider', 'kg', 0.714)
+    await click(session, 'slider', 'Turkey Weight (kg)', 0.714)
     await same(session, hand, 'weight')
-    await click(session, 'slider', ':00', 0.857)
+    await click(session, 'slider', 'Dinner Time (24h)', 0.857)
     await same(session, hand, 'dinner')
     await click(session, 'select', 'stuffed')
     await same(session, hand, 'open')

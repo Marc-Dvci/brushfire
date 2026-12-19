@@ -55,6 +55,17 @@ describe('layout', () => {
     expect(b!.box.x).toBeGreaterThan(a!.box.x)
   })
 
+  it('lets a row of parts span the page below everything painted before it', () => {
+    const program =
+      'root = Stack([a, b, row])\na = TextContent("One")\nb = Card([TextContent("' +
+      'Two. '.repeat(60) +
+      '")])\nrow = Stack([Card([TextContent("Left")]), Card([TextContent("Right")])], "row")\n'
+    const { answer, root } = evaluate(program)
+    const [a, b, row] = layout(root, canvas, envFor(answer)).pages[0]!.parts
+    expect(row!.box.w).toBe(canvas.w - 2 * MARGIN)
+    expect(row!.box.y).toBeGreaterThanOrEqual(Math.max(a!.box.y + a!.box.h, b!.box.y + b!.box.h))
+  })
+
   it('reads a column Stack as the list of parts, and anything else as one part', () => {
     expect(topLevel(null)).toEqual([])
     expect(topLevel(evaluate('root = Stack([a, b])\na = TextContent("x")\nb = TextContent("y")\n').root)).toHaveLength(2)

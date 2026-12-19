@@ -1,0 +1,411 @@
+{
+ "question": "Plan my first 5 km: three runs a week for six weeks.",
+ "model": "google/gemini-4-hydrogen-free",
+ "recorded": "2026-12-19",
+ "chunks": [
+  [
+   "root = Stack([title,",
+   22152
+  ],
+  [
+   " controlsCard, kpis, scheduleCard, progressionTabs, guideAccordion], \"column\", \"l\")\n$wk = \"1\"\n$goal",
+   22238
+  ],
+  [
+   "Mins = [32]\n$done = { r1: false, r2: false, r3: false }\ntitle = TextContent",
+   22343
+  ],
+  [
+   "(\"First 5 km: 6-Week Plan\", \"large-heavy\")\ncontrolsCard = Card([controlsForm])\ncontrolsForm = Form",
+   22456
+  ],
+  [
+   "(\"planControls\", controlBtns, [wkControl, goalControl, doneControl])\nwkControl = FormControl(\"Training Week\", Select(\"",
+   22573
+  ],
+  [
+   "wk\", wkOpts, \"Select week\", null, $wk), \"Pick a week to view its 3 runs\")\ngoalControl = Form",
+   22732
+  ],
+  [
+   "Control(\"5K Goal Time (min)\", Slider(\"goal\", \"discrete\", 20, 45, 1, [",
+   22839
+  ],
+  [
+   "32], \"Minutes\", null, $goalMins), \"Sets your target and easy pace\")\ndoneControl = FormControl(\"This Week'",
+   22953
+  ],
+  [
+   "s Runs\", CheckBoxGroup(\"done\", doneItems, null, $done))\ncontrolBtns = Buttons([resetBtn",
+   23043
+  ],
+  [
+   ", askBtn])\nresetBtn = Button(\"Reset\", @Reset($wk, $goalMins, $done),",
+   23131
+  ],
+  [
+   " \"secondary\")\naskBtn = Button(\"Adjust with Coach\", @ToAssistant(\"Adjust week \" + $wk + \" of",
+   23238
+  ],
+  [
+   " my 5K plan for a \" + $goalMins[0] + \" min goal\"), \"primary\")\n",
+   23307
+  ],
+  [
+   "kpis = SnippetCardBlock([kpiDist, kpiTargetPace, kpiEasyPace, kpiDone])\nkpiDist",
+   23423
+  ],
+  [
+   " = SnippetCardItem(\"dist\", kpiDistLhs, kpiDistRhs)\nkpiDistLhs = IconText(Icon",
+   23522
+  ],
+  [
+   "(\"route\", \"navigation\"), \"info\", \"m\", \"Week Distance\", \"3 runs total\", false, \"horizontal\")",
+   23674
+  ],
+  [
+   "\nkpiDistRhs = BoldText(\"number\", @Round(@Sum(weekRuns.dist), 1)",
+   23752
+  ],
+  [
+   " + \" km\")\nkpiTargetPace = SnippetCardItem(\"pace\", kpiTargetLhs, kpiTargetR",
+   23861
+  ],
+  [
+   "hs)\nkpiTargetLhs = IconText(Icon(\"gauge\", \"tools\"), \"success\", \"m\",",
+   23949
+  ],
+  [
+   " \"Goal 5K Pace\", $goalMins[0] + \" min target\", false, \"horizontal\")\nkpi",
+   24123
+  ],
+  [
+   "TargetRhs = BoldText(\"number\", @Round($goalMins[0] / 5, 1)",
+   24124
+  ],
+  [
+   " + \" min/km\")\nkpiEasyPace = SnippetCardItem(\"easy\", kpiEasyLhs, k",
+   24198
+  ],
+  [
+   "piEasyRhs)\nkpiEasyLhs = IconText(Icon(\"heart-pulse\", \"health\"), \"neutral\", \"m\", \"",
+   24397
+  ],
+  [
+   "Easy Run Pace\", \"Conversational\", false, \"horizontal\")\nkpiEasyRhs = BoldText(\"number\",",
+   24398
+  ],
+  [
+   " @Round($goalMins[0] / 5 + 0.8, 1) + \" min/",
+   24466
+  ],
+  [
+   "km\")\nkpiDone = SnippetCardItem(\"done\", kpiDoneLhs, kpiDoneRhs)\nkpiDoneLhs =",
+   24575
+  ],
+  [
+   " IconText(Icon(\"circle-check\", \"status\"), \"warning\", \"m\", \"Week Progress\", \"Checked",
+   24651
+  ],
+  [
+   " runs\", false, \"horizontal\")\nkpiDoneRhs = BoldText(\"number\", doneCount + \" / 3",
+   24774
+  ],
+  [
+   " runs\")\ndoneCount = ($done.r1 ? 1 : 0) + ($done.r2",
+   24863
+  ],
+  [
+   " ? 1 : 0) + ($done.r3 ? 1 : 0)\nscheduleCard =",
+   24937
+  ],
+  [
+   " Card([scheduleHeader, weekTable])\nscheduleHeader = InlineHeader(\"Week \" + $wk + \" Schedule\",",
+   25021
+  ],
+  [
+   " \"Rest or cross-train on Mon, Wed, Fri, and Sun\")\nweekRuns = @Filter(allRuns, \"wk\", \"",
+   25133
+  ],
+  [
+   "==\", $wk)\nweekTable = Table([Col(\"Day\", weekRuns.day), Col(\"Workout\", weekRuns.workout), Col(\"Min",
+   25237
+  ],
+  [
+   "\", weekRuns.mins, \"number\"), Col(\"Km\", weekRuns.dist, \"number\"), Col(\"Effort\", effortTags)])",
+   25353
+  ],
+  [
+   "\neffortTags = @Each(weekRuns, \"r\", Tag(r.effort, null, \"sm\",",
+   25423
+  ],
+  [
+   " r.effort == \"Hard\" ? \"warning\" : r.effort == \"Race\" ? \"success\" :",
+   25511
+  ],
+  [
+   " \"info\"))\nprogressionTabs = Tabs([tabChart, tabOverview])\ntabChart = TabItem(\"chart\", \"Volume",
+   25610
+  ],
+  [
+   " Ramp\", [volumeCard])\ntabOverview = TabItem(\"overview\", \"All 6 Weeks\", [overviewCard])\nvolumeCard = Card([",
+   25752
+  ],
+  [
+   "CardHeader(\"Weekly Mileage Progression\", \"Peak in Week 5, taper into Week 6 race\"), volumeChart])\nvolumeChart",
+   25938
+  ],
+  [
+   " = BarChart(weekLabels, [Series(\"Weekly km\", weeklyKm), Series(\"Long run km\", longestKm",
+   26014
+  ],
+  [
+   ")], \"grouped\", \"Week\", \"Distance (km)\", 220)\noverviewCard = Card([Card",
+   26098
+  ],
+  [
+   "Header(\"6-Week Roadmap\", \"Gradual build from intervals to 5 km\"), overviewTable])\noverviewTable = Table([Col(\"",
+   26199
+  ],
+  [
+   "Week\", summaryRows.wk), Col(\"Focus\", summaryRows.focus), Col(\"Total km\", summaryRows.totalKm, \"number\"), Col",
+   26297
+  ],
+  [
+   "(\"Long run km\", summaryRows.longRun, \"number\")])\nguideAccordion = Accordion([accRoutine, accP",
+   26406
+  ],
+  [
+   "acing, accMissed])\naccRoutine = AccordionItem(\"routine\", \"Run Day Routine\", [routineSteps])\nroutine",
+   26496
+  ],
+  [
+   "Steps = Steps([StepsItem(\"5-min brisk walk\", \"Warm up ankles, calves, and hips before starting",
+   26629
+  ],
+  [
+   ".\"), StepsItem(\"Main workout\", \"Run at conversational pace unless marked Hard.\"), StepsItem(\"5-min walk + stretch\", \"Cool down slowly",
+   26737
+  ],
+  [
+   " and stretch calves and quads.\")])\naccPacing = AccordionItem(\"pacing\", \"How Fast Should Easy Feel?\", [TextContent(\"You",
+   27898
+  ],
+  [
+   " should be able to speak in full sentences. Slow down if you are gasping for air.\")])\naccMissed = AccordionItem(\"missed\", \"",
+   27909
+  ],
+  [
+   "What If I Miss a Run?\", [TextContent(\"Skip it and move to the next scheduled day. Never run back-to-back days",
+   27926
+  ],
+  [
+   " in weeks 1-6.\")])\nwkOpts = [SelectItem(\"1\", \"Week 1 — Walk/Jog Base\"), SelectItem(\"",
+   27941
+  ],
+  [
+   "2\", \"Week 2 — Building Rhythm\"), SelectItem(\"3\", \"Week 3 — Longer Intervals\"), Select",
+   27950
+  ],
+  [
+   "Item(\"4\", \"Week 4 — Continuous Jog\"), SelectItem(\"5\", \"Week 5 — Endurance Peak",
+   27968
+  ],
+  [
+   "\"), SelectItem(\"6\", \"Week 6 — Taper & 5K Day\")]\ndoneItems = [Check",
+   27987
+  ],
+  [
+   "BoxItem(\"Tue — Run 1\", \"Completed\", \"r1\"), CheckBoxItem(\"Thu — Run ",
+   28002
+  ],
+  [
+   "2\", \"Completed\", \"r2\"), CheckBoxItem(\"Sat — Long Run\", \"Completed\", \"r3",
+   28014
+  ],
+  [
+   "\")]\nweekLabels = [\"Wk 1\", \"Wk 2\", \"Wk 3\", \"Wk 4\", \"Wk 5",
+   28032
+  ],
+  [
+   "\", \"Wk 6\"]\nweeklyKm = [6.0, 7.5, 8.8, 9.8",
+   28042
+  ],
+  [
+   ", 11.0, 10.0]\nlongestKm = [2.2, 2",
+   28052
+  ],
+  [
+   ".8, 3.3, 3.8, 4.4, 5.0]\nsummaryRows = [{",
+   28068
+  ],
+  [
+   " wk: \"Week 1\", focus: \"Walk 1m / Jog 1m intervals\", totalKm: 6.0",
+   28160
+  ],
+  [
+   ", longRun: 2.2 }, { wk: \"Week 2\", focus: \"Walk 1m",
+   28238
+  ],
+  [
+   " / Jog 2-3m intervals\", totalKm: 7.5, longRun: 2.8",
+   28306
+  ],
+  [
+   " }, { wk: \"Week 3\", focus: \"Jog 4-8m with short walks\", totalKm: 8.",
+   28451
+  ],
+  [
+   "8, longRun: 3.3 }, { wk: \"Week 4\", focus: \"First continuous ",
+   28534
+  ],
+  [
+   "28m jog\", totalKm: 9.8, longRun: 3.8 }, { wk:",
+   28607
+  ],
+  [
+   " \"Week 5\", focus: \"Endurance peak & strides\", totalKm: 11.0, long",
+   28703
+  ],
+  [
+   "Run: 4.4 }, { wk: \"Week 6\", focus: \"Taper & 5 km",
+   28769
+  ],
+  [
+   " finish\", totalKm: 10.0, longRun: 5.0 }]\nallRuns = [{ wk",
+   28885
+  ],
+  [
+   ": \"1\", day: \"Tue\", workout: \"Walk 1m / Jog 1m x 8",
+   28957
+  ],
+  [
+   "\", mins: 16, dist: 1.8, effort: \"Easy\" }, { wk: \"",
+   29045
+  ],
+  [
+   "1\", day: \"Thu\", workout: \"Walk 1m / Jog 1m x 9\", mins",
+   29115
+  ],
+  [
+   ": 18, dist: 2.0, effort: \"Easy\" }, { wk: \"1\",",
+   29191
+  ],
+  [
+   " day: \"Sat\", workout: \"Walk 1m / Jog 1.5m x 8\", mins",
+   29267
+  ],
+  [
+   ": 20, dist: 2.2, effort: \"Easy\" }, { wk: \"2\",",
+   29346
+  ],
+  [
+   " day: \"Tue\", workout: \"Walk 1m / Jog 2m x 6\", mins: ",
+   29421
+  ],
+  [
+   "18, dist: 2.2, effort: \"Easy\" }, { wk: \"2\", day:",
+   29517
+  ],
+  [
+   " \"Thu\", workout: \"Walk 1m / Jog 2m x 7\", mins: 21",
+   29593
+  ],
+  [
+   ", dist: 2.5, effort: \"Easy\" }, { wk: \"2\", day: \"Sat",
+   29690
+  ],
+  [
+   "\", workout: \"Walk 1m / Jog 3m x 6\", mins: 24, dist",
+   29768
+  ],
+  [
+   ": 2.8, effort: \"Moderate\" }, { wk: \"3\", day: \"Tue\", workout",
+   29885
+  ],
+  [
+   ": \"Jog 4m / Walk 1m x 4\", mins: 20, dist: ",
+   29955
+  ],
+  [
+   "2.5, effort: \"Easy\" }, { wk: \"3\", day: \"Thu\", workout: \"",
+   30037
+  ],
+  [
+   "Jog 5m / Walk 1m x 4\", mins: 24, dist: 3.",
+   30123
+  ],
+  [
+   "0, effort: \"Moderate\" }, { wk: \"3\", day: \"Sat\", workout: \"Jog ",
+   30218
+  ],
+  [
+   "8m / Walk 1m x 3\", mins: 27, dist: 3.3,",
+   30306
+  ],
+  [
+   " effort: \"Moderate\" }, { wk: \"4\", day: \"Tue\", workout: \"20 min steady jog\", mins: 20",
+   30402
+  ],
+  [
+   ", dist: 2.8, effort: \"Easy\" }, { wk: \"4\", day: \"Thu",
+   30491
+  ],
+  [
+   "\", workout: \"10m jog, 1m walk, 12m jog\", mins: 2",
+   30558
+  ],
+  [
+   "3, dist: 3.2, effort: \"Moderate\" }, { wk: \"4\", day: \"",
+   30642
+  ],
+  [
+   "Sat\", workout: \"28 min continuous jog\", mins: 28, dist: 3.8,",
+   30725
+  ],
+  [
+   " effort: \"Moderate\" }, { wk: \"5\", day: \"Tue\", workout: \"22 min easy",
+   30811
+  ],
+  [
+   " jog\", mins: 22, dist: 3.0, effort: \"Easy\" }, { wk:",
+   30888
+  ],
+  [
+   " \"5\", day: \"Thu\", workout: \"25 min jog + 4x30s strides\", mins: 2",
+   30991
+  ],
+  [
+   "5, dist: 3.6, effort: \"Hard\" }, { wk: \"5\", day: \"",
+   31073
+  ],
+  [
+   "Sat\", workout: \"32 min long run\", mins: 32, dist: 4.4,",
+   31149
+  ],
+  [
+   " effort: \"Moderate\" }, { wk: \"6\", day: \"Tue\", workout: \"20 min easy",
+   31235
+  ],
+  [
+   " shakeout\", mins: 20, dist: 2.8, effort: \"Easy\" }, { wk",
+   31311
+  ],
+  [
+   ": \"6\", day: \"Thu\", workout: \"15 min light jog + strides\", mins: 1",
+   31404
+  ],
+  [
+   "5, dist: 2.2, effort: \"Easy\" }, { wk: \"6\", day: \"",
+   31471
+  ],
+  [
+   "Sat\", workout: \"5 km Race / Time Trial\", mins: 32, dist: 5.0",
+   31549
+  ],
+  [
+   ", effort: \"Race\" }]",
+   31582
+  ]
+ ]
+}

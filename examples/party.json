@@ -1,0 +1,251 @@
+{
+ "question": "Share a 600 euro Christmas party budget between food, drinks, decorations and music. Show it as a pie chart I can adjust.",
+ "model": "google/gemini-4-hydrogen-free",
+ "recorded": "2026-12-19",
+ "chunks": [
+  [
+   "root = Stack([title, kpiBlock, statusBanner, mainRow, breakdownCard], \"column\", \"",
+   27748
+  ],
+  [
+   "l\")\n$food = [240]\n$drinks = [150]\n$decor =",
+   27809
+  ],
+  [
+   " [90]\n$music = [120]\nallocated = $food[0] + $drinks",
+   27885
+  ],
+  [
+   "[0] + $decor[0] + $music[0]\nremaining = 600 - allocated\ntitle = TextContent(\"",
+   27981
+  ],
+  [
+   "Christmas Party Budget (€600)\", \"large-heavy\")\nkpiBlock = SnippetCardBlock([kpiTotal,",
+   28067
+  ],
+  [
+   " kpiAllocated, kpiRemaining, kpiCatering])\nkpiTotal = SnippetCardItem(\"total\", kpiTotalL",
+   28170
+  ],
+  [
+   "hs, kpiTotalRhs)\nkpiTotalLhs = IconText(kpiTotalIcon, \"neutral\", \"m\", \"Target",
+   28272
+  ],
+  [
+   " Budget\", \"Party limit\", false, \"horizontal\")\nkpiTotalIcon = Icon(\"wallet\", \"finance\")\nkpiTotalRhs = BoldText",
+   28381
+  ],
+  [
+   "(\"number\", \"€600\", \"Fixed cap\", \"text\")\nkpiAllocated = SnippetCardItem(\"allocated\", kpiAllocatedL",
+   28599
+  ],
+  [
+   "hs, kpiAllocatedRhs)\nkpiAllocatedLhs = IconText(kpiAllocatedIcon, \"info\", \"m\", \"Allocated\",",
+   28599
+  ],
+  [
+   " \"Sum of sliders\", false, \"horizontal\")\nkpiAllocatedIcon = Icon(\"pie-chart\", \"analytics\")",
+   28765
+  ],
+  [
+   "\nkpiAllocatedRhs = BoldText(\"number\", \"€\" + allocated, allocated == 600 ?",
+   28766
+  ],
+  [
+   " \"On target\" : \"Adjusted\", \"text\")\nkpiRemaining = SnippetCardItem(\"remaining\", kpiRemaining",
+   28836
+  ],
+  [
+   "Lhs, kpiRemainingRhs)\nkpiRemainingLhs = IconText(kpiRemainingIcon, remaining < 0 ? \"danger\" :",
+   28941
+  ],
+  [
+   " \"success\", \"m\", \"Remaining\", \"From €600 cap\", false, \"horizontal\")\nkpi",
+   29027
+  ],
+  [
+   "RemainingIcon = Icon(\"coins\", \"finance\")\nkpiRemainingRhs = BoldText(\"number\", remaining >= ",
+   29100
+  ],
+  [
+   "0 ? \"€\" + remaining : \"-€\" + @Abs(remaining), remaining >= 0 ? \"Available",
+   29198
+  ],
+  [
+   "\" : \"Over cap\", \"text\")\nkpiCatering = SnippetCardItem(\"catering\", kpiCateringL",
+   29321
+  ],
+  [
+   "hs, kpiCateringRhs)\nkpiCateringLhs = IconText(kpiCateringIcon, \"neutral\", \"m\", \"",
+   29426
+  ],
+  [
+   "Food & Drinks\", \"Combined share\", false, \"horizontal\")\nkpiCateringIcon = Icon(\"utensils\",",
+   29516
+  ],
+  [
+   " \"food\")\nkpiCateringRhs = BoldText(\"number\", \"€\" + ($food[0]",
+   29594
+  ],
+  [
+   " + $drinks[0]), (allocated > 0 ? @Round(($food[0] + $drinks[0",
+   29686
+  ],
+  [
+   "]) * 100 / allocated, 0) : 0) + \"% of total\", \"text\")",
+   29765
+  ],
+  [
+   "\nstatusBanner = allocated == 600 ? Callout(\"success\", \"On budget\", \"All €6",
+   29848
+  ],
+  [
+   "00 allocated across the four categories.\") : allocated > 600 ? Callout(\"warning\", \"Over €",
+   29930
+  ],
+  [
+   "600 budget\", \"Reduce sliders by €\" + (allocated - 600) + \" to stay",
+   30013
+  ],
+  [
+   " within €600.\") : Callout(\"info\", \"Under €600 budget\", \"You still have",
+   30103
+  ],
+  [
+   " €\" + remaining + \" left to allocate.\")\nmainRow = Stack([chartCard, controlsCard], \"row\", \"l\", \"stretch",
+   30213
+  ],
+  [
+   "\", \"start\", true)\nchartCard = Card([chartHeader, budgetPie], \"card\", \"column\", \"m",
+   30331
+  ],
+  [
+   "\")\nchartHeader = CardHeader(\"Budget Split\", \"Live share by category\")\nbudgetPie = PieChart(",
+   30411
+  ],
+  [
+   "categories, values, \"pie\", \"circular\")\ncontrolsCard = Card([controlsHeader, adjustForm], \"card",
+   30502
+  ],
+  [
+   "\", \"column\", \"m\")\ncontrolsHeader = CardHeader(\"Adjust Amounts\", \"Slide in €10 steps",
+   30583
+  ],
+  [
+   " or pick a preset\")\nadjustForm = Form(\"budgetForm\", presetBtns, [fcFood, fcDrinks, fcDecor, fcMusic",
+   30707
+  ],
+  [
+   "])\nfcFood = FormControl(\"Food: €\" + $food[0], foodSlider)\nfoodSlider",
+   30800
+  ],
+  [
+   " = Slider(\"food\", \"discrete\", 0, 600, 10, [240",
+   30880
+  ],
+  [
+   "], \"€0 – €600\", {}, $food)\nfcDrinks = FormControl(\"Drinks: €",
+   30978
+  ],
+  [
+   "\" + $drinks[0], drinksSlider)\ndrinksSlider = Slider(\"drinks\", \"discrete\", 0,",
+   31051
+  ],
+  [
+   " 600, 10, [150], \"€0 – €600\", {},",
+   31158
+  ],
+  [
+   " $drinks)\nfcDecor = FormControl(\"Decorations: €\" + $decor[0], decorSlider)",
+   31234
+  ],
+  [
+   "\ndecorSlider = Slider(\"decor\", \"discrete\", 0, 600, 10, [",
+   31326
+  ],
+  [
+   "90], \"€0 – €600\", {}, $decor)\nfcMusic = FormControl(\"Music",
+   31402
+  ],
+  [
+   ": €\" + $music[0], musicSlider)\nmusicSlider = Slider(\"music\", \"discrete\", ",
+   31512
+  ],
+  [
+   "0, 600, 10, [120], \"€0 – €600",
+   31600
+  ],
+  [
+   "\", {}, $music)\npresetBtns = Buttons([btnBalanced, btnFoodie, btnParty], \"row\")",
+   31682
+  ],
+  [
+   "\nbtnBalanced = Button(\"Balanced\", @Reset($food, $drinks, $decor, $music), \"primary\", \"normal\", \"small",
+   31794
+  ],
+  [
+   "\")\nbtnFoodie = Button(\"Food Focus\", Action([@Set($food, [300]), @Set($drinks, [14",
+   31919
+  ],
+  [
+   "0]), @Set($decor, [60]), @Set($music, [100])]), \"secondary",
+   31997
+  ],
+  [
+   "\", \"normal\", \"small\")\nbtnParty = Button(\"Big Party\", Action([@Set($food, [",
+   32083
+  ],
+  [
+   "180]), @Set($drinks, [200]), @Set($decor, [70]), @",
+   32171
+  ],
+  [
+   "Set($music, [150])]), \"secondary\", \"normal\", \"small\")\nbreakdownCard = Card",
+   32254
+  ],
+  [
+   "([breakdownHeader, breakdownTable], \"card\", \"column\", \"m\")\nbreakdownHeader = InlineHeader(\"Category",
+   32351
+  ],
+  [
+   " Breakdown\", \"Exact euros and percentage of allocated total\")\nbreakdownTable = Table([Col(\"Category\", categories, \"",
+   32433
+  ],
+  [
+   "string\"), Col(\"Amount (€)\", values, \"number\"), Col(\"Share (%)\", shares, \"number\")])\ncategories",
+   32525
+  ],
+  [
+   " = [\"Food\", \"Drinks\", \"Decorations\", \"Music\"]\nvalues = [$food[0], $drinks",
+   32611
+  ],
+  [
+   "[0], $decor[0], $music[0]]\nshares = [foodPct, drinksPct, decor",
+   32695
+  ],
+  [
+   "Pct, musicPct]\nfoodPct = allocated > 0 ? @Round($food[0] * 1",
+   32776
+  ],
+  [
+   "00 / allocated, 1) : 0\ndrinksPct = allocated > 0 ? @Round($drinks",
+   32874
+  ],
+  [
+   "[0] * 100 / allocated, 1) : 0\ndecorPct = allocated > ",
+   32956
+  ],
+  [
+   "0 ? @Round($decor[0] * 100 / allocated, 1) : 0\n",
+   33038
+  ],
+  [
+   "musicPct = allocated > 0 ? @Round($music[0] * 100 / allocated, ",
+   33120
+  ],
+  [
+   "1) : 0",
+   33150
+  ]
+ ]
+}

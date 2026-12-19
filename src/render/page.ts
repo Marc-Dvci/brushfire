@@ -57,8 +57,9 @@ function isTitle(node: ElementNode): boolean {
 }
 
 /**
- * Lays the parts out like a masonry wall: a title that opens the answer spans the page, then each part goes in the
- * column that ends highest, and when that column has no room a new page starts. Each part's place depends only on
+ * Lays the parts out like a masonry wall: a title that opens the answer spans the page, a row of parts spans it below
+ * everything before it when it fits there, and any other part goes in the column that ends highest. A stack with no
+ * room left is laid out part by part; anything else with no room starts a new page. Each part's place depends only on
  * the parts before it, so a part painted while the answer streams never has to move. The canvas never scrolls.
  */
 export function layout(root: ElementNode | null, canvas: Canvas, env: Env): Layout {
@@ -78,24 +79,46 @@ export function layout(root: ElementNode | null, canvas: Canvas, env: Env): Layo
     pages[pages.length - 1]!.parts.push({ key, statement: node.statementId, box: { x, y, w, h: d.h }, ops, hits })
     return d.h
   }
-  topLevel(root).forEach((node, i) => {
-    const key = childKey(node, 'root', i)
-    if (i === 0 && columns > 1 && isTitle(node)) {
+  const newPage = () => {
+    pages.push({ parts: [] })
+    reached = reached.map(() => top)
+  }
+  const put = (node: ElementNode, key: string, first: boolean): void => {
+    if (first && columns > 1 && isTitle(node)) {
       const h = place(node, key, MARGIN, top, canvas.w - 2 * MARGIN)
       reached = reached.map(() => top + h + THEME.gap + 6)
       return
     }
+    const parts = children(node.props.children)
+    const stack = node.typeName === 'Stack' && parts.length > 1
+    if (columns > 1 && stack && node.props.direction === 'row') {
+      // A row of parts spans the page below everything painted so far, when it fits there.
+      const width = canvas.w - 2 * MARGIN
+      const y = Math.max(...reached)
+      if (y + paintNode(node, 0, 0, width, env, key).h <= bottom) {
+        const h = place(node, key, MARGIN, y, width)
+        reached = reached.map(() => y + h + THEME.gap + 10)
+        return
+      }
+    }
     const height = paintNode(node, 0, 0, columnWidth, env, key).h
-    // The column that ends highest (the leftmost of equals); an empty column takes any part.
+    // The column that ends highest (the leftmost of equals).
     let col = reached.indexOf(Math.min(...reached))
-    if (reached[col]! !== top && reached[col]! + height > bottom) {
-      pages.push({ parts: [] })
-      reached = reached.map(() => top)
-      col = 0
+    if (reached[col]! + height > bottom) {
+      // A stack that has no room is laid out part by part; anything else starts a new page.
+      if (stack) {
+        parts.forEach((child, j) => put(child, childKey(child, key, j), false))
+        return
+      }
+      if (reached[col]! !== top) {
+        newPage()
+        col = 0
+      }
     }
     const y = reached[col]!
     reached[col] = y + place(node, key, at(col), y, columnWidth) + THEME.gap + 10
-  })
+  }
+  topLevel(root).forEach((node, i) => put(node, childKey(node, 'root', i), i === 0))
   return { pages, columns, columnWidth }
 }
 

@@ -112,16 +112,34 @@ const Form: Painter = (node, x, y, w, env, key) => {
   )
 }
 
-const FormControl: Painter = (node, x, y, w, env, key) =>
-  column(
+/** A unit short enough to follow a slider's value ("kg", ":00", "%"); a longer label only repeats the field's. */
+const UNIT = /^\S{1,6}$/
+
+const FormControl: Painter = (node, x, y, w, env, key) => {
+  const input = isElement(node.props.input) ? node.props.input : null
+  // A slider takes the field's label as its own title, with its short label as the unit after the value: one line.
+  if (input?.typeName === 'Slider' && node.props.label) {
+    const own = str(input.props.label)
+    const slider: ElementNode = { ...input, props: { ...input.props, label: str(node.props.label), unit: UNIT.test(own) ? own : '' } }
+    return column(
+      [
+        (cy) => paintNode(slider, x, cy, w, env, childKey(input, key, 'input')),
+        (cy) => (node.props.hint ? paragraph(key, x, cy, w, str(node.props.hint), { size: 12, color: THEME.muted }, 3) : EMPTY),
+      ],
+      y,
+      6,
+    )
+  }
+  return column(
     [
       (cy) => paragraph(key, x, cy, w, str(node.props.label), { size: 12, bold: true, color: THEME.text }, 2),
-      (cy) => (isElement(node.props.input) ? paintNode(node.props.input, x, cy, w, env, childKey(node.props.input, key, 'input')) : EMPTY),
+      (cy) => (input ? paintNode(input, x, cy, w, env, childKey(input, key, 'input')) : EMPTY),
       (cy) => (node.props.hint ? paragraph(key, x, cy, w, str(node.props.hint), { size: 12, color: THEME.muted }, 3) : EMPTY),
     ],
     y,
     6,
   )
+}
 
 /** A text box: the value (or the placeholder in grey) inside an outline. Clicking it lets the user type in Paint. */
 function textField(node: ElementNode, kind: string, rows: number, x: number, y: number, w: number, env: Env, key: string): Drawing {
@@ -292,7 +310,9 @@ const Slider: Painter = (node, x, y, w, env, key) => {
   const values = (Array.isArray(field.value) ? field.value : typeof field.value === 'number' ? [field.value] : fallback).map((v) =>
     num(v, min),
   )
-  const shown = values.map((v) => formatNumber(snap(v, min, max, step))).join(' – ')
+  const unit = str(node.props.unit)
+  const suffix = unit ? (/^[A-Za-z]/.test(unit) ? ` ${unit}` : unit) : ''
+  const shown = values.map((v) => formatNumber(snap(v, min, max, step)) + suffix).join(' – ')
   const ops: Op[] = []
   let top = y
   const title = str(node.props.label)

@@ -1,0 +1,251 @@
+{
+ "question": "Split a 148 euro dinner bill between 5 friends, with a tip I can choose.",
+ "model": "google/gemini-4-carbon-free",
+ "recorded": "2026-12-19",
+ "chunks": [
+  [
+   "root = Stack([title, kpiGrid, controlsCard, bottomRow], \"column\", \"m\")",
+   61407
+  ],
+  [
+   "\n\n$tipPct = [10]\n$roundUp = false\n\ntipRate = $tipPct[0",
+   61664
+  ],
+  [
+   "]\nrawTip = @Round(148 * tipRate / 100, 2)\n",
+   61914
+  ],
+  [
+   "rawTotal = @Round(148 + rawTip, 2)\nexactShare = @Round(raw",
+   62206
+  ],
+  [
+   "Total / 5, 2)\nshare = $roundUp ? @Ceil(rawTotal / 5",
+   62468
+  ],
+  [
+   ") : exactShare\nfinalTotal = @Round(share * 5, 2)\neffectiveTip = @",
+   62732
+  ],
+  [
+   "Round(finalTotal - 148, 2)\n\ntitle = TextContent(\"€148 Dinner",
+   62982
+  ],
+  [
+   " Split · 5 Friends\", \"large-heavy\")\n\nkpiGrid = SnippetCardBlock([cardEach, cardTotal, cardTip, cardBase",
+   63331
+  ],
+  [
+   "])\n\ncardEach = SnippetCardItem(\"each\", lhsEach, rhsEach)\nlhsEach = IconText(iconEach",
+   63702
+  ],
+  [
+   ", \"success\", \"m\", \"Each Friend Pays\", \"Split 5 ways\", true, \"horizontal\")\niconEach = Icon(\"",
+   64149
+  ],
+  [
+   "users\", \"people\")\nrhsEach = BoldText(\"number\", \"€\" + share, $roundUp ?",
+   64406
+  ],
+  [
+   " \"Rounded to whole €\" : \"Exact share\", \"text\", \"lg\")\n\ncardTotal = SnippetCardItem(\"total",
+   64779
+  ],
+  [
+   "\", lhsTotal, rhsTotal)\nlhsTotal = IconText(iconTotal, \"info\", \"m\", \"",
+   65029
+  ],
+  [
+   "Total with Tip\", \"5 × €\" + share, false, \"horizontal\")\niconTotal = Icon(\"receipt\", \"finance\")\nrhsTotal",
+   65495
+  ],
+  [
+   " = BoldText(\"number\", \"€\" + finalTotal, \"+\" + tipRate + \"% chosen\", \"text\", \"lg\")\n\ncard",
+   65854
+  ],
+  [
+   "Tip = SnippetCardItem(\"tip\", lhsTip, rhsTip)\nlhsTip = IconText(iconTip,",
+   66124
+  ],
+  [
+   " \"warning\", \"m\", \"Total Tip\", $roundUp ? \"Includes rounding\" : \"€\" + @Round(effectiveTip /",
+   66504
+  ],
+  [
+   " 5, 2) + \" per friend\", false, \"horizontal\")\niconTip = Icon(\"heart-",
+   66769
+  ],
+  [
+   "handshake\", \"finance\")\nrhsTip = BoldText(\"number\", \"€\" + effectiveTip, tipRate +",
+   67037
+  ],
+  [
+   " \"% rate\", \"text\", \"lg\")\n\ncardBase = SnippetCardItem(\"base\", lhsBase, rhsBase",
+   67313
+  ],
+  [
+   ")\nlhsBase = IconText(iconBase, \"neutral\", \"m\", \"Dinner Subtotal\", \"Before tip\", false",
+   67652
+  ],
+  [
+   ", \"horizontal\")\niconBase = Icon(\"utensils\", \"food\")\nrhsBase = BoldText(\"number",
+   67932
+  ],
+  [
+   "\", \"€148\", \"€29.60 each\", \"text\", \"lg\")\n\ncontrolsCard = Card([controlsHeader,",
+   68288
+  ],
+  [
+   " presetBtns, tipForm], \"card\", \"column\", \"s\")\ncontrolsHeader = InlineHeader(\"Choose Tip",
+   68570
+  ],
+  [
+   "\", \"Pick a preset or slide to fine-tune\")\n\npresetBtns = Buttons([b0, b5, b10, b",
+   69035
+  ],
+  [
+   "15, b20, bRound])\nb0 = Button(\"0%\", @Set($tipPct,",
+   69287
+  ],
+  [
+   " [0]), tipRate == 0 ? \"primary\" : \"secondary\", \"normal\", \"small\")\nb",
+   69565
+  ],
+  [
+   "5 = Button(\"5%\", @Set($tipPct, [5]), tipRate == 5 ? \"primary\"",
+   69832
+  ],
+  [
+   " : \"secondary\", \"normal\", \"small\")\nb10 = Button(\"10%\", @Set($tip",
+   70078
+  ],
+  [
+   "Pct, [10]), tipRate == 10 ? \"primary\" : \"secondary\", \"normal\", \"",
+   70342
+  ],
+  [
+   "small\")\nb15 = Button(\"15%\", @Set($tipPct, [15]), tipRate",
+   70615
+  ],
+  [
+   " == 15 ? \"primary\" : \"secondary\", \"normal\", \"small\")\nb20 = Button(\"20%\", @",
+   70979
+  ],
+  [
+   "Set($tipPct, [20]), tipRate == 20 ? \"primary\" : \"secondary\", \"",
+   71293
+  ],
+  [
+   "normal\", \"small\")\nbRound = Button($roundUp ? \"✓ Whole € On\" : \"Round Up to",
+   71654
+  ],
+  [
+   " €1\", @Set($roundUp, !$roundUp), $roundUp ? \"primary\" : \"tertiary\", \"normal\", \"small",
+   71991
+  ],
+  [
+   "\")\n\ntipForm = Form(\"tipPicker\", formBtns, [tipSliderField])\ntipSliderField = FormControl(\"",
+   72445
+  ],
+  [
+   "Custom Tip (\" + tipRate + \"%)\", tipSlider, \"Drag between 0% and 25%\")\n",
+   72719
+  ],
+  [
+   "tipSlider = Slider(\"tip\", \"discrete\", 0, 25, 1, [10], \"Tip %\", null",
+   73060
+  ],
+  [
+   ", $tipPct)\nformBtns = Buttons([resetBtn, sendBtn])\nresetBtn = Button(\"Reset to",
+   73501
+  ],
+  [
+   " 10%\", Action([@Reset($tipPct, $roundUp)]), \"secondary\", \"normal\", \"small",
+   73772
+  ],
+  [
+   "\")\nsendBtn = Button(\"Confirm €\" + share + \" Each\", @ToAssistant(\"Confirm split: €\"",
+   74234
+  ],
+  [
+   " + share + \" per person (€148 dinner + €\" + effectiveTip + \" tip)\", { perPerson: share, total: finalTotal",
+   74785
+  ],
+  [
+   ", tipPercent: tipRate }), \"primary\", \"normal\", \"small\")\n\nbottomRow = Stack([receiptCard, compareCard], \"row\",",
+   75143
+  ],
+  [
+   " \"m\", \"stretch\", \"start\", true)\n\nreceiptCard = Card([receiptHeader, splitChart, receiptList], \"card\", \"",
+   75503
+  ],
+  [
+   "column\", \"s\")\nreceiptHeader = InlineHeader(\"Receipt Breakdown\", \"Dinner vs tip proportion\")\nsplitChart = SingleStackedBar",
+   75884
+  ],
+  [
+   "Chart([\"Dinner (€148)\", \"Tip (€\" + effectiveTip + \")\"], [148, effective",
+   76132
+  ],
+  [
+   "Tip])\nreceiptList = EntityList([rowBase, rowTip, rowPerPerson], \"default\", listHeader,",
+   76504
+  ],
+  [
+   " listFooter)\nlistHeader = { left: \"Line Item\", right: \"Amount\", rightVariant: \"text\" }\nrowBase = {",
+   76863
+  ],
+  [
+   " left: \"Dinner Bill\", right: \"€148\", rightVariant: \"number\" }\nrowTip = { left: \"Tip",
+   77243
+  ],
+  [
+   " (\" + tipRate + \"%)\", right: \"€\" + effectiveTip, rightVariant: \"number\" }\nrowPerPerson = { left:",
+   77585
+  ],
+  [
+   " \"Each Friend (÷ 5)\", right: \"€\" + share, rightVariant: \"number\" }\nlistFooter = { left",
+   78038
+  ],
+  [
+   ": \"Total Collected\", right: \"€\" + finalTotal, rightVariant: \"number\" }\n\ncompareCard = Card([compareHeader",
+   78424
+  ],
+  [
+   ", compareTable], \"card\", \"column\", \"s\")\ncompareHeader = InlineHeader(\"Tip Reference\", \"Exact",
+   78785
+  ],
+  [
+   " split for 5 friends\")\ncompareTable = Table([Col(\"Tip\", tipLabels), Col(\"Tip (€)\", tipE",
+   79227
+  ],
+  [
+   "uros, \"number\"), Col(\"Total (€)\", totalEuros, \"number\"), Col(\"Each (€)\", eachEuros, \"number\")])\n",
+   79589
+  ],
+  [
+   "tipLabels = [\"0%\", \"5%\", \"10%\", \"15%\", \"20%\"]\ntip",
+   79872
+  ],
+  [
+   "Euros = [0, 7.4, 14.8, 22.2, ",
+   80134
+  ],
+  [
+   "29.6]\ntotalEuros = [148, 155.4, 1",
+   80398
+  ],
+  [
+   "62.8, 170.2, 177.6]\neachEuros =",
+   80658
+  ],
+  [
+   " [29.6, 31.08, 32.56, 34.",
+   80925
+  ],
+  [
+   "04, 35.52]",
+   81127
+  ]
+ ]
+}

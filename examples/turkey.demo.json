@@ -1,6 +1,6 @@
 [
-  ["slider", "kg", 0.714],
-  ["slider", ":00", 0.857],
+  ["slider", "Turkey Weight (kg)", 0.714],
+  ["slider", "Dinner Time (24h)", 0.857],
   ["select", "stuffed"],
   ["option", "/^Stuffed/"],
   ["tab", "/^While Turkey Rests/"],
