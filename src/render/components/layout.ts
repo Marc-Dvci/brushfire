@@ -260,6 +260,7 @@ register({
   CompositeCardItem: itemAsStack('header', 'body'),
   VisualCardItem: itemAsStack('tag', 'body'),
   ContextCardItem: (n, x, y, w, _env, key) => paragraph(key, x, y, w, `${str(n.props.title)}${n.props.body ? ': ' + str(n.props.body) : ''}`, { size: 14, color: THEME.text }, 4),
-  TabItem: (n, x, y, w, env, key) => stack(children(n.props.content), x, y, w, env, key),
-  AccordionItem: (n, x, y, w, env, key) => stack(children(n.props.content), x, y, w, env, key),
+  // An item given on its own paints as a one-item Tabs or Accordion, its title included.
+  TabItem: (n, x, y, w, env, key) => Tabs({ type: 'element', typeName: 'Tabs', partial: false, props: { items: [n] } }, x, y, w, env, key),
+  AccordionItem: (n, x, y, w, env, key) => Accordion({ type: 'element', typeName: 'Accordion', partial: false, props: { items: [n] } }, x, y, w, env, key),
 })

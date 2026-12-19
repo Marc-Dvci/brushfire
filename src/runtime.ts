@@ -21,7 +21,6 @@ export class Answer {
   private text = ''
   private streaming = true
   private view: RendererView | null = null
-  private listeners = new Set<() => void>()
   readonly outgoing: OutgoingAction[] = []
 
   constructor(tools: ToolProviderInput = null, private readonly onOutgoing: (action: OutgoingAction) => void = () => {}) {
@@ -41,13 +40,6 @@ export class Answer {
         onError: () => {},
       }),
     })
-    this.runtime.subscribe(() => this.listeners.forEach((l) => l()))
-  }
-
-  /** Called when state, queries or the answer change. */
-  subscribe(listener: () => void): () => void {
-    this.listeners.add(listener)
-    return () => this.listeners.delete(listener)
   }
 
   /** Feeds the answer so far (`done` once the model has finished). Returns the evaluated tree. */
@@ -76,10 +68,6 @@ export class Answer {
 
   parse(): ParseResult | null {
     return this.runtime.getParseResult()
-  }
-
-  source(): string {
-    return this.text
   }
 
   /** A form field or `$binding`, read and written as OpenUI's React components do. */

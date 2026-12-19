@@ -1,5 +1,4 @@
 import type { ElementNode } from '@openuidev/lang-core'
-import { textWidth } from '../layout/text.js'
 import type { Drawing, Env, Painter } from './env.js'
 import { str, THEME } from './env.js'
 import { label, rect } from './kit.js'
@@ -37,9 +36,4 @@ function unknown(node: ElementNode, x: number, y: number, w: number, key: string
     ops: [rect(key, x, y, w, h, THEME.border), label(key, x + 12, y + 9, w - 24, `${node.typeName}${text ? ': ' + text : ''}`, { size: 14, color: THEME.muted })],
     hits: [],
   }
-}
-
-/** Natural width of a short text, for things laid out side by side. */
-export function natural(text: string, size: 10 | 11 | 12 | 14 | 16 | 18, bold = false): number {
-  return Math.ceil(textWidth(text, size, bold))
 }

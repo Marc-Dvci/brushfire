@@ -70,10 +70,9 @@ function pours(ops: Op[]): boolean {
   return ops.some((op) => op.kind === 'fill' || op.kind === 'image')
 }
 
-/** The places an op paints: a bare outline paints only its four edges, anything else its box. */
-function areas(op: Op): Box[] {
+/** The four edges of a bare outline, where it paints. */
+function edges(op: Op): Box[] {
   const b = bounds(op)
-  if (!outlineOnly(op)) return [padded(b)]
   const t = ((op as { stroke?: number }).stroke ?? 1) + 2 * PAD
   return [
     { x: b.x - PAD, y: b.y - PAD, w: b.w + 2 * PAD, h: t },
@@ -132,7 +131,7 @@ export function repaint(before: Op[], after: Op[], canvas: { w: number; h: numbe
     // A frame that only moves its border (a card growing or shrinking) is erased along its edges; any other change
     // erases the component where it was and where it will be.
     const { gone, come } = changes(prev, ops)
-    if ([...gone, ...come].every(outlineOnly)) dirty.push(...gone.flatMap(areas), ...come.flatMap(areas))
+    if ([...gone, ...come].every(outlineOnly)) dirty.push(...gone.flatMap(edges), ...come.flatMap(edges))
     else dirty.push(box(prev), box(ops))
   }
   for (const [key, ops] of old) if (!now.has(key)) dirty.push(box(ops))
@@ -169,10 +168,6 @@ export function repaint(before: Op[], after: Op[], canvas: { w: number; h: numbe
     if (stable) break
   }
   return { erase, ops: after.filter((op) => redraw.has(op.key) || fresh.has(op.key)) }
-}
-
-function padded(b: Box): Box {
-  return { x: b.x - PAD, y: b.y - PAD, w: b.w + 2 * PAD, h: b.h + 2 * PAD }
 }
 
 /** A shape with an outline and nothing inside. */

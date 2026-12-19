@@ -158,8 +158,4 @@ export function column(parts: ((y: number) => Drawing)[], y: number, gap: number
   return { h: cursor - y, ops, hits }
 }
 
-export function merge(h: number, ...parts: Drawing[]): Drawing {
-  return { h, ops: parts.flatMap((p) => p.ops), hits: parts.flatMap((p) => p.hits) }
-}
-
 export const EMPTY: Drawing = { h: 0, ops: [], hits: [] }
