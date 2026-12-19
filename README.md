@@ -35,6 +35,9 @@ the tabs all work. Press Ctrl+C in the terminal to finish.
 | `bill`          | A bill split with a tip slider and a table of tips                                                    |
 | `gallery`       | Every component of OpenUI's default library, over five pages                                          |
 
+`npm run demo -- turkey` paints the same answer, then clicks through it with the mouse: both sliders, the dropdown, a
+tab and the Reset button. `party` and `gallery` have demo scripts too.
+
 To ask your own question, give Brushfire a key for the [OpenUI Gateway](https://openui.com) (`THESYS_API_KEY`, or the
 key that `npx @openuidev/cli generate-api-key` saves):
 
