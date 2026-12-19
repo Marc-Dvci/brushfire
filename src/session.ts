@@ -9,7 +9,7 @@ import { repaint } from './render/diff.js'
 import type { Env, Hit } from './render/env.js'
 import { newUiState } from './render/env.js'
 import { header, layout, pager, type Canvas, type Layout } from './render/page.js'
-import { settled, statements } from './render/settle.js'
+import { rootParts, settled, statements } from './render/settle.js'
 import { Answer, type OutgoingAction } from './runtime.js'
 
 /** Where the answer's text comes from: the model, or a recording. */
@@ -133,12 +133,15 @@ export class Session {
       const lay = this.layout(root, answer)
       const parts = lay.pages[0]?.parts ?? []
       // Parts are painted in reading order, each once it is settled.
+      const names = rootParts(s)
       while (paintedParts < parts.length) {
         const part = parts[paintedParts]!
-        if (!settled(part.statement, s, unresolved, true)) break
-        if (parts.length === paintedParts + 1 && !s.body.has(part.statement ?? '')) break
+        const place = part.key.match(/^root\/(\d+)$/)
+        const statement = part.statement ?? (place ? names[Number(place[1])] : undefined)
+        if (!settled(statement, s, unresolved, true)) break
+        if (parts.length === paintedParts + 1 && !s.body.has(statement ?? '')) break
         await this.draw(part.ops)
-        this.tell('part', part.statement ?? part.key)
+        this.tell('part', statement ?? part.key)
         this.hits.push(...part.hits)
         opsCount += part.ops.length
         paintedParts++

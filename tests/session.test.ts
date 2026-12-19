@@ -139,3 +139,19 @@ describe('session events', () => {
     expect(seen.slice(-3)).toEqual(['answer:Turkey?', 'click:Reset', 'repainted:Reset'])
   })
 })
+
+describe('a part that comes out of an expression', () => {
+  it('is painted while the answer streams, named by its place in the root list', async () => {
+    const program =
+      'root = Stack([title, banner, more])\n$ok = true\ntitle = TextContent("Party", "large-heavy")\nbanner = $ok ? Callout("success", "On budget", "All set.") : Callout("error", "Over", "No.")\nmore = TextContent("' +
+      'Later. '.repeat(40) +
+      '")\n'
+    const seen: string[] = []
+    const hand = new MemoryHand()
+    const session = new Session({ hand, source: chunks(program, 12), system: 's', events: (e) => seen.push(`${e.kind}:${e.detail}`) })
+    await session.open()
+    await session.ask('Q')
+    expect(seen.indexOf('part:banner')).toBeGreaterThan(0)
+    expect(seen.indexOf('part:banner')).toBeLessThan(seen.indexOf('answer:Q'))
+  })
+})

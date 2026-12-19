@@ -77,3 +77,15 @@ export function settled(name: string | undefined, s: Statements, unresolved: rea
   for (const u of unresolved) if (reached.has(u)) return false
   return true
 }
+
+/**
+ * The names in the root's list of parts, in order: `root = Stack([title, kpis, banner])` gives title, kpis, banner.
+ * A part whose element carries no statement name (it comes out of an expression, `banner = ok ? A() : B()`) is named
+ * by its place in that list.
+ */
+export function rootParts(s: Statements): string[] {
+  const root = s.body.get('root')
+  const list = root?.match(/\[([^\]]*)\]/)?.[1]
+  if (!list) return []
+  return list.split(',').map((n) => n.trim())
+}

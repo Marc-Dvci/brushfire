@@ -102,3 +102,15 @@ describe('settled', () => {
     expect([...seen.keys()]).toEqual(['title', 'timer', 'plan', 'sides', 'chart', 'tips', 'done'])
   })
 })
+
+describe('rootParts', () => {
+  it("names the root's parts in order, and nothing when there is no root list", async () => {
+    const { rootParts } = await import('../src/render/settle.js')
+    expect(rootParts(statements('root = Stack([title, kpis, banner], "column")\ntitle = TextContent("x")\n'))).toEqual([
+      'title',
+      'kpis',
+      'banner',
+    ])
+    expect(rootParts(statements('title = TextContent("x")\n'))).toEqual([])
+  })
+})
