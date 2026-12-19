@@ -27,6 +27,14 @@ npx brushfire --replay turkey      # paints a recorded answer: no key needed
 Paint opens, maximised, and the answer appears part by part. Click the painted controls: the sliders, the dropdown and
 the tabs all work. Press Ctrl+C in the terminal to finish.
 
+| Recorded answer | What it shows                                                                                         |
+| --------------- | ----------------------------------------------------------------------------------------------------- |
+| `turkey`        | A roast planner: the oven time follows the weight slider, the time it goes in follows the dinner time |
+| `party`         | A budget as a pie chart: move a slider and Paint pours the slices again with the bucket               |
+| `run`           | A six-week running plan: a bar chart, checkboxes, tabs and an accordion                               |
+| `bill`          | A bill split with a tip slider and a table of tips                                                    |
+| `gallery`       | Every component of OpenUI's default library, over five pages                                          |
+
 To ask your own question, give Brushfire a key for the [OpenUI Gateway](https://openui.com) (`THESYS_API_KEY`, or the
 key that `npx @openuidev/cli generate-api-key` saves):
 

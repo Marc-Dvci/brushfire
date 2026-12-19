@@ -1,7 +1,7 @@
 // Paints a recorded answer in Paint, then clicks through its demo script with the real mouse, as a person would:
 // each click waits until Paint has repainted what the last one changed. Used for the film and the README pictures.
-// Usage: npx tsx tools/demo.ts turkey [--speed 1] [--pace 1] [--hold 2.5] [--snapshot out.png]
-import { readFileSync } from 'node:fs'
+// Usage: npx tsx tools/demo.ts turkey [--speed 1] [--pace 1] [--hold 2.5] [--snapshot out.png] [--events out.jsonl]
+import { appendFileSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { PaintHand } from '../src/driver.js'
@@ -14,7 +14,13 @@ type Step = [kind: string, label: string, across?: number]
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { speed: { type: 'string' }, pace: { type: 'string' }, hold: { type: 'string' }, snapshot: { type: 'string' } },
+  options: {
+    speed: { type: 'string' },
+    pace: { type: 'string' },
+    hold: { type: 'string' },
+    snapshot: { type: 'string' },
+    events: { type: 'string' },
+  },
 })
 const name = positionals[0] ?? 'turkey'
 const recording = loadRecording(name)
@@ -27,6 +33,7 @@ const session = new Session({
   source: () => replay(recording, values.speed === undefined ? 1 : Number(values.speed)),
   system: systemPrompt(),
   log: (line) => console.log(new Date().toISOString().slice(11, 19), line),
+  ...(values.events ? { events: (e) => appendFileSync(resolve(values.events!), JSON.stringify(e) + '\n') } : {}),
 })
 try {
   await session.open(values.pace ? { pace: Number(values.pace) } : {})

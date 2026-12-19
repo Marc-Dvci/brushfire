@@ -26,6 +26,16 @@ export interface SessionOptions {
   log?: (line: string) => void
   /** Waits between retries when the user interrupts the pen. */
   sleep?: (ms: number) => Promise<void>
+  /** Told when a part is painted, an answer is finished, a click starts and its repaint ends (for films and logs). */
+  events?: (event: SessionEvent) => void
+}
+
+export interface SessionEvent {
+  kind: 'question' | 'part' | 'answer' | 'click' | 'repainted'
+  /** The question, the part's statement, or the clicked control's label. */
+  detail: string
+  /** Milliseconds since the epoch. */
+  at: number
 }
 
 export interface Turn {
@@ -57,11 +67,13 @@ export class Session {
   private pendingSend: OutgoingAction | null = null
   private readonly log: (line: string) => void
   private readonly sleep: (ms: number) => Promise<void>
+  private readonly tell: (kind: SessionEvent['kind'], detail: string) => void
 
   constructor(private readonly options: SessionOptions) {
     this.hand = options.hand
     this.log = options.log ?? (() => {})
     this.sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)))
+    this.tell = (kind, detail) => options.events?.({ kind, detail, at: Date.now() })
     this.messages = [{ role: 'system', content: options.system }]
     this.hand.onEvent((event) => void this.onEvent(event))
   }
@@ -105,6 +117,7 @@ export class Session {
     this.ui = newUiState()
     this.page = 0
     await this.clearCanvas()
+    this.tell('question', question)
     await this.draw(header(question, this.canvas))
     let text = ''
     let paintedParts = 0
@@ -124,6 +137,7 @@ export class Session {
         if (!settled(part.statement, s, unresolved, true)) break
         if (parts.length === paintedParts + 1 && !s.body.has(part.statement ?? '')) break
         await this.draw(part.ops)
+        this.tell('part', part.statement ?? part.key)
         this.hits.push(...part.hits)
         opsCount += part.ops.length
         paintedParts++
@@ -136,6 +150,7 @@ export class Session {
     const turn: Turn = { question, program, seconds: (Date.now() - started) / 1000, ops: opsCount }
     this.turns.push(turn)
     this.log(`Painted in ${turn.seconds.toFixed(1)} s, ${opsCount} ops`)
+    this.tell('answer', question)
     return turn
   }
 
@@ -228,6 +243,7 @@ export class Session {
     this.busy = true
     try {
       this.log(`Click: ${hit.kind} "${hit.label}"`)
+      this.tell('click', hit.label)
       if (hit.input) {
         const field = hit.input
         await this.hand.type({ x: field.x, y: field.y, w: field.w, size: field.size, multiline: field.multiline, field: hit.key })
@@ -236,6 +252,7 @@ export class Session {
       }
       await hit.run?.({ x, y })
       await this.settle()
+      this.tell('repainted', hit.label)
     } finally {
       this.busy = false
       this.clicks++

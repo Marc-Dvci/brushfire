@@ -124,3 +124,18 @@ describe('the user and the pen', () => {
     expect(lines).toContain('Link: https://example.org/turkey')
   })
 })
+
+describe('session events', () => {
+  it('tell when the question, each part, the answer, a click and its repaint happen', async () => {
+    const seen: string[] = []
+    const hand = new MemoryHand()
+    const session = new Session({ hand, source: chunks(planner), system: 's', events: (e) => seen.push(`${e.kind}:${e.detail}`) })
+    await session.open()
+    await session.ask('Turkey?')
+    const at = hitCenter(session, 'Reset')
+    await session.click(at.x, at.y)
+    expect(seen[0]).toBe('question:Turkey?')
+    expect(seen).toContain('part:title')
+    expect(seen.slice(-3)).toEqual(['answer:Turkey?', 'click:Reset', 'repainted:Reset'])
+  })
+})
