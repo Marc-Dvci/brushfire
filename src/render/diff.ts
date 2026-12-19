@@ -30,7 +30,21 @@ function box(ops: Op[]): Box {
   return { x, y, w: r - x, h: btm - y }
 }
 
-/** Joins overlapping boxes, so no area is erased twice. */
+const area = (b: Box) => Math.max(0, b.w) * Math.max(0, b.h)
+
+/** The box around two boxes, when it adds little to what they cover (two edges of a frame are not joined). */
+function join(a: Box, b: Box): Box | null {
+  if (!intersects(a, b)) return null
+  const x = Math.min(a.x, b.x)
+  const y = Math.min(a.y, b.y)
+  const both: Box = { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }
+  const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)
+  const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)
+  const covered = area(a) + area(b) - Math.max(0, ox) * Math.max(0, oy)
+  return area(both) - covered <= area(a) + area(b) ? both : null
+}
+
+/** Joins overlapping boxes where that erases little more, so most places are erased once. */
 export function mergeBoxes(boxes: Box[]): Box[] {
   const out = boxes.map((b) => ({ ...b }))
   let changed = true
@@ -38,12 +52,9 @@ export function mergeBoxes(boxes: Box[]): Box[] {
     changed = false
     outer: for (let i = 0; i < out.length; i++) {
       for (let j = i + 1; j < out.length; j++) {
-        if (intersects(out[i]!, out[j]!)) {
-          const a = out[i]!
-          const b = out[j]!
-          const x = Math.min(a.x, b.x)
-          const y = Math.min(a.y, b.y)
-          out[i] = { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }
+        const both = join(out[i]!, out[j]!)
+        if (both) {
+          out[i] = both
           out.splice(j, 1)
           changed = true
           break outer
@@ -54,10 +65,50 @@ export function mergeBoxes(boxes: Box[]): Box[] {
   return out
 }
 
+/** A component that pours the bucket (or pastes a picture) is only ever erased and drawn whole. */
+function pours(ops: Op[]): boolean {
+  return ops.some((op) => op.kind === 'fill' || op.kind === 'image')
+}
+
+/** The places an op paints: a bare outline paints only its four edges, anything else its box. */
+function areas(op: Op): Box[] {
+  const b = bounds(op)
+  if (!outlineOnly(op)) return [padded(b)]
+  const t = ((op as { stroke?: number }).stroke ?? 1) + 2 * PAD
+  return [
+    { x: b.x - PAD, y: b.y - PAD, w: b.w + 2 * PAD, h: t },
+    { x: b.x - PAD, y: b.y + b.h + PAD - t, w: b.w + 2 * PAD, h: t },
+    { x: b.x - PAD, y: b.y - PAD, w: t, h: b.h + 2 * PAD },
+    { x: b.x + b.w + PAD - t, y: b.y - PAD, w: t, h: b.h + 2 * PAD },
+  ]
+}
+
+/** The ops of one component that went away and the ones that came, compared as written. */
+function changes(before: Op[], after: Op[]): { gone: Op[]; come: Op[] } {
+  const left = new Map<string, number>()
+  for (const op of before) left.set(JSON.stringify(op), (left.get(JSON.stringify(op)) ?? 0) + 1)
+  const come: Op[] = []
+  for (const op of after) {
+    const k = JSON.stringify(op)
+    const n = left.get(k) ?? 0
+    if (n > 0) left.set(k, n - 1)
+    else come.push(op)
+  }
+  const gone = before.filter((op) => {
+    const k = JSON.stringify(op)
+    const n = left.get(k) ?? 0
+    if (n <= 0) return false
+    left.set(k, n - 1)
+    return true
+  })
+  return { gone, come }
+}
+
 /**
- * The least Paint has to redo. Ops are compared by the component that drew them: a component whose ops changed is
- * erased (where it was and where it will be) and drawn again, with every other component its area touches. A
- * component is always redrawn whole, so the bucket is only ever poured inside its own closed outline.
+ * The least Paint has to redo. A component whose ops changed is erased where it was and where it will be, and drawn
+ * again; a card that only moves its border erases just the border's edges, not everything inside it. Every component
+ * the erased places touch is drawn again whole, and a component that pours the bucket is erased whole, so the bucket
+ * is only ever poured inside its own closed outline.
  */
 export function repaint(before: Op[], after: Op[], canvas: { w: number; h: number }): Repaint {
   const old = byKey(before)
@@ -68,12 +119,21 @@ export function repaint(before: Op[], after: Op[], canvas: { w: number; h: numbe
   const fresh = new Set<string>()
   for (const [key, ops] of now) {
     const prev = old.get(key)
-    if (!prev || JSON.stringify(prev) !== JSON.stringify(ops)) {
-      if (prev) dirty.push(box(prev))
-      const area = box(ops)
-      if (prev || painted.some((b) => intersects(b, area))) dirty.push(area)
+    if (prev && JSON.stringify(prev) === JSON.stringify(ops)) continue
+    if (!prev) {
+      if (painted.some((b) => intersects(b, box(ops)))) dirty.push(box(ops))
       else fresh.add(key)
+      continue
     }
+    if (pours(prev) || pours(ops)) {
+      dirty.push(box(prev), box(ops))
+      continue
+    }
+    // A frame that only moves its border (a card growing or shrinking) is erased along its edges; any other change
+    // erases the component where it was and where it will be.
+    const { gone, come } = changes(prev, ops)
+    if ([...gone, ...come].every(outlineOnly)) dirty.push(...gone.flatMap(areas), ...come.flatMap(areas))
+    else dirty.push(box(prev), box(ops))
   }
   for (const [key, ops] of old) if (!now.has(key)) dirty.push(box(ops))
   if (dirty.length === 0) return { erase: [], ops: after.filter((op) => fresh.has(op.key)) }
@@ -92,15 +152,15 @@ export function repaint(before: Op[], after: Op[], canvas: { w: number; h: numbe
     const touched = new Set<string>()
     for (const [key, ops] of now) {
       // The bucket's paint reaches anywhere inside its component, so such a component is as wide as its box.
-      const pours = ops.some((op) => op.kind === 'fill' || op.kind === 'image')
-      const hit = pours ? erase.some((e) => intersects(e, box(ops))) : ops.some((op) => erase.some((e) => touches(op, e)))
+      const hit = pours(ops) ? erase.some((e) => intersects(e, box(ops))) : ops.some((op) => erase.some((e) => touches(op, e)))
       if (hit) touched.add(key)
     }
     const grow: Box[] = [...erase]
     for (const key of touched) {
       const ops = now.get(key)!
-      if (ops.some((op) => op.kind === 'fill' || op.kind === 'image')) grow.push(clamp(box(ops)))
-      else for (const op of ops) if (!outlineOnly(op)) grow.push(clamp(padded(bounds(op))))
+      // What the component paints inside its outlines is cleared as one place.
+      const inside = pours(ops) ? ops : ops.filter((op) => !outlineOnly(op))
+      if (inside.length) grow.push(clamp(box(inside)))
     }
     const merged = mergeBoxes(grow).filter((b) => b.w > 0 && b.h > 0)
     const stable = touched.size === redraw.size && JSON.stringify(merged) === JSON.stringify(erase)

@@ -47,9 +47,19 @@ export function topLevel(root: ElementNode | null): ElementNode[] {
   return [root]
 }
 
+/** Parts that open an answer as its title, and span the page when they come first. */
+const TITLES = new Set(['TextContent', 'CardHeader', 'InlineHeader', 'Header', 'Callout', 'TextCallout'])
+
+function isTitle(node: ElementNode): boolean {
+  if (!TITLES.has(node.typeName)) return false
+  if (node.typeName === 'TextContent') return /^large/.test(String(node.props.size ?? ''))
+  return node.typeName === 'CardHeader' || node.typeName === 'InlineHeader' || node.typeName === 'Header'
+}
+
 /**
- * Lays the parts out like a newspaper: each part goes in the first column with room for it, and when no column has
- * room a new page starts. The canvas never scrolls, so the user always sees the whole page.
+ * Lays the parts out like a masonry wall: a title that opens the answer spans the page, then each part goes in the
+ * column that ends highest, and when that column has no room a new page starts. Each part's place depends only on
+ * the parts before it, so a part painted while the answer streams never has to move. The canvas never scrolls.
  */
 export function layout(root: ElementNode | null, canvas: Canvas, env: Env): Layout {
   const columns = Math.max(1, Math.min(3, Math.floor((canvas.w - 2 * MARGIN + COLUMN_GAP) / (MIN_COLUMN + COLUMN_GAP))))
@@ -60,23 +70,31 @@ export function layout(root: ElementNode | null, canvas: Canvas, env: Env): Layo
   // Where each column of the current page has reached.
   let reached = Array.from({ length: columns }, () => top)
   const at = (col: number) => MARGIN + col * (columnWidth + COLUMN_GAP)
+  const place = (node: ElementNode, key: string, x: number, y: number, w: number) => {
+    const d = paintNode(node, x, y, w, env, key)
+    // A part taller than a whole column keeps what fits; what falls off the canvas is not painted.
+    const ops = d.ops.filter((op) => fits(bounds(op), canvas))
+    const hits = d.hits.filter((h) => h.y + h.h <= canvas.h - MARGIN)
+    pages[pages.length - 1]!.parts.push({ key, statement: node.statementId, box: { x, y, w, h: d.h }, ops, hits })
+    return d.h
+  }
   topLevel(root).forEach((node, i) => {
     const key = childKey(node, 'root', i)
-    // First fit: the first column with room for the part; an empty column takes any part.
+    if (i === 0 && columns > 1 && isTitle(node)) {
+      const h = place(node, key, MARGIN, top, canvas.w - 2 * MARGIN)
+      reached = reached.map(() => top + h + THEME.gap + 6)
+      return
+    }
     const height = paintNode(node, 0, 0, columnWidth, env, key).h
-    let col = reached.findIndex((y) => y === top || y + height <= bottom)
-    if (col < 0) {
+    // The column that ends highest (the leftmost of equals); an empty column takes any part.
+    let col = reached.indexOf(Math.min(...reached))
+    if (reached[col]! !== top && reached[col]! + height > bottom) {
       pages.push({ parts: [] })
       reached = reached.map(() => top)
       col = 0
     }
     const y = reached[col]!
-    const d = paintNode(node, at(col), y, columnWidth, env, key)
-    // A part taller than a whole column keeps what fits; what falls off the canvas is not painted.
-    const ops = d.ops.filter((op) => fits(bounds(op), canvas))
-    const hits = d.hits.filter((h) => h.y + h.h <= canvas.h - MARGIN)
-    pages[pages.length - 1]!.parts.push({ key, statement: node.statementId, box: { x: at(col), y, w: columnWidth, h: d.h }, ops, hits })
-    reached[col] = y + d.h + THEME.gap + 10
+    reached[col] = y + place(node, key, at(col), y, columnWidth) + THEME.gap + 10
   })
   return { pages, columns, columnWidth }
 }

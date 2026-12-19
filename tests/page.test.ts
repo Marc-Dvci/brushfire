@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { bounds } from '../src/paint/ops.js'
-import { header, layout, pager, topLevel, MARGIN } from '../src/render/page.js'
+import { COLUMN_GAP, header, layout, pager, topLevel, MARGIN } from '../src/render/page.js'
 import { envFor, evaluate, fixture } from './helpers.js'
 
 const canvas = { w: 2200, h: 940 }
@@ -32,11 +32,24 @@ describe('layout', () => {
     expect(l.pages.flatMap((p) => p.parts)).toHaveLength(12)
   })
 
-  it('fills an earlier column when a later part fits there', () => {
-    const program = 'root = Stack([a, b, c])\na = TextContent("Short")\nb = Card([TextContent("' + 'Tall. '.repeat(400) + '")])\nc = TextContent("Small part")\n'
+  it('puts each part in the column that ends highest, so a short column takes the next part', () => {
+    const tall = 'Card([TextContent("' + 'Tall. '.repeat(300) + '")])'
+    const program = `root = Stack([a, b, c, d])\na = TextContent("Short")\nb = ${tall}\nc = ${tall}\nd = TextContent("Small part")\n`
     const { answer, root } = evaluate(program)
-    const parts = layout(root, canvas, envFor(answer)).pages[0]!.parts
-    expect(parts[2]!.box.x).toBe(MARGIN)
+    const l = layout(root, canvas, envFor(answer))
+    const xs = l.pages[0]!.parts.map((p) => p.box.x)
+    const at = (col: number) => MARGIN + col * (l.columnWidth + COLUMN_GAP)
+    expect(xs).toEqual([at(0), at(1), at(2), at(0)])
+  })
+
+  it('lets a title that opens the answer span the page, with the parts below it', () => {
+    const program = 'root = Stack([t, a, b])\nt = TextContent("Christmas planner", "large-heavy")\na = TextContent("One")\nb = TextContent("Two")\n'
+    const { answer, root } = evaluate(program)
+    const [title, a, b] = layout(root, canvas, envFor(answer)).pages[0]!.parts
+    expect(title!.box.w).toBe(canvas.w - 2 * MARGIN)
+    expect(a!.box.y).toBeGreaterThan(title!.box.y + title!.box.h)
+    expect(b!.box.y).toBe(a!.box.y)
+    expect(b!.box.x).toBeGreaterThan(a!.box.x)
   })
 
   it('reads a column Stack as the list of parts, and anything else as one part', () => {

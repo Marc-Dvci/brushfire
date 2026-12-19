@@ -11,12 +11,21 @@ import { PX_PER_POINT } from '../layout/text.js'
  * pixels with no Paint at hand.
  */
 export async function preview(ops: Op[], width: number, height: number): Promise<Buffer> {
+  return (await render(ops, width, height)).toBuffer('image/png')
+}
+
+/** The picture's pixels, RGBA, row by row. */
+export async function pixels(ops: Op[], width: number, height: number): Promise<Uint8ClampedArray> {
+  return (await render(ops, width, height)).getContext('2d').getImageData(0, 0, width, height).data
+}
+
+async function render(ops: Op[], width: number, height: number) {
   const canvas = createCanvas(width, height)
   const ctx = canvas.getContext('2d')
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, width, height)
   for (const op of ops) await draw(ctx, op, width, height)
-  return canvas.toBuffer('image/png')
+  return canvas
 }
 
 /** Paint's rounded rectangle: its corner grows with the shape, up to about a quarter of the short side. */

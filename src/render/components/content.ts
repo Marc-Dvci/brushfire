@@ -7,6 +7,7 @@ import type { Drawing, Env, Hit, Painter } from '../env.js'
 import { children, isElement, num, str, THEME, TONES } from '../env.js'
 import { bucket, column, EMPTY, label, line, oval, paragraph, rect, round, seg } from '../kit.js'
 import { childKey, paintNode, register } from '../registry.js'
+import { pictogram } from '../icons.js'
 
 const TEXT_SIZES: Record<string, { size: TextSize; bold: boolean }> = {
   small: { size: 12, bold: false },
@@ -269,12 +270,8 @@ export function icon(name: string, x: number, y: number, size: number, color: Pa
   const n = name.toLowerCase().replace(/^lucide[-:]/, '').replace(/icon$/, '')
   const shape = ICON_SHAPES[n]
   if (shape) return [{ kind: 'shape', key, name: shape, x, y, w: size, h: size, fill: color }]
-  if (n === 'check' || n === 'check-circle' || n === 'circle-check')
-    return [oval(key, x, y, size, size, undefined, color), seg(key, x + size * 0.25, y + size * 0.52, x + size * 0.44, y + size * 0.7, 'White', 3), seg(key, x + size * 0.44, y + size * 0.7, x + size * 0.76, y + size * 0.32, 'White', 3)]
-  if (n === 'x' || n === 'close' || n === 'x-circle')
-    return [seg(key, x + 3, y + 3, x + size - 3, y + size - 3, color, 3), seg(key, x + size - 3, y + 3, x + 3, y + size - 3, color, 3)]
-  if (n === 'plus') return [seg(key, x + size / 2, y + 2, x + size / 2, y + size - 2, color, 3), seg(key, x + 2, y + size / 2, x + size - 2, y + size / 2, color, 3)]
-  if (n === 'minus') return [seg(key, x + 2, y + size / 2, x + size - 2, y + size / 2, color, 3)]
+  const drawn = pictogram(n, x, y, size, color, key)
+  if (drawn) return drawn
   if (n === 'circle' || n === 'dot') return [oval(key, x, y, size, size, undefined, color)]
   if (n === 'square') return [rect(key, x, y, size, size, undefined, color)]
   // Any other icon: a disc with the name's first letter.

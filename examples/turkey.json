@@ -1,243 +1,307 @@
 {
- "question": "How long do I roast a 6 kg turkey, and what can go in the oven with it?",
- "model": "google/gemini-3.6-flash-free",
+ "question": "I'm roasting a 6 kg turkey on Christmas Day. How long does it need, and what can go in the oven with it?",
+ "model": "google/gemini-4-carbon-free",
  "recorded": "2026-12-19",
  "chunks": [
   [
-   "root = Stack([header, kpis, calcCard, sidesCard, steps",
-   1491
+   "root = Stack([title, kpiCards, plannerCard, ovenTabs, tempTip])\n\n$weight = [6]\n$",
+   30794
   ],
   [
-   "Accordion, tipsCallout], \"column\", \"m\")\n\n$weight = 6\n$turkeyType = \"unst",
-   1593
+   "serveHour = [15]\n$stuffed = \"unstuffed\"\n\nw = $weight[0]\nbaseMins = w >= 4",
+   31078
   ],
   [
-   "uffed\"\n\nheader = InlineHeader(\"Turkey Roast Time & Oven Companion Guide\", \"Calculated roasting guidelines for a 6",
-   1695
+   ".5 ? @Round(w * 20 + 90) : @Round(w * 2",
+   31273
   ],
   [
-   " kg (13.2 lbs) turkey at 180°C (350°F)\")\n\n",
-   1794
+   "0 + 70)\nroastMins = baseMins + ($stuffed == \"stuffed\" ? 20",
+   31484
   ],
   [
-   "kpis = OverviewCardBlock([kpiTime, kpiTemp, kpiRest])\n\nkpiTime = OverviewCard",
-   1876
+   " : 0)\nroastHrs = @Floor(roastMins / 60)\nroastRem",
+   31687
   ],
   [
-   "Item(\"time\", kpiTimeTop, kpiTimeBottom)\nkpiTimeTop = IconText(Icon",
-   1988
+   " = roastMins % 60\nroastLabel = roastHrs + \"h \" + (roastRem <",
+   31909
   ],
   [
-   "(\"clock\", \"time\"), \"info\", \"m\", \"Estimated Roast Time\", \"Based on current selection\", true",
-   2052
+   " 10 ? \"0\" : \"\") + roastRem + \"m\"\n\nserveMins = $serveHour[",
+   32096
   ],
   [
-   ", \"horizontal\")\nkpiTimeBottom = MetricIndicatorInline($turkeyType == \"unstuffed\" ? \"3",
-   2142
+   "0] * 60\novenOutMins = serveMins - 45\novenInMins = ovenOutMins - roastMins\n",
+   32403
   ],
   [
-   " hrs 15 mins\" : \"3 hrs 45 mins\", $turkeyType == \"unstuffed\"",
-   2223
+   "fridgeMins = ovenInMins - 60\n\nfridgeStr = @Floor(fridgeMins / 60)",
+   32613
   ],
   [
-   " ? \"20 mins per kg + 105 mins\" : \"25 mins per kg + 105",
-   2362
+   " + \":\" + (fridgeMins % 60 < 10 ? \"0\" : \"\") + (fridgeMins",
+   32824
   ],
   [
-   " mins\")\n\nkpiTemp = OverviewCardItem(\"temp\", kpiTempTop, kpiTempBottom)\n",
-   2414
+   " % 60)\ninStr = @Floor(ovenInMins / 60) + \":\" + (ovenInMins % ",
+   33098
   ],
   [
-   "kpiTempTop = IconText(Icon(\"thermometer\", \"health\"), \"neutral\", \"m\", \"Target Temperature",
-   2528
+   "60 < 10 ? \"0\" : \"\") + (ovenInMins % 60)\nout",
+   33306
   ],
   [
-   "\", \"Internal core temp\", true, \"horizontal\")\nkpiTempBottom = MetricIndicatorInline(\"74°C",
-   2584
+   "Str = @Floor(ovenOutMins / 60) + \":\" + (ovenOutMins % 60",
+   33523
   ],
   [
-   " (165°F)\", \"Check thickest part of thigh\")\n\nkpiRest = OverviewCardItem(\"rest",
-   2669
+   " < 10 ? \"0\" : \"\") + (ovenOutMins % 60)\nsidesInMins",
+   33735
   ],
   [
-   "\", kpiRestTop, kpiRestBottom)\nkpiRestTop = IconText(Icon(\"utens",
-   2744
+   " = ovenOutMins - 40\nsidesInStr = @Floor(sidesInMins / 60) + \":\" + (",
+   34042
   ],
   [
-   "ils\", \"food\"), \"success\", \"m\", \"Resting Time\", \"Crucial for juiciness\",",
-   2804
+   "sidesInMins % 60 < 10 ? \"0\" : \"\") + (sidesInMins % ",
+   34257
   ],
   [
-   " true, \"horizontal\")\nkpiRestBottom = MetricIndicatorInline(\"30-45 mins\", \"Cover",
-   2900
+   "60)\nserveStr = $serveHour[0] + \":00\"\n\ntitle = TextContent(\"",
+   34487
   ],
   [
-   " loosely with foil\")\n\ncalcCard = Card([calcHeader, form])\ncalcHeader = InlineHeader(\"Interactive Roasting Calculator\",",
-   2974
+   "Christmas Turkey & Oven Planner\", \"large-heavy\")\n\nkpiCards = OverviewCardBlock([kpiRoast, kpiTemp",
+   34790
   ],
   [
-   " \"Adjust weight and preparation style to update timings\")\n\nform = Form(\"calculator\", calcBtns, [weightFc, typeFc",
-   3099
+   ", kpiIn, kpiRest])\nkpiRoast = OverviewCardItem(\"roast\", IconText(Icon(\"clock",
+   35222
   ],
   [
-   "])\nweightFc = FormControl(\"Turkey Weight (kg)\", Slider(\"weight\", \"discrete\", 3, 10",
-   3207
+   "\", \"time\"), \"warning\", \"m\", \"Roast Time\", \"\" + w + \" kg (\" + $stuffed +",
+   35568
   ],
   [
-   ", 0.5, [6], \"kg\", null, $weight), \"Adjust slider for precise bird size",
-   3359
+   " \")\"), MetricIndicatorInline(roastLabel, \"\" + roastMins + \" mins total\"))\nkpiTemp = OverviewCardItem(\"",
+   35840
   ],
   [
-   "\")\ntypeFc = FormControl(\"Preparation Style\", RadioGroup(\"prepType\", [typeUnstuffed, typeStuffed], \"",
-   3411
+   "temp\", IconText(Icon(\"flame\", \"food\"), \"danger\", \"m\", \"Oven Temp\", \"2",
+   36123
   ],
   [
-   "unstuffed\", null, $turkeyType), \"Stuffed birds require extra time to reach safe internal temperature\")\n\n",
-   3511
+   "00°C conventional\"), MetricIndicatorInline(\"180°C Fan\", \"Gas Mark 6\"))\nkpiIn = Overview",
+   36397
   ],
   [
-   "typeUnstuffed = RadioItem(\"Unstuffed Bird\", \"Faster roasting, even heat distribution\", \"unstuffed\")\n",
-   3597
+   "CardItem(\"ovenin\", IconText(Icon(\"calendar-clock\", \"time\"), \"info\", \"m\", \"In the Oven",
+   36680
   ],
   [
-   "typeStuffed = RadioItem(\"Stuffed Bird\", \"Requires longer roasting to ensure stuffing reaches 74°C\", \"st",
-   3695
+   "\", \"Serve at \" + serveStr), MetricIndicatorInline(inStr, \"Out at \" + outStr))",
+   36947
   ],
   [
-   "uffed\")\n\ncalcBtns = Buttons([Button(\"Recalculate Timing\", @ToAssistant(\"Calculate precise timing for a",
-   3782
+   "\nkpiRest = OverviewCardItem(\"rest\", IconText(Icon(\"sparkles\", \"food\"), \"success\", \"",
+   37171
   ],
   [
-   " \" + $weight + \" kg \" + $turkeyType + \" turkey\"), \"primary\")])\n\nsidesCard",
-   3868
+   "m\", \"Rest Under Foil\", \"Frees up the oven\"), MetricIndicatorInline(\"45 mins\", \"Crank to ",
+   37436
   ],
   [
-   " = Card([sidesHeader, sidesTable])\nsidesHeader = InlineHeader(\"What Else Can Go in the Oven?\", \"Side",
-   3953
+   "200°C Fan\"))\n\nplannerCard = Card([plannerHeader, plannerForm], \"card\")\nplannerHeader = Inline",
+   37714
   ],
   [
-   " dishes that bake at the same temperature (180°C / 350°F)\")\n\nsidesTable = Table([",
-   4088
+   "Header(\"Adjust Your Bird & Dinner Time\", \"Timings recalculate live\")\nplannerForm = Form(\"planner\", form",
+   38207
   ],
   [
-   "sideCol, tempCol, timingCol, instructionCol])\nsideCol = Col(\"Side Dish\", [\"Roast Potatoes\",",
-   4151
+   "Btns, [fcWeight, fcServe, fcStuffed])\nfcWeight = FormControl(\"Turkey Weight (kg)\", Slider(\"",
+   38548
   ],
   [
-   " \"Root Vegetables\", \"Stuffing (Separate Pan)\", \"Pigs in Blankets\", \"Yorkshire Puddings\"])\n",
-   4270
+   "weight\", \"discrete\", 3, 10, 0.5, [6], \"kg\", null, $weight))\n",
+   38844
   ],
   [
-   "tempCol = Col(\"Oven Temp\", [\"180°C - 200°C\", \"",
-   4364
+   "fcServe = FormControl(\"Dinner Time (24h)\", Slider(\"serve\", \"discrete\", 12, 19, ",
+   39164
   ],
   [
-   "180°C\", \"180°C\", \"180°C\", \"200",
-   4442
+   "1, [15], \":00\", null, $serveHour))\nfcStuffed = FormControl(\"Cavity Stuffing\", Select(\"",
+   39392
   ],
   [
-   "°C (put in while turkey rests)\"])\ntimingCol = Col(\"Timing\", [\"50 - 6",
-   4533
+   "stuffed\", stuffedOpts, \"Select...\", null, $stuffed))\nstuffedOpts = [SelectItem(\"unstuffed\",",
+   39668
   ],
   [
-   "0 mins\", \"40 - 50 mins\", \"35 - 45 mins\", \"20 - ",
-   4614
+   " \"Unstuffed (recommended — cooks evenly)\"), SelectItem(\"stuffed\", \"Stuffed cavity (+20 mins)\")]\nformBtns = Buttons([Button",
+   40162
   ],
   [
-   "25 mins\", \"20 - 25 mins\"])\ninstructionCol = Col(\"When to Add\", [\"",
-   4713
+   "(\"Reset to 6 kg at 15:00\", @Reset($weight, $serveHour, $stuffed",
+   40439
   ],
   [
-   "Last 1 hour of turkey roast\", \"Last 45 mins of turkey roast\", \"Last 40 mins of turkey",
-   4768
+   "), \"secondary\", \"normal\", \"small\")])\n\novenTabs = Tabs([tabWith, tabRest, tabSchedule])\n\n",
+   40773
   ],
   [
-   " roast\", \"Last 25 mins of turkey roast\", \"Immediately after turkey comes out to rest\"])\n\nstepsAccordion =",
-   4842
+   "tabWith = TabItem(\"with\", \"In With Turkey (180°C Fan)\", [withNote, with",
+   41128
   ],
   [
-   " Accordion([stepItem1, stepItem2, stepItem3])\n\nstepItem1 = AccordionItem(\"prep",
-   4934
+   "Table])\nwithNote = TextContent(\"Use lower or middle shelves alongside the turkey during the final 45 mins (\"",
+   41490
   ],
   [
-   "\", \"1. Preparation & Pre-roasting Steps\", [prepList])\nprepList = Steps([step1",
-   5071
+   " + sidesInStr + \"–\" + outStr + \").\", \"small\")\nwithTable = Table([Col",
+   41689
   ],
   [
-   ", step2, step3])\nstep1 = StepsItem(\"Bring to Room Temp\", \"Remove the 6 kg turkey",
-   5149
+   "(\"Side Dish\", withDishes), Col(\"Shelf\", withShelves), Col(\"Time Needed\", withTimes), Col(\"Put",
+   42036
   ],
   [
-   " from fridge 1 hour before cooking to ensure even roasting.\")\nstep2 = StepsItem(\"Preheat & Season\", \"Set",
-   5237
+   " In At\", withPutIn)])\nwithDishes = [\"Carrots & honey parsnips\", \"Roast potatoes (start",
+   42457
   ],
   [
-   " oven to 180°C (350°F) / 160°C Fan. Rub",
-   5331
+   " off)\", \"Stuffing balls (in baking dish)\", \"Pigs in blankets\", \"Brussels sprouts (parboiled,",
+   42814
   ],
   [
-   " skin with butter or olive oil, season liberally with salt, pepper, and herbs.\")\nstep3 = StepsItem(\"",
-   5426
+   " bacon)\"]\nwithShelves = [\"Bottom / beside tray\", \"Top shelf\", \"Middle / top shelf\", \"Top shelf\", \"",
+   43304
   ],
   [
-   "Aromatics\", \"Fill cavity with half a lemon, onion quarters, garlic head, and fresh rosemary/thyme (",
-   5525
+   "Bottom / hob instead\"]\nwithTimes = [\"45 mins\", \"First 25 mins (finish hotter)\",",
+   43814
   ],
   [
-   " do not pack tightly unless counting as stuffed).\")\n\nstepItem2 = AccordionItem(\"roasting\", \"2. Roasting",
-   5639
+   " \"35 mins\", \"30 mins\", \"20 mins (or pan-fry)\"]\nwithPutIn =",
+   44095
   ],
   [
-   " & Basting Schedule\", [roastList])\nroastList = Steps([step4, step5, step",
-   5705
+   " [sidesInStr, sidesInStr, @Floor((ovenOutMins - 35) / 60",
+   44315
   ],
   [
-   "6])\nstep4 = StepsItem(\"Initial Roast\", \"Cover loosely with foil tent to keep breast moist. Place",
-   5855
+   ") + \":\" + ((ovenOutMins - 35) % 60 < 10 ? \"0",
+   44532
   ],
   [
-   " in lower third of oven.\")\nstep5 = StepsItem(\"Baste Periodically\", \"Every 45 minutes, bas",
-   5946
+   "\" : \"\") + ((ovenOutMins - 35) % 60), @Floor((ovenOutMins",
+   44750
   ],
   [
-   "te with pan juices to keep meat succulent.\")\nstep6 = StepsItem(\"Final Crisp (Last 30 mins",
-   6052
+   " - 30) / 60) + \":\" + ((ovenOutMins - 30) % ",
+   44950
   ],
   [
-   ")\", \"Remove foil for the last 30 minutes of cooking to brown and crisp the skin.\")\n\nstepItem3",
-   6124
+   "60 < 10 ? \"0\" : \"\") + ((ovenOutMins - 30) % ",
+   45162
   ],
   [
-   " = AccordionItem(\"doneness\", \"3. Testing Doneness & Resting\", [doneList])\ndoneList = Steps",
-   6234
+   "60), @Floor((ovenOutMins - 20) / 60) + \":\" + ((ovenOutMins - ",
+   45470
   ],
   [
-   "([step7, step8])\nstep7 = StepsItem(\"Check Temperature\", \"Insert meat thermometer into the thickest part of",
-   6300
+   "20) % 60 < 10 ? \"0\" : \"\") + ((ovenOutMins - ",
+   45670
   ],
   [
-   " thigh (avoiding bone). Must read 74°C (165°F). Juices should run clear when pierced",
-   6392
+   "20) % 60)]\n\ntabRest = TabItem(\"rest\", \"While Turkey Rests (200°C Fan)\", [",
+   45967
   ],
   [
-   ".\")\nstep8 = StepsItem(\"Rest Covered\", \"Transfer to warm platter, tent loosely with foil, and rest for",
-   6512
+   "restNote, restTable])\nrestNote = TextContent(\"At \" + outStr + \", lift the turkey out",
+   46178
   ],
   [
-   " 30–45 minutes. Meat will retain juices and temperature will equalize.\")\n\ntipsCallout = Callout",
-   6604
+   ", tent loosely in foil, and turn the oven up to 200°C Fan for crispy sides.\", \"small\")\nrest",
+   46457
   ],
   [
-   "(\"info\", \"Chef's Pro Tip for Oven Space Management\", \"Since a 6 kg turkey takes up significant",
-   6712
+   "Table = Table([Col(\"High-Heat Dish\", restDishes), Col(\"Temp (Fan)\", restTemps), Col(\"Time",
+   46810
   ],
   [
-   " rack space, bake sides on lower shelves or place roasting pans directly beneath the main roasting tin to catch flavorful drippings.\",",
-   6902
+   " in Oven\", restTimes), Col(\"Tip\", restTips)])\nrestDishes = [\"Crispy roast potatoes\", \"Yorkshire puddings\",",
+   47408
   ],
   [
-   " $showTip)\n$showTip = true",
-   6944
+   " \"Cauliflower cheese\", \"Warming plates & gravy\"]\nrestTemps = [\"200°C Fan\", \"200",
+   47628
+  ],
+  [
+   "°C Fan\", \"200°C Fan\", \"Hob / residual\"]\nrestTimes = [\"35–45 mins\", \"2",
+   47993
+  ],
+  [
+   "0–25 mins\", \"25–30 mins\", \"10 mins\"]\nrestTips = [\"Turn in",
+   48285
+  ],
+  [
+   " hot goose fat or oil at \" + outStr, \"Keep oven door shut for the first 20 mins\", \"Bub",
+   48841
+  ],
+  [
+   "bling golden top on middle shelf\", \"Simmer gravy on the hob with pan juices\"]\n\ntabSchedule = TabItem",
+   49256
+  ],
+  [
+   "(\"schedule\", \"Live Countdown\", [schedSteps])\nschedSteps = Steps([step1, step2, step3,",
+   49607
+  ],
+  [
+   " step4, step5])\nstep1 = StepsItem(fridgeStr + \" — Out of Fridge & Preheat\", \"Take the",
+   50147
+  ],
+  [
+   " \" + w + \" kg turkey out to take the chill off. Preheat oven to 180°C Fan (",
+   50225
+  ],
+  [
+   "200°C).\")\nstep2 = StepsItem(inStr + \" — Turkey Goes In (\" + roastLabel + \")\", \"Cover",
+   50643
+  ],
+  [
+   " loosely with foil. Baste every hour; remove foil for the final 45 mins to brown the skin.\")\nstep3 = StepsItem",
+   51044
+  ],
+  [
+   "(sidesInStr + \" — Add Parsnips, Stuffing & Pigs\", \"Slide root veg, stuffing balls and",
+   51321
+  ],
+  [
+   " pigs in blankets onto spare shelves around the turkey.\")\nstep4 = StepsItem(outStr + \" — Rest Turkey & Crank to 200",
+   51627
+  ],
+  [
+   "°C Fan\", \"Check thigh hits 74°C. Rest under foil for 45 mins while roast",
+   51884
+  ],
+  [
+   " potatoes and Yorkshires crisp up.\")\nstep5 = StepsItem(serveStr + \" — Carve & Serve",
+   52083
+  ],
+  [
+   "\", \"Carve the rested turkey and bring everything hot to the table.\")\n\ntempTip = Callout(\"info\", \"",
+   52429
+  ],
+  [
+   "Safe Internal Temp: 74°C (165°F)\", \"Probe the thickest part of the inner",
+   52791
+  ],
+  [
+   " thigh without touching bone. Resting 45 mins keeps breast meat juicy.\")",
+   53191
   ]
  ]
 }
