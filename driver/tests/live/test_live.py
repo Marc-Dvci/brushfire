@@ -56,9 +56,11 @@ def near(pixel: tuple[int, int, int], color: str, tolerance: int = 40) -> bool:
 
 
 def ink(image: Any, box: tuple[int, int, int, int], color: str) -> int:
-    """How many pixels in a box are close to a colour."""
+    """How many pixels in a box are close to a colour (for black, any dark pixel: small text is anti-aliased)."""
     crop = image.crop(box)
-    return sum(1 for px in crop.getdata() if near(px, color))
+    if color == "Black":
+        return sum(1 for px in crop.get_flattened_data() if max(px) < 140)
+    return sum(1 for px in crop.get_flattened_data() if near(px, color))
 
 
 def snap(p: Any) -> Any:
@@ -115,6 +117,8 @@ def test_every_text_survives_a_commit_right_after_it(paint: Any) -> None:
         paint.end_text()
         paint.commit()
     image = snap(paint)
+    if os.environ.get("BRUSHFIRE_SHOTS"):
+        image.save(os.path.join(os.environ["BRUSHFIRE_SHOTS"], "texts.png"))
     for i in range(10):
         assert ink(image, (600, 140 + i * 30, 700, 165 + i * 30), "Black") > 15, f"Line {i}"
 

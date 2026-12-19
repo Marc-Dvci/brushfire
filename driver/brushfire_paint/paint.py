@@ -859,9 +859,12 @@ class Paint:
             return
         self.window.ButtonControl(Name="Close", searchDepth=3).GetInvokePattern().Invoke(waitTime=0)
         for name in ("Don't save", "Don\u2019t save", "Don't Save"):
-            button = self.window.ButtonControl(Name=name, searchDepth=12)
-            if button.Exists(1.5, 0.1):
-                button.GetInvokePattern().Invoke(waitTime=0)
+            try:
+                button = self.window.ButtonControl(Name=name, searchDepth=12)
+                if button.Exists(1.5, 0.1):
+                    button.GetInvokePattern().Invoke(waitTime=0)
+                    break
+            except Exception:  # the window went away while it was searched: it is closed
                 break
         wait_until(lambda: not self.alive(), 3.0, 0.1)
 
@@ -880,7 +883,8 @@ class Paint:
         focused: Any = auto.GetFocusedControl()
         if focused is None or focused.ClassName != "RichEditBox" or focused.Name != "Text edit box":
             return None
-        return str(focused.GetTextPattern().DocumentRange.GetText(-1)).rstrip("\r")
+        # The text as typed: a line break the user typed (Enter) shows as "\r".
+        return str(focused.GetTextPattern().DocumentRange.GetText(-1))
 
 
 def retry(action: Callable[[], Any], tries: int = 15, delay: float = 0.03) -> Any:
