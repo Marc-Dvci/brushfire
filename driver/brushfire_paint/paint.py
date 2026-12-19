@@ -747,13 +747,37 @@ class Paint:
                     return True
             return False
 
-        found = wait_until(lambda: retry(pick, tries=2), 2.0, 0.05)
+        found = wait_until(lambda: retry(pick, tries=2), 0.4, 0.05) or self._scroll_to_font(box, font, pick)
         try:
             expand.Collapse(waitTime=0)
         except Exception:
             pass
         if not found:
             raise DriverError(f"Paint does not list the font {font!r}")
+
+    @staticmethod
+    def _scroll_to_font(box: Any, font: str, pick: Callable[[], bool]) -> bool:
+        """Paint's font list holds only the forty or so fonts around the current one. It is in alphabetical order, so
+        the list is scrolled by halves until the font is among those it holds."""
+        scroll = box.GetPattern(auto.PatternId.ScrollPattern)
+        if not scroll:
+            return False
+        low, high = 0.0, 100.0
+        for _ in range(12):
+            middle = (low + high) / 2
+            scroll.SetScrollPercent(-1, middle, waitTime=0)
+            if wait_until(lambda: retry(pick, tries=2), 0.3, 0.05):
+                return True
+            names = [item.Name for item in box.GetChildren() if item.ControlTypeName == "ListItemControl"]
+            if not names:
+                continue
+            if font.casefold() < names[0].casefold():
+                high = middle
+            elif font.casefold() > names[-1].casefold():
+                low = middle
+            else:
+                return retry(pick, tries=3)
+        return False
 
     def _text_box(self, timeout: float = 1.5) -> Any:
         """The text box Paint just opened. A new box takes the keyboard, so the focused control is the fast way
