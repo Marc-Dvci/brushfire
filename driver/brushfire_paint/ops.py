@@ -16,12 +16,37 @@ SHAPES = {"rect", "round", "oval"}
 
 
 class Canvas(Protocol):
-    def shape(self, kind: str, x: float, y: float, w: float, h: float, *, outline: str | None, fill: str | None, stroke: int = 2) -> None: ...
+    def shape(
+        self,
+        kind: str,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        *,
+        outline: str | None,
+        fill: str | None,
+        stroke: int = 2,
+    ) -> None: ...
     def line(self, x0: float, y0: float, x1: float, y1: float, *, color: str, stroke: int = 2) -> None: ...
-    def text(self, x: float, y: float, width: float, text: str, *, size: int, color: str, bold: bool = False, align: str = "left", font: str = "Segoe UI") -> None: ...
+    def text(
+        self,
+        x: float,
+        y: float,
+        width: float,
+        text: str,
+        *,
+        size: int,
+        color: str,
+        bold: bool = False,
+        align: str = "left",
+        font: str = "Segoe UI",
+    ) -> None: ...
     def bucket(self, x: float, y: float, *, color: str) -> None: ...
     def pencil(self, points: Any, *, color: str, stroke: int = 1) -> None: ...
-    def shape_named(self, name: str, x: float, y: float, w: float, h: float, *, outline: str | None, fill: str | None) -> None: ...
+    def shape_named(
+        self, name: str, x: float, y: float, w: float, h: float, *, outline: str | None, fill: str | None
+    ) -> None: ...
     def picture(self, file: str, x: float, y: float, w: float, h: float) -> None: ...
 
 
@@ -60,7 +85,14 @@ def run_op(paint: Canvas, op: dict[str, Any], placement: TextPlacement = TextPla
             stroke=int(op.get("stroke", 1)),
         )
     elif kind == "line":
-        paint.line(op["x1"], op["y1"], op["x2"], op["y2"], color=_color(op["color"], "color") or "Black", stroke=int(op.get("stroke", 1)))
+        paint.line(
+            op["x1"],
+            op["y1"],
+            op["x2"],
+            op["y2"],
+            color=_color(op["color"], "color") or "Black",
+            stroke=int(op.get("stroke", 1)),
+        )
     elif kind == "text":
         size = int(op["size"])
         x, y = placement.tap(float(op["x"]), float(op["y"]), size)
@@ -78,12 +110,24 @@ def run_op(paint: Canvas, op: dict[str, Any], placement: TextPlacement = TextPla
     elif kind == "fill":
         paint.bucket(op["x"], op["y"], color=_color(op["color"], "color") or "Black")
     elif kind == "pencil":
-        paint.pencil([tuple(p) for p in op["points"]], color=_color(op["color"], "color") or "Black", stroke=int(op.get("stroke", 1)))
+        paint.pencil(
+            [tuple(p) for p in op["points"]],
+            color=_color(op["color"], "color") or "Black",
+            stroke=int(op.get("stroke", 1)),
+        )
     elif kind == "shape":
         name = str(op["name"])
         if name not in GALLERY:
             raise DriverError(f"Paint has no shape called {name!r}")
-        paint.shape_named(name, op["x"], op["y"], op["w"], op["h"], outline=_color(op.get("outline"), "outline"), fill=_color(op.get("fill"), "fill"))
+        paint.shape_named(
+            name,
+            op["x"],
+            op["y"],
+            op["w"],
+            op["h"],
+            outline=_color(op.get("outline"), "outline"),
+            fill=_color(op.get("fill"), "fill"),
+        )
     elif kind == "image":
         paint.picture(str(op["file"]), op["x"], op["y"], op["w"], op["h"])
     else:

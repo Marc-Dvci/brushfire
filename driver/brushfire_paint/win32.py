@@ -320,12 +320,6 @@ def _mouse(flags: int) -> INPUT:
     return event
 
 
-def cursor() -> tuple[int, int]:
-    point = w.POINT()
-    user32.GetCursorPos(ctypes.byref(point))
-    return point.x, point.y
-
-
 def user_click(x: int, y: int, glide: float = 0.0) -> None:
     """Moves the real mouse to (x, y), gliding over `glide` seconds, and clicks there as the user would."""
     import time
@@ -391,7 +385,15 @@ gdi32.CreateCompatibleBitmap.argtypes = [w.HDC, ctypes.c_int, ctypes.c_int]
 gdi32.CreateCompatibleBitmap.restype = w.HBITMAP
 gdi32.SelectObject.argtypes = [w.HDC, w.HGDIOBJ]
 gdi32.SelectObject.restype = w.HGDIOBJ
-gdi32.GetDIBits.argtypes = [w.HDC, w.HBITMAP, ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint]
+gdi32.GetDIBits.argtypes = [
+    w.HDC,
+    w.HBITMAP,
+    ctypes.c_uint,
+    ctypes.c_uint,
+    ctypes.c_void_p,
+    ctypes.c_void_p,
+    ctypes.c_uint,
+]
 gdi32.DeleteObject.argtypes = [w.HGDIOBJ]
 gdi32.DeleteDC.argtypes = [w.HDC]
 
@@ -502,7 +504,9 @@ def set_clipboard_text(text: str) -> None:
 
 def paste_keys() -> None:
     """Ctrl+V, marked as the driver's own keys."""
-    _send([_key(VK_CONTROL, 0, 0), _key(VK_V, 0, 0), _key(VK_V, 0, KEYEVENTF_KEYUP), _key(VK_CONTROL, 0, KEYEVENTF_KEYUP)])
+    _send(
+        [_key(VK_CONTROL, 0, 0), _key(VK_V, 0, 0), _key(VK_V, 0, KEYEVENTF_KEYUP), _key(VK_CONTROL, 0, KEYEVENTF_KEYUP)]
+    )
 
 
 def work_area() -> tuple[int, int, int, int]:

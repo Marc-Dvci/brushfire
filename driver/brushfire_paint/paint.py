@@ -83,6 +83,8 @@ PAINT_EXE = Path(os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WindowsApps\mspai
 
 class DriverError(RuntimeError):
     code = "driver_error"
+    # How many ops of a draw were painted before it stopped.
+    done = 0
 
 
 class UserActive(DriverError):
@@ -158,9 +160,13 @@ def blank_canvas(width: int, height: int, folder: Path | None = None) -> Path:
 
 def find_window(title_part: str) -> int:
     for hwnd in win32.top_windows():
-        if win32.is_visible(hwnd) and win32.class_name(hwnd) == "MSPaintApp" and title_part in win32.window_title(hwnd):
-            if win32.process_name(win32.process_id(hwnd)).lower() == "mspaint.exe":
-                return hwnd
+        if (
+            win32.is_visible(hwnd)
+            and win32.class_name(hwnd) == "MSPaintApp"
+            and title_part in win32.window_title(hwnd)
+            and win32.process_name(win32.process_id(hwnd)).lower() == "mspaint.exe"
+        ):
+            return hwnd
     return 0
 
 
@@ -168,7 +174,8 @@ def paint_windows() -> set[int]:
     return {
         hwnd
         for hwnd in win32.top_windows()
-        if win32.class_name(hwnd) == "MSPaintApp" and win32.process_name(win32.process_id(hwnd)).lower() == "mspaint.exe"
+        if win32.class_name(hwnd) == "MSPaintApp"
+        and win32.process_name(win32.process_id(hwnd)).lower() == "mspaint.exe"
     }
 
 
@@ -195,7 +202,7 @@ class Paint:
         self.pid = win32.process_id(hwnd)
         self.watch = watch
         self.pen = win32.Pen()
-        self.window = auto.ControlFromHandle(hwnd)
+        self.window: Any = auto.ControlFromHandle(hwnd)
         self.held = Tools()
         self.stats = Stats()
         self.pace = pace  # 1.0 = as fast as Paint follows; >1 slows the pen for a film
@@ -213,8 +220,31 @@ class Paint:
 
     # ─── window ────────────────────────────────────────────────────────────
 
+    def over_canvas(self, sx: int, sy: int) -> bool:
+        """Whether a screen point is on the canvas, with this Paint window showing it there."""
+        return self._origin is not None and self.to_canvas(sx, sy) is not None and self.ours(win32.root_at(sx, sy))
+
+    def recover(self) -> None:
+        """After a pause: closes a text box left open (taking back any text typed in it) and forgets what Paint
+        was holding, so every tool, colour and size is picked again."""
+        text = self.open_box_text()
+        if text is not None:
+            box = auto.GetFocusedControl()
+            ox, oy = self.origin()
+            r = _rect(box)
+            self._open_box = Rect(r.left - ox, r.top - oy, r.right - ox, r.bottom - oy)
+            self.held.tool = "Text*"
+            self.end_text()
+            self.commit()
+            if text.strip():
+                self.control("button:Undo").GetInvokePattern().Invoke(waitTime=0)
+                time.sleep(0.1)
+        self.held = Tools()
+        self._bar = {}
+
     def ours(self, hwnd: int) -> bool:
-        """This Paint window or one of its popups. Other Paint windows share the process, so the process is not enough."""
+        """This Paint window or one of its popups (other Paint windows share its process, so the process is not
+        enough)."""
         return bool(hwnd) and (hwnd == self.hwnd or win32.root_owner(hwnd) == self.hwnd)
 
     def alive(self) -> bool:
@@ -226,7 +256,7 @@ class Paint:
             return
         try:
             self.window.SetFocus()
-        except Exception:  # noqa: BLE001 - falls back below
+        except Exception:
             pass
         if wait_until(lambda: self.ours(win32.foreground()), 0.6, 0.02):
             return
@@ -242,6 +272,7 @@ class Paint:
     def locate(self, size: tuple[int, int]) -> None:
         """Reads where Paint shows the canvas, at 100 % zoom, where a canvas pixel is a screen pixel."""
         self._size = size
+
         def fits() -> bool:
             # UI Automation rounds the canvas rectangle; a pixel either way is still 100 %.
             rect = _rect(self.canvas())
@@ -268,7 +299,7 @@ class Paint:
             raise OffCanvas("Paint's zoom list has no 100 %")
         try:
             expand.Collapse(waitTime=0)
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
 
     def origin(self) -> tuple[int, int]:
@@ -332,8 +363,10 @@ class Paint:
             raise UserActive("The user moved the mouse or pressed a key")
 
     def drag(self, x0: float, y0: float, x1: float, y1: float, steps: int = 6) -> None:
-        points = [(x0, y0)] * 2 + [(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps) for i in range(1, steps + 1)]
-        self.stroke(points + [(x1, y1)])
+        points = [(x0, y0)] * 2 + [
+            (x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps) for i in range(1, steps + 1)
+        ]
+        self.stroke([*points, (x1, y1)])
 
     def tap(self, x: float, y: float) -> None:
         self.stroke([(x, y), (x, y)])
@@ -362,13 +395,21 @@ class Paint:
                     found.setdefault("canvas", child)
                 elif kind == "ComboBoxControl" and child.AutomationId == "ZoomValuesComboBox":
                     found["zoom"] = child
-                if depth < 11 and kind not in ("TextControl", "ImageControl") and not (kind == "ListItemControl" and name in PALETTE):
+                if (
+                    depth < 11
+                    and kind not in ("TextControl", "ImageControl")
+                    and not (kind == "ListItemControl" and name in PALETTE)
+                ):
                     walk(child, depth + 1)
 
         walk(self.window, 0)
         if "select" in found:
             found["select"] = found["select"].ButtonControl(AutomationId="PrimaryButton", searchDepth=2)
-        missing = [k for k in ("tool:Pencil", "tool:Text", "tool:Fill", "tool:Rectangle", "color:Black", "canvas") if k not in found]
+        missing = [
+            k
+            for k in ("tool:Pencil", "tool:Text", "tool:Fill", "tool:Rectangle", "color:Black", "canvas")
+            if k not in found
+        ]
         if missing:
             raise PaintGone("This Paint does not show the controls Brushfire uses: " + ", ".join(missing))
         self._controls = found
@@ -416,10 +457,11 @@ class Paint:
         if control is None:
             return
         pattern = control.GetTogglePattern()
-        for _ in range(3):
+        for attempt in range(3):
             if wait_until(lambda: pattern.ToggleState == 0, 0.4, 0.01):
                 return
-            self.control("select").GetInvokePattern().Invoke(waitTime=0)
+            if attempt < 2:
+                self.control("select").GetInvokePattern().Invoke(waitTime=0)
         raise DriverError(f"Paint did not let go of the {previous} tool")
 
     def color(self, name: str, slot: int = 1) -> None:
@@ -470,7 +512,7 @@ class Paint:
         while time.monotonic() < deadline:
             time.sleep(0.03)
             try:
-                focused = auto.GetFocusedControl()
+                focused: Any = auto.GetFocusedControl()
                 if focused is None or focused.ClassName != "MenuFlyoutItem":
                     continue
                 for item in focused.GetParentControl().GetChildren():
@@ -478,11 +520,11 @@ class Paint:
                         item.GetInvokePattern().Invoke(waitTime=0)
                         wait_until(lambda: expand.ExpandCollapseState == 0, 1.0, 0.02)
                         return
-            except Exception:  # noqa: BLE001 - a menu that closes mid-read is read again
+            except Exception:
                 pass
         try:
             control.GetExpandCollapsePattern().Collapse(waitTime=0)
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
         raise DriverError(f"Paint's {button} menu did not offer {wanted!r}")
 
@@ -573,7 +615,9 @@ class Paint:
         self.size(stroke)
         self.stroke(list(points))
 
-    def shape_named(self, name: str, x: float, y: float, w: float, h: float, *, outline: str | None, fill: str | None) -> None:
+    def shape_named(
+        self, name: str, x: float, y: float, w: float, h: float, *, outline: str | None, fill: str | None
+    ) -> None:
         """One of Paint's gallery shapes (heart, star, arrows, lightning...), by its name in the gallery."""
         self.end_text()
         self.tool(name)
@@ -591,7 +635,7 @@ class Paint:
         from io import BytesIO
 
         self.end_text()
-        image = Image.open(file).convert("RGB").resize((max(1, round(w)), max(1, round(h))), Image.LANCZOS)
+        image = Image.open(file).convert("RGB").resize((max(1, round(w)), max(1, round(h))), Image.Resampling.LANCZOS)
         buffer = BytesIO()
         image.save(buffer, "BMP")
         kept = None
@@ -606,7 +650,11 @@ class Paint:
         time.sleep(0.4)
         # The pasted picture sits selected at the canvas's top-left corner; the pen moves it by its middle.
         cx, cy = max(EDGE + 2, w / 2), max(EDGE + 2, h / 2)
-        steps = [(cx, cy)] * 4 + [(cx + (x + w / 2 - cx) * i / 14, cy + (y + h / 2 - cy) * i / 14) for i in range(1, 15)] + [(x + w / 2, y + h / 2)] * 3
+        steps = (
+            [(cx, cy)] * 4
+            + [(cx + (x + w / 2 - cx) * i / 14, cy + (y + h / 2 - cy) * i / 14) for i in range(1, 15)]
+            + [(x + w / 2, y + h / 2)] * 3
+        )
         self.stroke(steps, step=0.012)
         # Picking another tool sets the pasted picture down.
         self.held.tool = ""
@@ -625,7 +673,7 @@ class Paint:
             try:
                 self._bar["size"].GetValuePattern().Value  # noqa: B018 - raises when the toolbar was rebuilt
                 return self._bar
-            except Exception:  # noqa: BLE001
+            except Exception:
                 self._bar = {}
         bar = self.window.WindowControl(AutomationId="TextToolbarPopup", searchDepth=6)
         if not bar.Exists(2, 0.05):
@@ -672,7 +720,7 @@ class Paint:
             retry(pick)
             try:
                 expand.Collapse(waitTime=0)
-            except Exception:  # noqa: BLE001 - the list closes itself after a choice
+            except Exception:
                 pass
             wait_until(lambda: size_box.GetValuePattern().Value == str(size), 0.5, 0.02)
         names = {"left": "Left align", "center": "Center align", "right": "Right align"}
@@ -702,16 +750,17 @@ class Paint:
         found = wait_until(lambda: retry(pick, tries=2), 2.0, 0.05)
         try:
             expand.Collapse(waitTime=0)
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
         if not found:
             raise DriverError(f"Paint does not list the font {font!r}")
 
     def _text_box(self, timeout: float = 1.5) -> Any:
-        """The text box Paint just opened. A new box takes the keyboard, so the focused control is the fast way to it."""
+        """The text box Paint just opened. A new box takes the keyboard, so the focused control is the fast way
+        to it."""
         deadline = time.monotonic() + timeout
         while True:
-            focused = auto.GetFocusedControl()
+            focused: Any = auto.GetFocusedControl()
             if focused is not None and focused.ClassName == "RichEditBox" and focused.Name == "Text edit box":
                 return focused
             if time.monotonic() > deadline:
@@ -755,7 +804,11 @@ class Paint:
             steps = [(cx, cy)] * 4 + [(cx + (target - cx) * i / 16, cy) for i in range(1, 17)] + [(target, cy)] * 3
             self.stroke(steps, step=0.012)
             before = rect.right
-            wait_until(lambda: _rect(box).right > before + 2, 0.3, 0.02)
+
+            def grown(before: int = before) -> bool:
+                return _rect(box).right > before + 2
+
+            wait_until(grown, 0.3, 0.02)
             rect = _rect(box)
         self._open_box = Rect(rect.left - ox, rect.top - oy, want_right - ox, rect.bottom - oy)
         self.check([], time.monotonic() - 0.05)
@@ -773,21 +826,30 @@ class Paint:
         self.held.tool = "Text*"
 
     def end_text(self) -> None:
-        """Closes the open text box, which prints its text on the canvas. A tap away from it closes it and opens none."""
+        """Closes the open text box, which prints its text on the canvas. A tap away from it closes it and opens
+        none."""
         if self.held.tool != "Text*":
             return
         box = self._open_box
         width, height = self._size
         corners = [(EDGE + 2, height - EDGE - 2), (width - EDGE - 2, height - EDGE - 2), (EDGE + 2, EDGE + 2)]
         far = next(
-            (c for c in corners if not (box.left - 40 <= c[0] <= box.right + 40 and box.top - 40 <= c[1] <= box.bottom + 80)),
+            (
+                c
+                for c in corners
+                if not (box.left - 40 <= c[0] <= box.right + 40 and box.top - 40 <= c[1] <= box.bottom + 80)
+            ),
             corners[0],
         )
         self.tap(*far)
         # Paint prints the text when the next tool is picked. A tool picked before Paint has handled the closing tap
         # throws the box away, text and all, so the box must have let go of the keyboard first.
         if not wait_until(lambda: self.open_box_text() is None, 0.6, 0.01):
-            raise DriverError("Paint's text box did not close")
+            # The tap opened a new, empty box instead (the old one had closed already): picking another tool, now
+            # that Paint has handled the tap, prints any text left and drops the empty box.
+            self.held.tool = "Text"
+            self.commit()
+            return
         time.sleep(0.02)
         self.held.tool = "Text"
 
@@ -803,7 +865,7 @@ class Paint:
 
     def open_box_text(self) -> str | None:
         """What the user has typed in Paint's open text box, or None when no box is open."""
-        focused = auto.GetFocusedControl()
+        focused: Any = auto.GetFocusedControl()
         if focused is None or focused.ClassName != "RichEditBox" or focused.Name != "Text edit box":
             return None
         return str(focused.GetTextPattern().DocumentRange.GetText(-1)).rstrip("\r")

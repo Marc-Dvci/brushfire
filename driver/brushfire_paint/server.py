@@ -36,6 +36,8 @@ class Server:
         self.idle_poll = idle_poll
         self.placement = TextPlacement()
         self._listener: threading.Thread | None = None
+        # A draw that the user paused leaves Paint as it was at that moment; the next draw starts by tidying up.
+        self.interrupted = False
 
     # ─── output ────────────────────────────────────────────────────────────
 
@@ -56,7 +58,7 @@ class Server:
             return {"id": rid, "ok": True, "result": handler(request)}
         except DriverError as error:
             body: dict[str, Any] = {"code": error.code, "message": str(error)}
-            if hasattr(error, "done"):
+            if error.done:
                 body["done"] = error.done
             return {"id": rid, "ok": False, "error": body}
 
@@ -80,7 +82,11 @@ class Server:
         self.stop_listening()
         paint.strict = bool(request.get("strict", True))
         paint.since = time.monotonic()
+        paint.watch.capture = paint.over_canvas
         paint.front()
+        if self.interrupted:
+            paint.recover()
+            self.interrupted = False
         ops = list(request.get("ops") or [])
         started = time.monotonic()
         done = 0
@@ -91,9 +97,15 @@ class Server:
             paint.end_text()
             paint.commit()
         except DriverError as error:
-            error.done = done  # type: ignore[attr-defined]
+            error.done = done
+            self.interrupted = True
             raise
-        return {"done": done, "seconds": round(time.monotonic() - started, 3), "strokes": paint.stats.strokes, "texts": paint.stats.texts}
+        return {
+            "done": done,
+            "seconds": round(time.monotonic() - started, 3),
+            "strokes": paint.stats.strokes,
+            "texts": paint.stats.texts,
+        }
 
     def cmd_snapshot(self, request: dict[str, Any]) -> dict[str, Any]:
         paint = self.need_paint()
@@ -110,7 +122,8 @@ class Server:
         paint = self.need_paint()
         paint.end_text()
         paint.commit()
-        paint.watch.take_clicks()
+        # Clicks on the canvas made while Brushfire was drawing were captured for the painted app: they are kept.
+        paint.watch.capture = paint.over_canvas
         self.listening = True
         if self._listener is None or not self._listener.is_alive():
             self._listener = threading.Thread(target=self._listen, name="clicks", daemon=True)
@@ -121,6 +134,8 @@ class Server:
         """Opens Paint's own text box where a field is painted, for the user to type in; `typed` comes back."""
         paint = self.need_paint()
         self.stop_listening()
+        # While the user types, every click goes to Paint: a click away from the box is how typing ends.
+        paint.watch.capture = None
         paint.strict = False
         paint.since = time.monotonic()
         x, y = self.placement.tap(float(request["x"]), float(request["y"]), int(request.get("size", 14)))
@@ -217,8 +232,8 @@ def main() -> None:  # pragma: no cover - wires real Paint; exercised by the liv
     from .watch import InputWatch
 
     # The core writes UTF-8; Windows would read a pipe in the ANSI code page ("°" would arrive as "Â°").
-    sys.stdin.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    sys.stdin.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     win32.make_dpi_aware()
     watch = InputWatch()
     watch.start()

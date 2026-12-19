@@ -201,9 +201,15 @@ export class Session {
     return undefined
   }
 
+  /** A click that came while Paint was busy: it runs as soon as Paint is free (the latest one wins). */
+  private queued: { x: number; y: number } | null = null
+
   /** Runs a click as the painted app would, then repaints what changed. */
   async click(x: number, y: number): Promise<Hit | undefined> {
-    if (this.busy || !this.answer || this.answer.isStreaming) return undefined
+    if (this.busy || !this.answer || this.answer.isStreaming) {
+      this.queued = { x, y }
+      return undefined
+    }
     const hit = this.hitAt(x, y)
     if (!hit) return undefined
     this.busy = true
@@ -245,9 +251,21 @@ export class Session {
     if (action.type === 'open_url' && action.url) this.log(`Link: ${action.url}`)
   }
 
+  /** Runs the click that waited while Paint was busy, if any. */
+  async drain(): Promise<Hit | undefined> {
+    const next = this.queued
+    this.queued = null
+    return next ? this.click(next.x, next.y) : undefined
+  }
+
   private async onEvent(event: DriverEvent): Promise<void> {
     if (event.event === 'click' && event.x !== undefined && event.y !== undefined) {
-      const hit = await this.click(event.x, event.y)
+      if (this.busy) {
+        this.queued = { x: event.x, y: event.y }
+        return
+      }
+      let hit = await this.click(event.x, event.y)
+      while (this.queued && !hit?.input) hit = await this.drain()
       if (!hit?.input) await this.hand.listen()
     } else if (event.event === 'typed') {
       const set = this.typing

@@ -5,6 +5,9 @@ Two low-level hooks run on their own thread. They report:
 - when the user last moved the mouse or pressed a key (the driver stops drawing the moment that happens);
 - every left click, which becomes a click on the painted app when it lands on the canvas.
 
+While Brushfire holds the canvas (drawing, or waiting for clicks), a left click on the canvas is captured: Paint never
+sees it, so it can neither open a stray text box nor draw a selection marquee, and it does not pause the pen.
+
 Input the driver sends itself is skipped: the pen is injected (flagged by Windows) and the driver's own key
 presses carry a marker in their extra info.
 """
@@ -15,6 +18,7 @@ import ctypes
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from ctypes import wintypes as w
 from dataclasses import dataclass
 
@@ -80,6 +84,9 @@ class InputWatch:
         self.last_press = 0.0
         self.clicks: deque[Click] = deque(maxlen=64)
         self._down: tuple[int, int] | None = None
+        # Screen points whose left clicks Brushfire takes for itself (the canvas), or None to let every click through.
+        self.capture: Callable[[int, int], bool] | None = None
+        self._capturing = False
         self._thread: threading.Thread | None = None
         self._thread_id = 0
         self._ready = threading.Event()
@@ -125,6 +132,9 @@ class InputWatch:
             event = ctypes.cast(lparam, ctypes.POINTER(MSLLHOOKSTRUCT)).contents
             # A click from `win32.user_click` (live tests, the film) counts as the user's; the pen never carries it.
             if not event.flags & LLMHF_INJECTED or event.dwExtraInfo == win32.USER_CLICK:
+                taken = self._take(wparam, event.pt.x, event.pt.y)
+                if taken is not None:
+                    return taken
                 now = time.monotonic()
                 self.last_user_input = now
                 if wparam == WM_MOUSEMOVE:
@@ -138,6 +148,25 @@ class InputWatch:
                     self.clicks.append(Click(event.pt.x, event.pt.y, down[0], down[1], time.monotonic()))
                     self._down = None
         return int(user32.CallNextHookEx(None, code, wparam, lparam))
+
+    def _take(self, wparam: int, x: int, y: int) -> int | None:
+        """Captures a left click on the canvas: returns 1 (Paint never sees it), or None to let the event through."""
+        if wparam == WM_LBUTTONDOWN:
+            capture = self.capture
+            try:
+                self._capturing = bool(capture and capture(x, y))
+            except Exception:
+                self._capturing = False
+            if self._capturing:
+                self._down = (x, y)
+                return 1
+        elif wparam == WM_LBUTTONUP and self._capturing:
+            self._capturing = False
+            down = self._down or (x, y)
+            self.clicks.append(Click(x, y, down[0], down[1], time.monotonic()))
+            self._down = None
+            return 1
+        return None
 
     def _on_key(self, code: int, wparam: int, lparam: int) -> int:
         if code >= 0:
