@@ -13,7 +13,7 @@ _A screen recording of a real run, at 4x: Paint paints a Gemini 4 answer to "I'm
 Day. How long does it need, and what can go in the oven with it?" Every shape, letter and colour is made with Paint's
 own tools._
 
-**The film (83 s):** [brushfire_film.mp4](https://github.com/Marc-Dvci/brushfire/releases/latest/download/brushfire_film.mp4)
+**The film (83 s):** https://youtu.be/kWa2e2w5ylA (also in the [latest release](https://github.com/Marc-Dvci/brushfire/releases/latest/download/brushfire_film.mp4))
 
 ![The finished turkey planner on Paint's canvas: roast time 3h 30m, 180°C fan, in the oven at 10:45, rest 45 minutes, sliders for 6 kg and 15:00, an unstuffed dropdown, a Reset button, and a table of side dishes with the times they go in](docs/turkey-in-paint.png)
 
