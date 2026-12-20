@@ -163,3 +163,23 @@ describe('chart lines', () => {
     expect(all.filter((o) => o.kind === 'line' && o.x1 === o.x2 && o.y1 === o.y2)).toEqual([])
   })
 })
+
+describe('rows', () => {
+  it('wrap when a child would be too narrow for its table, and stay side by side when there is room', async () => {
+    const { row } = await import('../src/render/components/layout.js')
+    const program = [
+      'root = Stack([menu, list], "row")',
+      'menu = Card([TextContent("Menu"), TextContent("Starter: soup")])',
+      'list = Card([Table([Col("Ingredient", ["Turkey", "Potatoes"]), Col("Qty", [2.4, 2]), Col("Unit", ["kg", "kg"]), Col("Aisle", ["Butcher", "Produce"])])])',
+    ].join('\n')
+    const { answer, root } = evaluate(program)
+    const parts = root!.props.children as ElementNode[]
+    const texts = (w: number) => row(parts, 0, 0, w, 16, envFor(answer), 'r').ops.filter((op) => op.kind === 'text')
+    const at = (ops: ReturnType<typeof texts>, text: string) => ops.find((op) => op.kind === 'text' && op.text === text)!
+    const narrow = texts(688)
+    expect(at(narrow, 'Ingredient').y).toBeGreaterThan(at(narrow, 'Starter: soup').y)
+    const wide = texts(1500)
+    expect(at(wide, 'Ingredient').x).toBeGreaterThan(at(wide, 'Starter: soup').x)
+    expect(Math.abs(bounds(at(wide, 'Menu')).y - bounds(at(wide, 'Ingredient')).y)).toBeLessThan(120)
+  })
+})

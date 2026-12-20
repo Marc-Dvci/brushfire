@@ -14,6 +14,8 @@ export interface Hit {
   label: string
   /** Runs the click. `at` is the canvas point, for sliders. */
   run?: (at: { x: number; y: number }) => void | Promise<void>
+  /** A button that asks the model: the message it sends (OpenUI's `@ToAssistant`, or a button with no action). */
+  sends?: string
   /** A text field: the session lets the user type in Paint, then calls `set`. */
   input?: { x: number; y: number; w: number; size: TextSize; multiline: boolean; set: (value: string) => void }
 }

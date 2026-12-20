@@ -8,11 +8,43 @@ import { chevron, column, EMPTY, label, line, paragraph, rect, seg } from '../ki
 import { childKey, paintNode, register } from '../registry.js'
 import { icon, picture, tag } from './content.js'
 
+const CHARTS = new Set([
+  'BarChart',
+  'LineChart',
+  'AreaChart',
+  'PieChart',
+  'RadarChart',
+  'RadialChart',
+  'ScatterChart',
+  'HorizontalBarChart',
+  'SingleStackedBarChart',
+])
+
+/** The narrowest width a component reads well at: a table needs room for its columns, a chart for its axes. */
+export function readableWidth(node: ElementNode): number {
+  let need = 150
+  const visit = (value: unknown, depth: number): void => {
+    if (depth > 12) return
+    if (Array.isArray(value)) {
+      for (const v of value) visit(v, depth + 1)
+      return
+    }
+    if (!isElement(value)) return
+    if (value.typeName === 'Table') need = Math.max(need, Math.min(600, 40 + 110 * Math.max(2, children(value.props.columns).length)))
+    else if (CHARTS.has(value.typeName)) need = Math.max(need, 300)
+    for (const v of Object.values(value.props)) visit(v, depth + 1)
+  }
+  visit(node, 0)
+  return need
+}
+
 /** Children side by side: equal shares of the width, or their natural width when they declare one. */
 export function row(nodes: ElementNode[], x: number, y: number, w: number, gap: number, env: Env, key: string, justify = 'start'): Drawing {
   if (nodes.length === 0) return EMPTY
-  // Narrow shares read badly: below 150 px each, the row wraps into a grid.
-  const perRow = Math.max(1, Math.min(nodes.length, Math.floor((w + gap) / (150 + gap))))
+  // Narrow shares read badly: below what the widest-needing child reads well at (150 px for most, more for a table or a
+  // chart), the row wraps into a grid.
+  const need = Math.max(...nodes.map(readableWidth))
+  const perRow = Math.max(1, Math.min(nodes.length, Math.floor((w + gap) / (need + gap))))
   const ops: Op[] = []
   const hits: Hit[] = []
   let cy = y

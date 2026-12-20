@@ -155,3 +155,36 @@ describe('a part that comes out of an expression', () => {
     expect(seen.indexOf('part:banner')).toBeLessThan(seen.indexOf('answer:Q'))
   })
 })
+
+describe('a painted button that asks the model', () => {
+  it('carries its message, and a click paints the next answer as a new turn', async () => {
+    const first = [
+      'root = Stack([title, ask, plain])',
+      'title = TextContent("Week one", "large-heavy")',
+      'ask = Button("Adjust with Coach", @ToAssistant("Adjust week 1 for a 32 min goal"))',
+      'plain = Button("Tell me more")',
+    ].join('\n')
+    const second = ['root = Stack([title])', 'title = TextContent("Week one, adjusted", "large-heavy")'].join('\n')
+    const asked: string[] = []
+    const hand = new MemoryHand()
+    const session = new Session({
+      hand,
+      system: 'system',
+      sleep: async () => {},
+      source: (messages) => {
+        asked.push(messages[messages.length - 1]!.content)
+        return chunks(asked.length === 1 ? first : second)(messages)
+      },
+    })
+    await session.open()
+    await session.ask('Plan my first 5 km')
+    const coach = session.hits.find((h) => h.label === 'Adjust with Coach')!
+    expect(coach.sends).toBe('Adjust week 1 for a 32 min goal')
+    expect(session.hits.find((h) => h.label === 'Tell me more')?.sends).toBe('Tell me more')
+    await session.click(coach.x + 5, coach.y + 5)
+    expect(asked).toEqual(['Plan my first 5 km', 'Adjust week 1 for a 32 min goal'])
+    expect(session.turns).toHaveLength(2)
+    expect(texts(session.painted)).toContain('Week one, adjusted')
+    expect(texts(session.painted)).not.toContain('Adjust with Coach')
+  })
+})

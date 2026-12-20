@@ -34,6 +34,7 @@ export function button(
   w: number,
   key: string,
   run: Hit['run'],
+  sends?: string,
 ): Drawing {
   const s = BUTTON_SIZES[size] ?? BUTTON_SIZES.medium!
   const tone: PaintColor = destructive ? THEME.danger : THEME.accent
@@ -48,7 +49,20 @@ export function button(
     ops.push(round(key, x, y, w, s.h, undefined, tone))
     ops.push(label(key, x, ty, w, text, { size: s.size, bold: true, color: THEME.onAccent }, 'center'))
   }
-  return { h: s.h, w, ops, hits: [{ x, y, w, h: s.h, key, kind: 'button', label: text, ...(run ? { run } : {}) }] }
+  return {
+    h: s.h,
+    w,
+    ops,
+    hits: [{ x, y, w, h: s.h, key, kind: 'button', label: text, ...(run ? { run } : {}), ...(sends ? { sends } : {}) }],
+  }
+}
+
+/** The message a button sends to the model: its `@ToAssistant` step, or its label when it has no action at all. */
+export function sendsOf(action: unknown, label: string): string | undefined {
+  if (action === undefined || action === null) return label
+  const steps = (action as { steps?: { type?: string; message?: unknown }[] }).steps
+  const step = Array.isArray(steps) ? steps.find((x) => x?.type === 'continue_conversation') : undefined
+  return step ? (typeof step.message === 'string' && step.message ? step.message : label) : undefined
 }
 
 const Button: Painter = (node, x, y, w, env, key) => {
@@ -64,6 +78,7 @@ const Button: Painter = (node, x, y, w, env, key) => {
     bw,
     key,
     () => env.act(text, node.props.action),
+    sendsOf(node.props.action, text),
   )
 }
 
