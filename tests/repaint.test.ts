@@ -4,6 +4,7 @@ import { loadRecording } from '../src/model/recorded.js'
 import { pixels, preview } from '../src/paint/preview.js'
 import type { Session } from '../src/session.js'
 import type { MemoryHand } from '../src/hands.js'
+import type { Op } from '../src/paint/ops.js'
 import { fixture, painted } from './helpers.js'
 
 const W = 2200
@@ -57,6 +58,29 @@ describe('repaints after clicks', () => {
     await click(session, 'button', /^Reset/)
     await same(session, hand, 'reset')
     expect(session.answer?.state()).toMatchObject({ $weight: [6], $serveHour: [15] })
+  })
+
+  it("blank a text field before Paint's text box opens on it, and leave a fresh painting after typing", async () => {
+    const { session, hand } = await painted(fixture('gallery.oui'), 'Every component')
+    while (session.page !== 2) {
+      const next = session.hits.find((h) => h.kind === 'button' && h.label === 'Next' && h.key.startsWith('pager'))!
+      await session.click(next.x + 5, next.y + 5)
+    }
+    const field = session.hits.find((h) => h.kind === 'input' && h.label === 'name')!
+    const placeholder = session.painted.find((op) => op.key === field.key && op.kind === 'text') as Extract<Op, { kind: 'text' }>
+    expect(placeholder).toMatchObject({ text: 'Your name' })
+    await session.click(field.x + 10, field.y + 10)
+    // Where the placeholder was, the canvas is white before the user types a letter.
+    const built = await pixels(hand.ops, W, H)
+    const at = (x: number, y: number) => built[(Math.round(y) * W + Math.round(x)) * 4]!
+    let dark = 0
+    for (let x = placeholder.x; x < placeholder.x + 60; x++)
+      for (let y = placeholder.y; y < placeholder.y + 18; y++) if (at(x, y) < 200) dark++
+    expect(dark).toBe(0)
+    hand.emit({ event: 'typed', field: field.key, text: 'Ada Lovelace' })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(session.painted.some((op) => op.key.startsWith('typing/'))).toBe(false)
+    await same(session, hand, 'typed')
   })
 
   it('leave the planner fixture as a fresh painting after slider, checkboxes and Reset', async () => {

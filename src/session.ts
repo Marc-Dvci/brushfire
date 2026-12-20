@@ -252,6 +252,21 @@ export class Session {
       this.tell('click', hit.label)
       if (hit.input) {
         const field = hit.input
+        // Paint's text box opens on an empty field: the placeholder (or the old value) is painted over in white first,
+        // so it never shows under the user's typing. The blank is kept as a part of the painting of its own, so the
+        // repaint after typing erases what Paint printed there and draws the field again whole.
+        const right = Math.min(hit.x + hit.w - 2, field.x + field.w + 6)
+        const blank: Op = {
+          kind: 'rect',
+          key: `typing/${hit.key}`,
+          x: hit.x + 2,
+          y: hit.y + 2,
+          w: right - hit.x - 2,
+          h: hit.h - 4,
+          fill: 'White',
+        }
+        await this.drawRaw([blank])
+        this.painted.push(blank)
         await this.hand.type({ x: field.x, y: field.y, w: field.w, size: field.size, multiline: field.multiline, field: hit.key })
         this.typing = field.set
         return hit

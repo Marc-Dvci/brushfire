@@ -7,10 +7,13 @@ The model answers in [OpenUI Lang](https://openui.com). OpenUI's own runtime eva
 on Paint's canvas, and a synthetic pen draws it with the Rectangle, Oval, Line, Text, Pencil and Fill tools. Every part
 is painted as soon as the streaming answer has settled it. When it is done, the canvas is the app.
 
-![A Christmas turkey planner painted in Microsoft Paint by Brushfire: four cards with the roast time, oven temperature, time in the oven and resting time, two sliders for the weight and the dinner time, a dropdown, tabs and a table of side dishes](docs/turkey-in-paint.png)
+![Microsoft Paint painting a Christmas turkey planner by itself, at four times the real speed: a title, four cards with times and icons, a card with two sliders and a dropdown, then tabs over a table of side dishes](docs/brushfire.gif)
 
-_Painted in Paint 11 from a Gemini 4 answer to "I'm roasting a 6 kg turkey on Christmas Day. How long does it need,
-and what can go in the oven with it?" Every shape, letter and colour on this canvas was made with Paint's tools._
+_A screen recording of a real run, at 4x: Paint paints a Gemini 4 answer to "I'm roasting a 6 kg turkey on Christmas
+Day. How long does it need, and what can go in the oven with it?" Every shape, letter and colour is made with Paint's
+own tools._
+
+![The finished turkey planner on Paint's canvas: roast time 3h 30m, 180°C fan, in the oven at 10:45, rest 45 minutes, sliders for 6 kg and 15:00, an unstuffed dropdown, a Reset button, and a table of side dishes with the times they go in](docs/turkey-in-paint.png)
 
 ## Try it
 
@@ -59,6 +62,21 @@ npx brushfire --model google/gemini-4-hydrogen-free "Compare three phone plans"
 While Brushfire paints, your mouse cursor stays yours: the pen is a separate pointer. A click on the canvas goes to the
 painted app. Pressing a key or clicking another window pauses the pen, and it carries on from where it stopped once you
 leave the computer alone again.
+
+## Using the painted app
+
+Once the answer is painted, the canvas is the app. A click on a painted control goes through OpenUI's runtime, and Paint
+repaints only what changed.
+
+![The party budget after the Food slider was dragged to €300 in Paint: the banner has turned into a yellow "Over €600 budget" warning, the cards show €660 allocated and -€60 remaining, the table shows 45.5 % for food, and the pie has been poured again with a bigger food slice](docs/party-in-paint.png)
+
+_The `party` answer after a drag of the Food slider to €300. OpenUI's runtime recomputed every total and share; the
+banner turned into a warning; the table, the cards and the pie were painted again, the pie with the bucket._
+
+![Page 3 of the gallery in Paint: a line chart, a step area chart, a donut, a half pie, progress bars, a radar chart and a form whose Name field reads Ada Lovelace](docs/gallery-in-paint.png)
+
+_Page 3 of the five-page `gallery`, which uses all 82 components. "Ada Lovelace" was typed into the Name field with
+Paint's own text box: a click on a text field blanks it and opens the box there, and the field takes what you typed._
 
 ## How it works
 
@@ -117,8 +135,8 @@ The [driver page](docs/paint.md) lists the Paint behaviours the driver works wit
 ## Tests
 
 ```powershell
-npm run check            # types, ESLint, Prettier, 115 tests with coverage
-cd driver; ..\.venv\Scripts\python -m pytest   # 44 driver tests
+npm run check            # types, ESLint, Prettier, 121 tests with coverage
+cd driver; ..\.venv\Scripts\python -m pytest   # 46 driver tests
 npm run live             # 9 tests that draw in the real Paint and read the pixels back
 ```
 
