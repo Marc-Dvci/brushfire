@@ -73,6 +73,9 @@ class Recorder:
     def commit(self) -> None:
         self.calls.append(("commit", None))
 
+    def show(self) -> None:
+        self.calls.append(("show", None))
+
     def recover(self) -> None:
         self.recovered += 1
 
@@ -232,6 +235,8 @@ class TestServer:
         r.watch.clicks.append(Click(10, 20, 10, 20, 0.0))  # captured during the last draw: kept
         r.watch.clicks.append(Click(5000, 20, 5000, 20, 0.0))  # off the canvas: not the app's
         assert s.handle({"id": 2, "cmd": "listen"})["result"] == {"listening": True}
+        # The last text box is closed, the tool set down, then the pen hovers once so Paint shows that text.
+        assert [c[0] for c in r.calls[-3:]] == ["end_text", "commit", "show"]
         deadline = time.monotonic() + 2
         while '"click"' not in out.getvalue() and time.monotonic() < deadline:
             time.sleep(0.01)

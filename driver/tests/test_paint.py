@@ -9,6 +9,16 @@ from brushfire_paint import paint as paint_module
 from brushfire_paint.paint import EDGE, DriverError, OffCanvas, PaintGone, Rect, UserActive, retry, wait_until
 
 
+class TestShow:
+    def test_a_pen_hover_near_the_corner_makes_paint_show_its_last_text(self, paint: Any, monkeypatch: Any) -> None:
+        monkeypatch.setattr("time.sleep", lambda s: None)
+        paint.show()
+        width, height = paint._size
+        corner = paint.to_screen(width - 3 * EDGE, height - 3 * EDGE)
+        # A hover and a leave: the pen never touches the canvas.
+        assert paint.pen.events == [("hover", *corner), ("leave", *corner)]
+
+
 class TestTools:
     def test_picking_a_tool_twice_costs_nothing(self, paint: Any, app: StandInApp) -> None:
         paint.tool("Line")

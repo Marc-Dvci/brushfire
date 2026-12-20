@@ -320,6 +320,25 @@ def _mouse(flags: int) -> INPUT:
     return event
 
 
+MOUSEEVENTF_MOVE = 0x1
+MOUSEEVENTF_VIRTUALDESK = 0x4000
+MOUSEEVENTF_ABSOLUTE = 0x8000
+
+
+def move_mouse(x: int, y: int) -> None:
+    """Moves the mouse as mouse input does, so Windows shows the pointer again after pen input hid it (moving it with
+    SetCursorPos leaves it hidden). The move carries no user marker: the input watcher ignores it."""
+    vx, vy, vw, vh = (user32.GetSystemMetrics(i) for i in (76, 77, 78, 79))
+    event = INPUT()
+    event.type = INPUT_MOUSE
+    flags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
+    event.u.mi = MOUSEINPUT(
+        round((x - vx) * 65535 / max(1, vw - 1)), round((y - vy) * 65535 / max(1, vh - 1)), 0, flags, 0, 0
+    )
+    _send([event])
+    user32.SetCursorPos(x, y)
+
+
 def user_click(x: int, y: int, glide: float = 0.0) -> None:
     """Moves the real mouse to (x, y), gliding over `glide` seconds, and clicks there as the user would."""
     import time
@@ -330,9 +349,9 @@ def user_click(x: int, y: int, glide: float = 0.0) -> None:
         for i in range(1, steps + 1):
             t = i / steps
             ease = t * t * (3 - 2 * t)
-            user32.SetCursorPos(round(x0 + (x - x0) * ease), round(y0 + (y - y0) * ease))
+            move_mouse(round(x0 + (x - x0) * ease), round(y0 + (y - y0) * ease))
             time.sleep(glide / steps)
-    user32.SetCursorPos(x, y)
+    move_mouse(x, y)
     time.sleep(0.03)
     _send([_mouse(MOUSEEVENTF_LEFTDOWN)])
     time.sleep(0.06)

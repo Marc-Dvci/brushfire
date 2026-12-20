@@ -118,7 +118,8 @@ class Server:
 
     def cmd_snapshot(self, request: dict[str, Any]) -> dict[str, Any]:
         paint = self.need_paint()
-        # Paint shows the last shape set down a moment after the tool changes.
+        # Paint shows the last shape set down a moment after the tool changes, and a closed text box only after input.
+        paint.show()
         time.sleep(0.25)
         image = paint.snapshot()
         path = Path(str(request["path"]))
@@ -131,6 +132,7 @@ class Server:
         paint = self.need_paint()
         paint.end_text()
         paint.commit()
+        paint.show()
         # Clicks on the canvas made while Brushfire was drawing were captured for the painted app: they are kept.
         paint.watch.capture = paint.over_canvas
         self.listening = True

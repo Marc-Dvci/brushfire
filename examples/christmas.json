@@ -1,0 +1,412 @@
+{
+ "question": "We're 8 for Christmas dinner. Plan the menu, a shopping list whose quantities follow the number of guests, and a cooking timeline. Under the menu, add a button that asks you for the full recipe of the main course.",
+ "model": "google/gemini-4-hydrogen-free",
+ "recorded": "2026-12-20",
+ "chunks": [
+  [
+   "root = Stack([title, guestCard, menuCard,",
+   23093
+  ],
+  [
+   " shoppingCard, timelineCard], \"column\", \"l\")\n$guestsArr = [8]\n\ntitle = TextContent(\"Christmas Dinner Plan",
+   23179
+  ],
+  [
+   "\", \"large-heavy\")\n\nguestCard = Card([guestForm], \"sunk\")\nguestForm = Form(\"guest_",
+   23297
+  ],
+  [
+   "form\", guestBtns, [guestField])\nguestField = FormControl(\"Guest Count\", guestSlider, \"Quant",
+   24005
+  ],
+  [
+   "ities scale for \" + $guestsArr[0] + \" guests\")\nguestSlider = Slider(\"guests\", \"",
+   24006
+  ],
+  [
+   "discrete\", 2, 20, 1, [8], \"Guests\", {}, $guestsArr)\nguestBtns =",
+   24007
+  ],
+  [
+   " Buttons([Button(\"Reset to 8\", @Reset($guestsArr), \"secondary\", \"normal\", \"small\")])\n\nmenuCard = Card([menu",
+   24007
+  ],
+  [
+   "Header, menuList, menuRecipeBtns])\nmenuHeader = CardHeader(\"Dinner Menu\", \"4-course feast",
+   28864
+  ],
+  [
+   " for \" + $guestsArr[0] + \" guests\")\nmenuList = EntityList([rowStarter, row",
+   28865
+  ],
+  [
+   "Main, rowSides, rowDessert], \"default\")\nrowStarter = { left: \"Starter\", right: \"",
+   28866
+  ],
+  [
+   "Roasted Butternut Squash Soup\" }\nrowMain = { left: \"Main Course\", right: \"Herb-Roasted",
+   28867
+  ],
+  [
+   " Turkey & Gravy\" }\nrowSides = { left: \"Sides\", right: \"Garlic Mash, Honey Carrots",
+   28868
+  ],
+  [
+   " & Sprouts\" }\nrowDessert = { left: \"Dessert\", right: \"Spiced Yule Log &",
+   28868
+  ],
+  [
+   " Cream\" }\nmenuRecipeBtns = Buttons([Button(\"Get Full Main Course Recipe\", @ToAssistant(\"Give me",
+   28869
+  ],
+  [
+   " the full recipe for the Herb-Roasted Turkey & Gravy main course for \" + $guestsArr[0] + \"",
+   28870
+  ],
+  [
+   " guests.\"), \"primary\")])\n\nshoppingCard = Card([shoppingHeader, shoppingTable])\nshoppingHeader = CardHeader(\"",
+   28870
+  ],
+  [
+   "Shopping List\", \"Scaled for \" + $guestsArr[0] + \" guests\")\nshoppingTable = Table([",
+   36972
+  ],
+  [
+   "colItem, colQty, colCategory])\ncolItem = Col(\"Ingredient\", items)\ncolQty = Col",
+   36973
+  ],
+  [
+   "(\"Quantity\", quantities)\ncolCategory = Col(\"Section\", categories)\nitems = [\"Whole Turkey\", \"Potatoes",
+   36974
+  ],
+  [
+   "\", \"Carrots & Sprouts\", \"Butternut Squash\", \"Butter & Heavy Cream\", \"Fresh Herbs & Garlic",
+   36975
+  ],
+  [
+   "\", \"Cranberry Sauce\", \"Yule Log Cake\"]\nquantities = [@Round($guestsArr[0] *",
+   36976
+  ],
+  [
+   " 0.55, 1) + \" kg\", @Round($guestsArr[0] * 0",
+   36977
+  ],
+  [
+   ".25, 1) + \" kg\", @Round($guestsArr[0] * 0.2",
+   36978
+  ],
+  [
+   ", 1) + \" kg\", @Round($guestsArr[0] * 0.2, 1",
+   36979
+  ],
+  [
+   ") + \" kg\", @Round($guestsArr[0] * 75, 0) + \" g",
+   36980
+  ],
+  [
+   "\", @Ceil($guestsArr[0] / 4) + \" bunches\", @Ceil($guestsArr",
+   36980
+  ],
+  [
+   "[0] / 6) + \" jars\", @Ceil($guestsArr[0] / 8)",
+   36982
+  ],
+  [
+   " + \" whole\"]\ncategories = [\"Meat\", \"Produce\", \"Produce\", \"Produce\", \"Dairy\", \"Produce",
+   36983
+  ],
+  [
+   "\", \"Pantry\", \"Bakery\"]\n\ntimelineCard = Card([timelineHeader, timelineTabs])\ntimelineHeader = CardHeader(\"Cooking Timeline\", \"",
+   36983
+  ],
+  [
+   "Prep ahead for a calm dinner service\")\ntimelineTabs = Tabs([tabDay, tabPrep])\ntabDay = TabItem(\"day",
+   53325
+  ],
+  [
+   "\", \"Christmas Day\", [daySteps])\ntabPrep = TabItem(\"eve\", \"Christmas Eve\", [eve",
+   53326
+  ],
+  [
+   "Steps])\n\neveSteps = Steps([eve1, eve2, eve3])\neve1 = StepsItem(\"",
+   53327
+  ],
+  [
+   "2:00 PM — Brine Turkey\", \"Rub turkey with salt, herbs, and garlic butter; chill uncovered.\")\neve2",
+   53328
+  ],
+  [
+   " = StepsItem(\"4:00 PM — Make Soup\", \"Roast squash, blend with stock and cream,",
+   53330
+  ],
+  [
+   " and refrigerate.\")\neve3 = StepsItem(\"5:30 PM — Prep Veg\", \"Peel potatoes,",
+   53331
+  ],
+  [
+   " trim sprouts, and slice carrots for tomorrow.\")\n\ndaySteps = Steps([day1, day2, day3, day4, day5",
+   53332
+  ],
+  [
+   "])\nday1 = StepsItem(\"1:00 PM — Roast Turkey\", \"Bring to room temp, then",
+   53333
+  ],
+  [
+   " roast \" + @Round($guestsArr[0] * 0.55 * 35 + 2",
+   53334
+  ],
+  [
+   "0, 0) + \" min at 175°C.\")\nday2 = StepsItem(\"3",
+   53335
+  ],
+  [
+   ":30 PM — Garlic Mash\", \"Simmer potatoes 20 min, then mash with warm butter and cream.\")\nday3 = Steps",
+   53336
+  ],
+  [
+   "Item(\"4:00 PM — Rest & Roast Veg\", \"Tent turkey 45 min; roast carrots and sprouts at 200°",
+   53336
+  ],
+  [
+   "C.\")\nday4 = StepsItem(\"4:25 PM — Gravy & Soup\", \"Whisk pan dri",
+   53338
+  ],
+  [
+   "ppings into gravy and gently reheat the soup.\")\nday5 = StepsItem(\"4:45 PM — Car",
+   53339
+  ],
+  [
+   "ve & Serve\", \"Serve soup, carve turkey at 5:00 PM, and plate dessert after.\")",
+   53339
+  ]
+ ],
+ "followUps": {
+  "Give me the full recipe for the Herb-Roasted Turkey & Gravy main course for 15 guests.": {
+   "question": "Give me the full recipe for the Herb-Roasted Turkey & Gravy main course for 15 guests.",
+   "model": "google/gemini-4-hydrogen-free",
+   "recorded": "2026-12-20",
+   "chunks": [
+    [
+     "root = Stack([title, scaleCard, metricsBlock, ingredientsCard, steps",
+     7146
+    ],
+    [
+     "Card, safetyCallout], \"column\", \"l\")\n$guests = [15]\n\ntitle = Text",
+     7216
+    ],
+    [
+     "Content(\"Herb-Roasted Turkey & Gravy\", \"large-heavy\")\n\nscaleCard = Card([scaleForm], \"sunk\")\nscaleForm",
+     7337
+    ],
+    [
+     " = Form(\"recipe_scale\", scaleBtns, [scaleField])\nscaleField = FormControl(\"Servings\", guest",
+     7997
+    ],
+    [
+     "Slider, \"Scaled for \" + $guests[0] + \" guests\")\nguestSlider = Slider(\"guests\",",
+     7997
+    ],
+    [
+     " \"discrete\", 4, 24, 1, [15], \"Guests\", {}, $guests)",
+     7997
+    ],
+    [
+     "\nscaleBtns = Buttons([Button(\"Reset to 15\", @Reset($guests), \"secondary\", \"normal",
+     7997
+    ],
+    [
+     "\", \"small\")])\n\nmetricsBlock = SnippetCardBlock([mWeight, mTemp, mTime, mRest])\nmWeight = SnippetCardItem",
+     7997
+    ],
+    [
+     "(\"weight\", mWeightLhs, mWeightRhs)\nmWeightLhs = IconText(mWeightIcon, \"",
+     13066
+    ],
+    [
+     "neutral\", \"m\", \"Turkey Size\", \"Whole bird\", false, \"horizontal\")\nmWeightIcon = Icon(\"scale",
+     13067
+    ],
+    [
+     "\", \"kitchen\")\nmWeightRhs = BoldText(\"number\", @Round($guests[0] * 0.5",
+     13068
+    ],
+    [
+     "5, 1) + \" kg\")\nmTemp = SnippetCardItem(\"temp\", mTempLhs,",
+     13069
+    ],
+    [
+     " mTempRhs)\nmTempLhs = IconText(mTempIcon, \"warning\", \"m\",",
+     13069
+    ],
+    [
+     " \"Oven Temp\", \"Fan / Conv.\", false, \"horizontal\")\nmTempIcon = Icon(\"flame\", \"kitchen\")\nmTempR",
+     13070
+    ],
+    [
+     "hs = BoldText(\"number\", \"175°C\")\nmTime = SnippetCardItem(\"time\", mTimeLhs, m",
+     13070
+    ],
+    [
+     "TimeRhs)\nmTimeLhs = IconText(mTimeIcon, \"info\", \"m\", \"",
+     13071
+    ],
+    [
+     "Roast Time\", \"Until 74°C\", false, \"horizontal\")\nmTimeIcon = Icon(\"",
+     13071
+    ],
+    [
+     "clock\", \"time\")\nmTimeRhs = BoldText(\"number\", @Floor(($guests[0] * 18 +",
+     13072
+    ],
+    [
+     " 20) / 60) + \"h \" + (($guests[0] * 18 +",
+     13072
+    ],
+    [
+     " 20) % 60) + \"m\")\nmRest = SnippetCardItem(\"rest\", m",
+     13073
+    ],
+    [
+     "RestLhs, mRestRhs)\nmRestLhs = IconText(mRestIcon, \"success\", \"m\", \"",
+     13073
+    ],
+    [
+     "Rest Time\", \"Foil tented\", false, \"horizontal\")\nmRestIcon = Icon(\"timer\", \"",
+     13074
+    ],
+    [
+     "time\")\nmRestRhs = BoldText(\"number\", \"45 min\")\n\ningredientsCard = Card([",
+     13074
+    ],
+    [
+     "ingHeader, ingTabs])\ningHeader = CardHeader(\"Ingredients\", \"Scaled automatically for \" + $guests[0]",
+     23418
+    ],
+    [
+     " + \" guests\")\ningTabs = Tabs([tabTurkey, tabGravy])\ntabTurkey = TabItem(\"turkey\", \"Herb Turkey\", [",
+     23418
+    ],
+    [
+     "turkeyTable])\ntabGravy = TabItem(\"gravy\", \"Pan Gravy\", [gravyTable])\n\n",
+     23419
+    ],
+    [
+     "turkeyTable = Table([Col(\"Ingredient\", tItems), Col(\"Amount\", tAmounts), Col(\"Prep\", tPrep)])",
+     23420
+    ],
+    [
+     "\ntItems = [\"Whole Turkey\", \"Unsalted Butter\", \"Garlic\", \"Thyme & Rosemary\", \"L",
+     23421
+    ],
+    [
+     "emons & Onions\", \"Kosher Salt & Pepper\"]\ntAmounts = [@Round($guests[0] * ",
+     23421
+    ],
+    [
+     "0.55, 1) + \" kg\", @Round($guests[0] * 25,",
+     23422
+    ],
+    [
+     " 0) + \" g\", @Round($guests[0] * 0.8, 0) +",
+     23423
+    ],
+    [
+     " \" cloves\", @Ceil($guests[0] / 4) + \" bunches\", @Ceil($guests",
+     23424
+    ],
+    [
+     "[0] / 5) + \" each\", @Round($guests[0] * 0.5,",
+     23425
+    ],
+    [
+     " 1) + \" tbsp\"]\ntPrep = [\"Thawed, giblets removed\", \"Softened at",
+     23425
+    ],
+    [
+     " room temp\", \"Finely minced\", \"Finely chopped\", \"Halved for cavity\", \"Mixed for dry brine\"]\n\ngravyTable",
+     23426
+    ],
+    [
+     " = Table([Col(\"Ingredient\", gItems), Col(\"Amount\", gAmounts), Col(\"Role\", gRoles)])\ngItems = [\"Pan Dri",
+     23426
+    ],
+    [
+     "ppings\", \"All-Purpose Flour\", \"Dry White Wine\", \"Turkey or Chicken Stock\", \"Fresh Thyme\"]\ngAmounts = [\"All",
+     23427
+    ],
+    [
+     " from pan\", @Round($guests[0] * 0.5, 1) + \" tbsp\", @",
+     23428
+    ],
+    [
+     "Round($guests[0] * 15, 0) + \" ml\", @Round($guests[0",
+     23429
+    ],
+    [
+     "] * 80, 0) + \" ml\", \"3 sprigs\"]\ngRoles = [\"Rich roasted flavor\", \"Thickens the",
+     23429
+    ],
+    [
+     " roux\", \"Deglazes browned bits\", \"Simmering base\", \"Aromatic finish\"]\n\nstepsCard = Card([steps",
+     23430
+    ],
+    [
+     "Header, recipeSteps])\nstepsHeader = CardHeader(\"Method\", \"Step-by-step roasting and gravy guide\")\nrecipeSteps = Steps",
+     36346
+    ],
+    [
+     "([step1, step2, step3, step4, step5, step6])\nstep1 = Steps",
+     36347
+    ],
+    [
+     "Item(\"1. Dry Brine (Day Before)\", \"Pat turkey dry, rub evenly with salt and pepper, and chill uncovered overnight.\")",
+     36348
+    ],
+    [
+     "\nstep2 = StepsItem(\"2. Herb Butter Prep\", \"Mash softened butter with minced garlic, chopped herbs, and lemon zest.\")",
+     36348
+    ],
+    [
+     "\nstep3 = StepsItem(\"3. Stuff & Butter\", \"Bring bird to room temp 1 hr. Rub",
+     36349
+    ],
+    [
+     " butter under skin; place halved onions and lemons inside.\")\nstep4 = StepsItem(\"4. Roast at 175°C\", \"Ro",
+     36350
+    ],
+    [
+     "ast breast-side up for \" + @Floor(($guests[0] * 18 + 20) / ",
+     36351
+    ],
+    [
+     "60) + \"h \" + (($guests[0] * 18 + 20) % 60) + \"m,",
+     36352
+    ],
+    [
+     " basting hourly; tent if browning fast.\")\nstep5 = StepsItem(\"5. Rest the Bird\", \"Transfer turkey to a",
+     36353
+    ],
+    [
+     " warm board and tent loosely with foil for 45 minutes before carving.\")\nstep6 = StepsItem(\"6. Whisk Pan",
+     36354
+    ],
+    [
+     " Gravy\", \"Skim fat, whisk flour into \" + @Round($guests[0] * 3, 0) +",
+     36356
+    ],
+    [
+     " \" g drippings, deglaze with wine, and simmer with stock.\")\n\nsafetyCallout = Callout(\"info\", \"Thermometer Check",
+     36357
+    ],
+    [
+     "\", \"Pull turkey when the thickest part of the thigh reaches 74°C (165°F) and juices",
+     36358
+    ],
+    [
+     " run clear.\")",
+     36359
+    ]
+   ]
+  }
+ }
+}

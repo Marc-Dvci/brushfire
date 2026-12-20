@@ -362,6 +362,22 @@ class Paint:
         if self.watch.user_active_since(max(since, self.since), moves=self.strict):
             raise UserActive("The user moved the mouse or pressed a key")
 
+    def show(self) -> None:
+        """Makes Paint show what it has just set down.
+
+        Paint draws the text of a box it has just closed only on its next pointer input: the last line of a repaint
+        stayed invisible until the mouse moved. A hover of the pen near the canvas corner, which marks nothing, is that
+        input. Called when Brushfire hands the canvas back and before a snapshot.
+        """
+        width, height = self._size
+        x, y = self.to_screen(width - 3 * EDGE, height - 3 * EDGE)
+        if not self.ours(win32.root_at(x, y)):
+            return
+        self.pen.hover(x, y)
+        time.sleep(0.03)
+        self.pen.leave(x, y)
+        time.sleep(0.05)
+
     def drag(self, x0: float, y0: float, x1: float, y1: float, steps: int = 6) -> None:
         points = [(x0, y0)] * 2 + [
             (x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps) for i in range(1, steps + 1)

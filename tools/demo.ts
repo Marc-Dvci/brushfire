@@ -94,6 +94,10 @@ try {
       kind === 'follow'
         ? session.hits.find((h) => h.sends && (!match || match.test(h.label)))
         : session.hits.find((h) => h.kind === (typing ? 'input' : kind) && (match ? match.test(h.label) : h.label === label))
+    if (!hit && live) {
+      console.log(`No ${kind} "${label}" in this answer: step skipped`)
+      continue
+    }
     if (!hit) throw new Error(`No ${kind} "${label}" on the canvas: ${session.hits.map((h) => `${h.kind}:${h.label}`).join(', ')}`)
     const before = session.clicks
     const typed = session.typings

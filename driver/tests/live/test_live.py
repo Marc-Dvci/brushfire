@@ -123,6 +123,20 @@ def test_every_text_survives_a_commit_right_after_it(paint: Any) -> None:
         assert ink(image, (600, 140 + i * 30, 700, 165 + i * 30), "Black") > 15, f"Line {i}"
 
 
+def test_the_last_text_of_a_batch_shows_once_the_pen_hovers(paint: Any) -> None:
+    # Paint drew a text box it had just closed only on its next pointer input: the last line of a repaint stayed
+    # invisible until the mouse moved. `show` hovers the pen once.
+    paint.shape("rect", 40, 462, 900, 88, outline="Light gray", fill=None, stroke=1)
+    paint.text(60, 472, 600, "Carve & Serve", size=14, color="Black", bold=True)
+    paint.text(60, 502, 700, "Serve soup, carve turkey at 5:00 PM, and plate dessert after.", size=12, color="Gray")
+    paint.end_text()
+    paint.commit()
+    paint.show()
+    time.sleep(0.3)
+    image = paint.snapshot()
+    assert ink(image, (56, 500, 760, 524), "Black") > 40  # grey text: dark enough to count
+
+
 def test_the_bucket_pours_inside_its_outline(paint: Any) -> None:
     paint.shape("oval", 30, 250, 120, 120, outline="Black", fill=None, stroke=3)
     paint.bucket(90, 310, color="Gold")

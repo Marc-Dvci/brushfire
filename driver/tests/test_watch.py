@@ -102,12 +102,18 @@ class TestKeysAndClicksSent:
                 {
                     "SetCursorPos": staticmethod(lambda x, y: moved.append((x, y))),
                     "GetCursorPos": staticmethod(lambda p: 1),
+                    "GetSystemMetrics": staticmethod(lambda i: {76: 0, 77: 0, 78: 2560, 79: 1440}[i]),
                 },
             )(),
         )
         monkeypatch.setattr("time.sleep", lambda s: None)
         win32.user_click(300, 400, glide=0.1)
         assert moved[-1] == (300, 400) and len(moved) > 2
-        flags = [e.u.mi.dwFlags for e in screen["sent"]]
-        assert flags == [win32.MOUSEEVENTF_LEFTDOWN, win32.MOUSEEVENTF_LEFTUP]
-        assert all(e.u.mi.dwExtraInfo == win32.USER_CLICK for e in screen["sent"])
+        sent = screen["sent"]
+        # The glide is real mouse moves (Windows shows the pointer for those), unmarked, so the watcher ignores them.
+        moves = [e for e in sent if e.u.mi.dwFlags & win32.MOUSEEVENTF_MOVE]
+        assert len(moves) > 2 and all(e.u.mi.dwExtraInfo == 0 for e in moves)
+        assert moves[-1].u.mi.dx == round(300 * 65535 / 2559) and moves[-1].u.mi.dy == round(400 * 65535 / 1439)
+        clicks = [e for e in sent if not e.u.mi.dwFlags & win32.MOUSEEVENTF_MOVE]
+        assert [e.u.mi.dwFlags for e in clicks] == [win32.MOUSEEVENTF_LEFTDOWN, win32.MOUSEEVENTF_LEFTUP]
+        assert all(e.u.mi.dwExtraInfo == win32.USER_CLICK for e in clicks)
