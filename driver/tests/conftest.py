@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from fakes import FakeApp, fake_paint
+from standins import StandInApp, standin_paint
 
 from brushfire_paint import win32
 
@@ -28,10 +28,10 @@ def screen(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
 
 
 @pytest.fixture
-def app() -> FakeApp:
-    return FakeApp()
+def app() -> StandInApp:
+    return StandInApp()
 
 
 @pytest.fixture
-def paint(screen: dict[str, Any], app: FakeApp) -> Any:
-    return fake_paint(app)
+def paint(screen: dict[str, Any], app: StandInApp) -> Any:
+    return standin_paint(app)

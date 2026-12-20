@@ -1,3 +1,3 @@
-"""Brushfire's hand on Microsoft Paint: tools by UI Automation, strokes by a synthetic pen."""
+"""Brushfire's hand on Microsoft Paint: tools by UI Automation, strokes by an injected pen."""
 
 __version__ = "1.0.0"

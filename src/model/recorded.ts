@@ -26,7 +26,7 @@ export function loadRecording(name: string, folder = EXAMPLES): Recording {
 }
 
 /** Plays a recording back at its own pace from its first chunk (`speed` 2 = twice as fast, 0 = at once). */
-export async function* replay(
+export async function* play(
   recording: Recording,
   speed = 1,
   sleep = (ms: number) => new Promise((r) => setTimeout(r, ms)),

@@ -6,7 +6,7 @@ import time
 from typing import Any
 
 import pytest
-from fakes import FakeWatch
+from standins import StandInWatch
 
 from brushfire_paint import server as server_module
 from brushfire_paint.ops import TextPlacement, run_op
@@ -24,7 +24,7 @@ class Recorder:
         self._size = (800, 600)
         self.strict = True
         self.since = 0.0
-        self.watch = FakeWatch()
+        self.watch = StandInWatch()
         self.held = Tools()
         self.recovered = 0
         self.box_texts: list[str | None] = []

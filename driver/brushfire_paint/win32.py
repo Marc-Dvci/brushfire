@@ -217,12 +217,12 @@ user32.InjectSyntheticPointerInput.argtypes = [w.HANDLE, ctypes.POINTER(POINTER_
 
 
 class Pen:
-    """A synthetic pen. It draws without moving the mouse cursor, so the cursor stays the user's."""
+    """An injected pen. It draws without moving the mouse cursor, so the cursor stays the user's."""
 
     def __init__(self) -> None:
         self.device = user32.CreateSyntheticPointerDevice(PT_PEN, 1, POINTER_FEEDBACK_DEFAULT)
         if not self.device:
-            raise OSError(ctypes.get_last_error(), "Windows refused to create a synthetic pen")
+            raise OSError(ctypes.get_last_error(), "Windows refused to create a pen device")
 
     def send(self, x: int, y: int, flags: int, pressure: int = 512) -> None:
         info = POINTER_TYPE_INFO()

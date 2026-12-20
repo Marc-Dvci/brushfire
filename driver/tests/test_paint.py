@@ -3,22 +3,22 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from fakes import FakeApp, fake_paint
+from standins import StandInApp, standin_paint
 
 from brushfire_paint import paint as paint_module
 from brushfire_paint.paint import EDGE, DriverError, OffCanvas, PaintGone, Rect, UserActive, retry, wait_until
 
 
 class TestTools:
-    def test_picking_a_tool_twice_costs_nothing(self, paint: Any, app: FakeApp) -> None:
+    def test_picking_a_tool_twice_costs_nothing(self, paint: Any, app: StandInApp) -> None:
         paint.tool("Line")
         paint.tool("Line")
         assert app.invoked == ["tool:Line"]
 
     def test_commit_waits_until_paint_lets_go_of_the_old_tool(self, screen: Any) -> None:
         # Paint reads the Line tool as picked for a few reads after Select: the commit waits instead of returning.
-        app = FakeApp(select_lag=4)
-        p = fake_paint(app)
+        app = StandInApp(select_lag=4)
+        p = standin_paint(app)
         p.tool("Line")
         p.commit()
         assert app.toggle_state("Line") == 0
@@ -28,8 +28,8 @@ class TestTools:
         assert app.tool == "Line"
 
     def test_commit_asks_again_then_gives_up(self, screen: Any) -> None:
-        app = FakeApp(select_lag=10**9)
-        p = fake_paint(app)
+        app = StandInApp(select_lag=10**9)
+        p = standin_paint(app)
         p.tool("Rectangle")
         with pytest.raises(DriverError, match="did not let go"):
             p.commit()
@@ -60,7 +60,7 @@ class TestTools:
         assert chosen == ["1px"]
 
     def test_colour_two_is_set_through_its_slot_and_colour_one_is_selected_again(
-        self, paint: Any, app: FakeApp
+        self, paint: Any, app: StandInApp
     ) -> None:
         paint.color("Indigo", 2)
         assert (app.color1, app.color2, app.slot) == ("Black", "Indigo", 1)
@@ -130,7 +130,9 @@ class TestPen:
 
 
 class TestShapes:
-    def test_a_rectangle_is_picked_styled_drawn_and_set_down(self, paint: Any, app: FakeApp, monkeypatch: Any) -> None:
+    def test_a_rectangle_is_picked_styled_drawn_and_set_down(
+        self, paint: Any, app: StandInApp, monkeypatch: Any
+    ) -> None:
         chosen: list[tuple[str, str]] = []
         monkeypatch.setattr(paint, "_choose", lambda button, wanted: chosen.append((button, wanted)))
         paint.shape("rect", 20, 30, 100, 50, outline="Indigo", fill="White", stroke=3)
@@ -140,7 +142,7 @@ class TestShapes:
         paint.shape("rect", 20, 30, 100, 50, outline=None, fill="White")
         assert chosen[-1] == ("Shape outline", "No outline")
 
-    def test_lines_pencil_and_bucket(self, paint: Any, app: FakeApp, monkeypatch: Any) -> None:
+    def test_lines_pencil_and_bucket(self, paint: Any, app: StandInApp, monkeypatch: Any) -> None:
         monkeypatch.setattr(paint, "_choose", lambda button, wanted: None)
         paint.line(10, 10, 60, 10, color="Red", stroke=1)
         paint.pencil([(10, 20), (20, 30), (30, 20)], color="Gray", stroke=3)
@@ -180,7 +182,7 @@ class TestText:
         assert len(taps) == 1
 
     def test_a_box_that_stays_open_is_set_down_by_picking_another_tool(
-        self, paint: Any, app: FakeApp, monkeypatch: Any
+        self, paint: Any, app: StandInApp, monkeypatch: Any
     ) -> None:
         monkeypatch.setattr(paint, "tap", lambda x, y: None)
         monkeypatch.setattr(paint, "open_box_text", lambda: "")
@@ -190,7 +192,7 @@ class TestText:
         assert app.tool == "Select"
 
     def test_recovering_takes_back_half_typed_text_and_forgets_the_tools(
-        self, paint: Any, app: FakeApp, monkeypatch: Any
+        self, paint: Any, app: StandInApp, monkeypatch: Any
     ) -> None:
         texts = iter(["Roast ti", None, None, None])
         monkeypatch.setattr(paint, "open_box_text", lambda: next(texts, None))
@@ -207,7 +209,7 @@ class TestText:
         assert "undo" in app.invoked
         assert paint.held.color1 == "" and paint.held.tool == ""
 
-    def test_recovering_with_nothing_open_only_forgets(self, paint: Any, app: FakeApp, monkeypatch: Any) -> None:
+    def test_recovering_with_nothing_open_only_forgets(self, paint: Any, app: StandInApp, monkeypatch: Any) -> None:
         monkeypatch.setattr(paint, "open_box_text", lambda: None)
         paint.held.shape_size = 3
         paint.recover()

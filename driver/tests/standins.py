@@ -22,7 +22,7 @@ class Bounds:
 
 
 class Toggle:
-    def __init__(self, app: FakeApp, name: str) -> None:
+    def __init__(self, app: StandInApp, name: str) -> None:
         self.app = app
         self.name = name
 
@@ -66,7 +66,7 @@ class RangeValue:
 
 
 class Control:
-    def __init__(self, app: FakeApp, name: str = "", on_invoke: Any = None, on_select: Any = None) -> None:
+    def __init__(self, app: StandInApp, name: str = "", on_invoke: Any = None, on_select: Any = None) -> None:
         self.app = app
         self.Name = name
         self.IsEnabled = True
@@ -90,8 +90,8 @@ class Control:
 
 
 @dataclass
-class FakeApp:
-    """What the fake Paint holds, and how late it lets go of a tool after Select."""
+class StandInApp:
+    """What the stand-in Paint holds, and how late it lets go of a tool after Select."""
 
     tool: str = "Select"
     # Reads of the old tool's toggle that still say "picked" after Select is invoked.
@@ -122,7 +122,7 @@ class FakeApp:
         return 1 if self.tool == name else 0
 
 
-class FakeWatch:
+class StandInWatch:
     def __init__(self) -> None:
         self.active = False
         self.capture: Any = None
@@ -136,7 +136,7 @@ class FakeWatch:
         return taken
 
 
-class FakePen:
+class StandInPen:
     def __init__(self) -> None:
         self.events: list[tuple[str, int, int]] = []
 
@@ -160,16 +160,16 @@ TOOLS = ("Pencil", "Fill", "Text", "Rectangle", "Rounded rectangle", "Oval", "Li
 COLORS = ("Black", "White", "Indigo", "Red", "Gray", "Light gray", "Turquoise")
 
 
-def fake_paint(
-    app: FakeApp | None = None, origin: tuple[int, int] = (100, 200), size: tuple[int, int] = (800, 600)
+def standin_paint(
+    app: StandInApp | None = None, origin: tuple[int, int] = (100, 200), size: tuple[int, int] = (800, 600)
 ) -> Paint:
-    """A Paint whose controls are fakes, at `origin` on a pretend screen, holding a canvas of `size`."""
-    app = app or FakeApp()
+    """A Paint whose controls are stand-ins, at `origin` on a pretend screen, holding a canvas of `size`."""
+    app = app or StandInApp()
     paint = Paint.__new__(Paint)
     paint.hwnd = 4242
     paint.pid = 1
-    paint.watch = FakeWatch()  # type: ignore[assignment]
-    paint.pen = FakePen()  # type: ignore[assignment]
+    paint.watch = StandInWatch()  # type: ignore[assignment]
+    paint.pen = StandInPen()  # type: ignore[assignment]
     paint.window = None
     paint.held = Tools()
     paint.stats = Stats()

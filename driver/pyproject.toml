@@ -1,7 +1,7 @@
 [project]
 name = "brushfire-paint"
 version = "1.0.0"
-description = "Brushfire's hand on Microsoft Paint: tools by UI Automation, strokes by a synthetic pen."
+description = "Brushfire's hand on Microsoft Paint: tools by UI Automation, strokes by an injected pen."
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = ["uiautomation>=2.0.29", "pillow>=11"]

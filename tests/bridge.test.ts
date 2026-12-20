@@ -6,11 +6,11 @@ import { main } from '../src/cli.js'
 import { DriverError, PaintHand, pythonCommand, type DriverEvent } from '../src/driver.js'
 import { FIXTURES } from './helpers.js'
 
-const fake = [process.execPath, join(FIXTURES, 'fake-driver.mjs')]
+const standIn = [process.execPath, join(FIXTURES, 'stand-in-driver.mjs')]
 
 describe('the Paint driver, as a child process', () => {
   it('opens, draws, listens and passes events on', async () => {
-    const hand = new PaintHand(fake)
+    const hand = new PaintHand(standIn)
     const events: DriverEvent[] = []
     hand.onEvent((e) => events.push(e))
     expect(await hand.open({ width: 800 })).toEqual({ width: 800, height: 480 })
@@ -29,7 +29,7 @@ describe('the Paint driver, as a child process', () => {
   })
 
   it('turns a refused request into a DriverError that says how far the draw got', async () => {
-    const hand = new PaintHand(fake)
+    const hand = new PaintHand(standIn)
     const failure = await hand
       .draw(
         [
@@ -45,10 +45,10 @@ describe('the Paint driver, as a child process', () => {
   })
 
   it('fails every waiting request when the driver stops', async () => {
-    const hand = new PaintHand(fake) as unknown as { call: (cmd: string) => Promise<unknown> }
+    const hand = new PaintHand(standIn) as unknown as { call: (cmd: string) => Promise<unknown> }
     const failure = (await hand.call('crash').catch((e: unknown) => e)) as DriverError
     expect(failure).toMatchObject({ code: 'driver_exit' })
-    expect(String(failure.message)).toContain('fake driver ready')
+    expect(String(failure.message)).toContain('stand-in driver ready')
   })
 })
 
@@ -81,7 +81,7 @@ describe('the command line', () => {
   it('explains itself', async () => {
     capture()
     expect(await main([])).toBe(0)
-    expect(log.join('\n')).toContain('brushfire --replay turkey')
+    expect(log.join('\n')).toContain('brushfire --example turkey')
   })
 
   it('lists the recorded answers', async () => {
@@ -93,7 +93,7 @@ describe('the command line', () => {
   it('writes the picture Paint would paint, with no Paint', async () => {
     capture()
     const out = join(mkdtempSync(join(tmpdir(), 'brushfire-')), 'turkey.png')
-    expect(await main(['--replay', 'turkey', '--speed', '0', '--size', '1600x900', '--preview', out])).toBe(0)
+    expect(await main(['--example', 'turkey', '--speed', '0', '--size', '1600x900', '--preview', out])).toBe(0)
     expect(existsSync(out)).toBe(true)
     expect(readFileSync(out).subarray(1, 4).toString()).toBe('PNG')
     expect(log.join('\n')).toMatch(/Wrote .*turkey\.png: \d+ ops/)
@@ -108,7 +108,7 @@ describe('the command line', () => {
     console.error = (m: string) => void errors.push(m)
     try {
       expect(await main(['How', 'long?'])).toBe(2)
-      expect(errors.join('')).toContain('--replay turkey')
+      expect(errors.join('')).toContain('--example turkey')
     } finally {
       console.error = err
       Object.assign(process.env, env)

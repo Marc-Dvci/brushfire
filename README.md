@@ -4,7 +4,7 @@ Brushfire paints an AI answer in Microsoft Paint, with Paint's own tools, and th
 painted slider and Paint repaints the numbers that depend on it.
 
 The model answers in [OpenUI Lang](https://openui.com). OpenUI's own runtime evaluates the answer, Brushfire lays it out
-on Paint's canvas, and a synthetic pen draws it with the Rectangle, Oval, Line, Text, Pencil and Fill tools. Every part
+on Paint's canvas, and a pen of its own draws it with the Rectangle, Oval, Line, Text, Pencil and Fill tools. Every part
 is painted as soon as the streaming answer has settled it. When it is done, the canvas is the app.
 
 ![Microsoft Paint painting a Christmas turkey planner by itself, at four times the real speed: a title, four cards with times and icons, a card with two sliders and a dropdown, then tabs over a table of side dishes](docs/brushfire.gif)
@@ -24,7 +24,7 @@ git clone https://github.com/Marc-Dvci/brushfire
 cd brushfire
 npm install
 npm run setup                      # the Python driver that holds Paint, in .venv
-npx brushfire --replay turkey      # paints a recorded answer: no key needed
+npx brushfire --example turkey     # paints a recorded answer: no key needed
 ```
 
 Paint opens, maximised, and the answer appears part by part. Click the painted controls: the sliders, the dropdown and
@@ -51,9 +51,9 @@ npx brushfire --model google/gemini-4-hydrogen-free "Compare three phone plans"
 
 | Option                  | What it does                                                                           |
 | ----------------------- | -------------------------------------------------------------------------------------- |
-| `--replay <name>`       | Paints a recorded answer from `examples/` at the pace it arrived (`--list` shows them) |
+| `--example <name>`      | Paints a recorded answer from `examples/` at the pace it arrived (`--list` shows them) |
 | `--preview <file.png>`  | Writes the picture Paint would paint, without opening Paint                            |
-| `--speed <n>`           | Replays faster (`2`) or all at once (`0`)                                              |
+| `--speed <n>`           | Plays a recorded answer faster (`2`) or all at once (`0`)                              |
 | `--pace <n>`            | Slows the pen down for watching                                                        |
 | `--size <WxH>`          | Canvas size in pixels (default: what fits Paint's window at 100 % zoom)                |
 | `--snapshot <file.png>` | Saves Paint's canvas once the answer is painted                                        |
@@ -85,7 +85,7 @@ flowchart LR
   M["Model on the OpenUI Gateway"] -- "OpenUI Lang, streamed" --> R["OpenUI runtime<br/>@openuidev/lang-core"]
   R -- "evaluated tree, state" --> L["Brushfire layout<br/>82 painters"]
   L -- "ops: rect, oval, line,<br/>text, fill, pencil" --> D["Python driver"]
-  D -- "UI Automation: tools, colours, sizes<br/>synthetic pen: strokes" --> P["Microsoft Paint"]
+  D -- "UI Automation: tools, colours, sizes<br/>injected pen: strokes" --> P["Microsoft Paint"]
   P -- "clicks on the canvas" --> D
   D -- "click at (x, y)" --> L
   L -- "field value, action" --> R
@@ -101,8 +101,8 @@ flowchart LR
 4. **Painters turn components into Paint operations.** Each of the 82 components of `@openuidev/react-ui`'s default
    library has a painter that emits operations in Paint's terms: its 20 palette colours, its 16 text sizes, its 1, 3,
    5 and 8 px shape outlines. Text is placed with font metrics measured in Paint.
-5. **The driver holds Paint.** Paint's canvas reads only real pointer input, so the driver draws with a synthetic pen
-   (`InjectSyntheticPointerInput`) and picks tools, colours, sizes and fonts through UI Automation. Before every stroke
+5. **The driver holds Paint.** Paint's canvas reads only real pointer input, so the driver draws with a pen device of its
+   own (`InjectSyntheticPointerInput`) and picks tools, colours, sizes and fonts through UI Automation. Before every stroke
    it checks that Paint's window is in front and under the pen.
 6. **Clicks run through OpenUI.** A low-level mouse hook takes clicks on the canvas. Brushfire finds the painted control
    under the click, updates the field or runs the action through the runtime, lays the answer out again, and repaints
@@ -140,10 +140,10 @@ cd driver; ..\.venv\Scripts\python -m pytest   # 46 driver tests
 npm run live             # 9 tests that draw in the real Paint and read the pixels back
 ```
 
-- **Repaints equal a fresh painting.** After every click of a scripted session (sliders, dropdown, tabs, Reset), the
+- **Repaints equal a fresh painting.** After every click of a session through the turkey (sliders, dropdown, tabs, Reset), the
   canvas built from repaints is compared pixel by pixel with the same state painted from scratch.
-- **The driver's Paint habits are tested with fakes.** Paint takes a tool change a moment late, keeps one stroke size
-  for all its shapes, and prints a text box only when the next tool is picked. The fakes do the same.
+- **The driver's Paint habits are tested without Paint.** Paint takes a tool change a moment late, keeps one stroke size
+  for all its shapes, and prints a text box only when the next tool is picked. The stand-in Paint does the same.
 - **The live suite reads Paint's pixels.** Outlines and fills, lines that share an end, pencil marks, white text on a
   coloured disc, ten texts each followed at once by a tool change, the bucket, and a captured click.
 
@@ -161,7 +161,7 @@ src/
   layout/                 Paint's font metrics
 driver/brushfire_paint/   the Python driver: pen, UI Automation, input hooks, JSON-lines server
 examples/                 recorded answers and demo scripts
-tools/                    recording answers, the scripted demo, font measurement
+tools/                    recording answers, the demo run, font measurement
 ```
 
 ## License

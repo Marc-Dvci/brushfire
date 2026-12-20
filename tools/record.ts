@@ -1,4 +1,4 @@
-// Records a model answer as it streams, for `brushfire --replay <name>`.
+// Records a model answer as it streams, for `brushfire --example <name>`.
 // Usage: npx tsx tools/record.ts <name> "<question>" [model]
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'

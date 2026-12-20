@@ -1,6 +1,6 @@
 """Microsoft Paint, held by its own tools.
 
-Paint's canvas is a WinUI surface that ignores window messages, so strokes go in as a synthetic pen at screen
+Paint's canvas is a WinUI surface that ignores window messages, so strokes go in as an injected pen at screen
 positions. Everything else is UI Automation: the tool buttons, the 20 palette swatches, the stroke size, the shape
 outline and fill menus, the text toolbar and the canvas rectangle. Every position here is a canvas pixel; at 100 %
 zoom a canvas pixel is a screen pixel, offset by where Paint shows the canvas.

@@ -6,20 +6,20 @@ import { PaintHand, type Hand } from './driver.js'
 import { MemoryHand } from './hands.js'
 import { DEFAULT_MODEL, findKey, GATEWAY, stream } from './model/gateway.js'
 import { systemPrompt } from './model/prompt.js'
-import { listRecordings, loadRecording, replay } from './model/recorded.js'
+import { listRecordings, loadRecording, play } from './model/recorded.js'
 import { Session, type Source } from './session.js'
 
 const HELP = `Brushfire: OpenUI answers painted live in Microsoft Paint, with working buttons.
 
   brushfire "How long do I roast a 6 kg turkey?"    ask the model; Paint opens and paints the answer
-  brushfire --replay turkey                          paint a recorded answer (no key needed)
+  brushfire --example turkey                         paint a recorded answer (no key needed)
   brushfire --list                                   the recorded answers
-  brushfire --preview out.png --replay turkey        no Paint: write the picture Paint would paint
+  brushfire --preview out.png --example turkey       no Paint: write the picture Paint would paint
 
 Options:
   --model <id>        model on the OpenUI Gateway (default ${DEFAULT_MODEL})
   --pace <n>          slow the pen down for watching (1 = as fast as Paint follows)
-  --speed <n>         replay speed (default 1; 0 = at once)
+  --speed <n>         pace of a recorded answer (default 1, as it arrived; 0 = at once)
   --size <WxH>        canvas size in pixels (default: what fits Paint's window at 100 %)
   --snapshot <png>    save Paint's canvas after painting
   --strict            stop the pen when the mouse moves too (default: on clicks and keys only)
@@ -32,7 +32,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     args: argv,
     allowPositionals: true,
     options: {
-      replay: { type: 'string' },
+      example: { type: 'string' },
       list: { type: 'boolean' },
       preview: { type: 'string' },
       model: { type: 'string' },
@@ -45,7 +45,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       help: { type: 'boolean', short: 'h' },
     },
   })
-  if (values.help || (!values.list && !values.replay && positionals.length === 0)) {
+  if (values.help || (!values.list && !values.example && positionals.length === 0)) {
     console.log(HELP)
     return 0
   }
@@ -55,20 +55,20 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   }
   let question = positionals.join(' ')
   let source: Source
-  if (values.replay) {
-    const recording = loadRecording(values.replay)
+  if (values.example) {
+    const recording = loadRecording(values.example)
     question = recording.question
     const speed = values.speed === undefined ? 1 : Number(values.speed)
     source = (messages) => {
       const last = messages[messages.length - 1]?.content ?? ''
       const followUp = recording.followUps?.[last]
-      return replay(followUp ?? recording, speed)
+      return play(followUp ?? recording, speed)
     }
   } else {
     const key = findKey()
     if (!key) {
       console.error(
-        'No key for the OpenUI Gateway. Run `npx @openuidev/cli@latest generate-api-key`, or set THESYS_API_KEY. Try `--replay turkey` with no key.',
+        'No key for the OpenUI Gateway. Run `npx @openuidev/cli@latest generate-api-key`, or set THESYS_API_KEY. Try `--example turkey` with no key.',
       )
       return 2
     }

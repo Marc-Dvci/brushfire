@@ -1,13 +1,13 @@
 # How Brushfire holds Paint
 
 Brushfire's driver (`driver/brushfire_paint`) paints with Microsoft Paint's own tools, in Paint 11 on Windows 11. It
-has two hands: a synthetic pen for every stroke, and UI Automation for every button, menu and list. This page lists what
+has two hands: an injected pen for every stroke, and UI Automation for every button, menu and list. This page lists what
 the driver does in Paint, and the Paint behaviour behind each step.
 
 ## Strokes
 
 Paint's canvas is a WinUI surface that reads only real pointer input, so window messages draw nothing on it. The
-driver creates a synthetic pen with `CreateSyntheticPointerDevice` and moves it with `InjectSyntheticPointerInput`:
+driver creates a pen device with `CreateSyntheticPointerDevice` and moves it with `InjectSyntheticPointerInput`:
 hover, down, a move per point, up, leave. The pen is a pointer of its own, so the mouse cursor stays where the user
 left it.
 

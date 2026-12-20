@@ -5,7 +5,7 @@ import { openuiLibrary } from '@openuidev/react-ui/genui-lib'
 import { describe, expect, it } from 'vitest'
 import { findKey, ModelError, stream, stripFence } from '../src/model/gateway.js'
 import { PAINT_RULES, systemPrompt } from '../src/model/prompt.js'
-import { listRecordings, loadRecording, replay, type Recording } from '../src/model/recorded.js'
+import { listRecordings, loadRecording, play, type Recording } from '../src/model/recorded.js'
 
 function sse(parts: string[], status = 200): typeof fetch {
   return (async () => {
@@ -95,13 +95,13 @@ describe('recorded answers', () => {
     }
     const waits: number[] = []
     const sleep = async (ms: number) => void waits.push(ms)
-    expect(await all(replay(recording, 1, sleep))).toBe('abc')
+    expect(await all(play(recording, 1, sleep))).toBe('abc')
     expect(waits).toEqual([200])
     waits.length = 0
-    await all(replay(recording, 2, sleep))
+    await all(play(recording, 2, sleep))
     expect(waits).toEqual([100])
     waits.length = 0
-    await all(replay(recording, 0, sleep))
+    await all(play(recording, 0, sleep))
     expect(waits).toEqual([])
   })
 

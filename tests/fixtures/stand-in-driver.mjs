@@ -2,7 +2,7 @@
 import { createInterface } from 'node:readline'
 
 const send = (message) => process.stdout.write(JSON.stringify(message) + '\n')
-process.stderr.write('fake driver ready\n')
+process.stderr.write('stand-in driver ready\n')
 process.stdout.write('not json, skipped\n')
 createInterface({ input: process.stdin }).on('line', (line) => {
   const { id, cmd, ...body } = JSON.parse(line)

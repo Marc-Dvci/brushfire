@@ -6,7 +6,7 @@ import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { PaintHand } from '../src/driver.js'
-import { EXAMPLES, loadRecording, replay } from '../src/model/recorded.js'
+import { EXAMPLES, loadRecording, play } from '../src/model/recorded.js'
 import { systemPrompt } from '../src/model/prompt.js'
 import { Session } from '../src/session.js'
 
@@ -35,7 +35,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const hand = new PaintHand()
 const session = new Session({
   hand,
-  source: () => replay(recording, values.speed === undefined ? 1 : Number(values.speed)),
+  source: () => play(recording, values.speed === undefined ? 1 : Number(values.speed)),
   system: systemPrompt(),
   log: (line) => console.log(new Date().toISOString().slice(11, 19), line),
   ...(values.events ? { events: (e) => appendFileSync(resolve(values.events!), JSON.stringify(e) + '\n') } : {}),
