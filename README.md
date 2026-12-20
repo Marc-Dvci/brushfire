@@ -32,13 +32,13 @@ npx brushfire --example turkey     # paints a recorded answer: no key needed
 Paint opens, maximised, and the answer appears part by part. Click the painted controls: the sliders, the dropdown and
 the tabs all work. Press Ctrl+C in the terminal to finish.
 
-| Recorded answer | What it shows                                                                                         |
-| --------------- | ----------------------------------------------------------------------------------------------------- |
-| `turkey`        | A roast planner: the oven time follows the weight slider, the time it goes in follows the dinner time |
-| `party`         | A budget as a pie chart: move a slider and Paint pours the slices again with the bucket               |
-| `run`           | A six-week running plan: a bar chart, checkboxes, tabs and an accordion                               |
-| `bill`          | A bill split with a tip slider and a table of tips                                                    |
-| `gallery`       | Every component of OpenUI's default library, over five pages                                          |
+| Example   | What it shows                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| `turkey`  | A roast planner: the oven time follows the weight slider, the time it goes in follows the dinner time |
+| `party`   | A budget as a pie chart: move a slider and Paint pours the slices again with the bucket               |
+| `run`     | A six-week running plan: a bar chart, checkboxes, tabs and an accordion                               |
+| `bill`    | A bill split with a tip slider and a table of tips                                                    |
+| `gallery` | A program that uses all 82 components of OpenUI's default library, over five pages                    |
 
 `npm run demo -- turkey` paints the same answer, then clicks through it with the mouse: both sliders, the dropdown, a
 tab and the Reset button. `party` and `gallery` have demo scripts too.
@@ -51,15 +51,15 @@ npx brushfire "Plan a 5 km run for this week, three days, with paces"
 npx brushfire --model google/gemini-4-hydrogen-free "Compare three phone plans"
 ```
 
-| Option                  | What it does                                                                           |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| `--example <name>`      | Paints a recorded answer from `examples/` at the pace it arrived (`--list` shows them) |
-| `--preview <file.png>`  | Writes the picture Paint would paint, without opening Paint                            |
-| `--speed <n>`           | Plays a recorded answer faster (`2`) or all at once (`0`)                              |
-| `--pace <n>`            | Slows the pen down for watching                                                        |
-| `--size <WxH>`          | Canvas size in pixels (default: what fits Paint's window at 100 % zoom)                |
-| `--snapshot <file.png>` | Saves Paint's canvas once the answer is painted                                        |
-| `--once`                | Paints and exits, without waiting for clicks                                           |
+| Option                  | What it does                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `--example <name>`      | Paints an example from `examples/`, at the pace the answer arrived (`--list` shows them) |
+| `--preview <file.png>`  | Writes the picture Paint would paint, without opening Paint                              |
+| `--speed <n>`           | Plays a recorded answer faster (`2`) or all at once (`0`)                                |
+| `--pace <n>`            | Slows the pen down for watching                                                          |
+| `--size <WxH>`          | Canvas size in pixels (default: what fits Paint's window at 100 % zoom)                  |
+| `--snapshot <file.png>` | Saves Paint's canvas once the answer is painted                                          |
+| `--once`                | Paints and exits, without waiting for clicks                                             |
 
 While Brushfire paints, your mouse cursor stays yours: the pen is a separate pointer. A click on the canvas goes to the
 painted app. Pressing a key or clicking another window pauses the pen, and it carries on from where it stopped once you
@@ -162,7 +162,7 @@ src/
   paint/                  operations, Paint's palette, the preview renderer
   layout/                 Paint's font metrics
 driver/brushfire_paint/   the Python driver: pen, UI Automation, input hooks, JSON-lines server
-examples/                 recorded answers and demo scripts
+examples/                 recorded model answers, the gallery, demo scripts
 tools/                    recording answers, the demo run, font measurement
 ```
 

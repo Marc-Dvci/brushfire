@@ -13,7 +13,7 @@ const HELP = `Brushfire: OpenUI answers painted live in Microsoft Paint, with wo
 
   brushfire "How long do I roast a 6 kg turkey?"    ask the model; Paint opens and paints the answer
   brushfire --example turkey                         paint a recorded answer (no key needed)
-  brushfire --list                                   the recorded answers
+  brushfire --list                                   the examples: recorded answers and the gallery
   brushfire --preview out.png --example turkey       no Paint: write the picture Paint would paint
 
 Options:
