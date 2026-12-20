@@ -4,407 +4,415 @@
  "recorded": "2026-12-20",
  "chunks": [
   [
-   "root = Stack([title, guestCard, menuCard,",
-   23093
+   "root = Stack([title,",
+   10428
   ],
   [
-   " shoppingCard, timelineCard], \"column\", \"l\")\n$guestsArr = [8]\n\ntitle = TextContent(\"Christmas Dinner Plan",
-   23179
+   " guestCard, menuCard, detailsRow], \"column\", \"l\")\n$guests = [8]\ntitle = TextContent(\"Christmas Dinner Plan",
+   10522
   ],
   [
-   "\", \"large-heavy\")\n\nguestCard = Card([guestForm], \"sunk\")\nguestForm = Form(\"guest_",
-   23297
+   " (\" + $guests[0] + \" Guests)\", \"large-heavy\")\nguestCard = Card([guestSlider",
+   10600
   ],
   [
-   "form\", guestBtns, [guestField])\nguestField = FormControl(\"Guest Count\", guestSlider, \"Quant",
-   24005
+   "], \"sunk\")\nguestSlider = Slider(\"guests\", \"discrete\", 2, 16, 1, [",
+   11297
   ],
   [
-   "ities scale for \" + $guestsArr[0] + \" guests\")\nguestSlider = Slider(\"guests\", \"",
-   24006
+   "8], \"Adjust Guest Count\", {}, $guests)\nmenuCard = Card([menuHeader, menuGrid, menu",
+   11308
   ],
   [
-   "discrete\", 2, 20, 1, [8], \"Guests\", {}, $guestsArr)\nguestBtns =",
-   24007
+   "Actions])\nmenuHeader = InlineHeader(\"Christmas Menu\", \"Four festive courses\")\nmenuGrid = SnippetCardBlock([",
+   15054
   ],
   [
-   " Buttons([Button(\"Reset to 8\", @Reset($guestsArr), \"secondary\", \"normal\", \"small\")])\n\nmenuCard = Card([menu",
-   24007
+   "courseStarter, courseMain, courseSides, courseDessert], \"grid\", true)\ncourseStarter = SnippetCardItem(\"starter\", starter",
+   15055
   ],
   [
-   "Header, menuList, menuRecipeBtns])\nmenuHeader = CardHeader(\"Dinner Menu\", \"4-course feast",
-   28864
+   "Lhs, starterRhs)\nstarterLhs = IconText(starterIcon, \"warning\", \"m\", \"Starter",
+   15056
   ],
   [
-   " for \" + $guestsArr[0] + \" guests\")\nmenuList = EntityList([rowStarter, row",
-   28865
+   "\", \"Warm & velvety\", false, \"horizontal\")\nstarterIcon = Icon(\"soup\", \"food\")\nstarterRhs = BoldText",
+   15057
   ],
   [
-   "Main, rowSides, rowDessert], \"default\")\nrowStarter = { left: \"Starter\", right: \"",
-   28866
+   "(\"text\", \"Butternut Squash Soup\")\ncourseMain = SnippetCardItem(\"main\", mainLhs, main",
+   15058
   ],
   [
-   "Roasted Butternut Squash Soup\" }\nrowMain = { left: \"Main Course\", right: \"Herb-Roasted",
-   28867
+   "Rhs)\nmainLhs = IconText(mainIcon, \"danger\", \"m\", \"Main Course\",",
+   15058
   ],
   [
-   " Turkey & Gravy\" }\nrowSides = { left: \"Sides\", right: \"Garlic Mash, Honey Carrots",
-   28868
+   " \"With red wine jus\", false, \"horizontal\")\nmainIcon = Icon(\"beef\", \"food\")\nmainRhs = BoldText(\"text",
+   15059
   ],
   [
-   " & Sprouts\" }\nrowDessert = { left: \"Dessert\", right: \"Spiced Yule Log &",
-   28868
+   "\", \"Herb-Crusted Beef Tenderloin\")\ncourseSides = SnippetCardItem(\"sides\", sidesLhs,",
+   15060
   ],
   [
-   " Cream\" }\nmenuRecipeBtns = Buttons([Button(\"Get Full Main Course Recipe\", @ToAssistant(\"Give me",
-   28869
+   " sidesRhs)\nsidesLhs = IconText(sidesIcon, \"success\", \"m\", \"Sides\",",
+   15060
   ],
   [
-   " the full recipe for the Herb-Roasted Turkey & Gravy main course for \" + $guestsArr[0] + \"",
-   28870
+   " \"Classic pairings\", false, \"horizontal\")\nsidesIcon = Icon(\"carrot\", \"food\")\nsidesRhs = Bold",
+   15061
   ],
   [
-   " guests.\"), \"primary\")])\n\nshoppingCard = Card([shoppingHeader, shoppingTable])\nshoppingHeader = CardHeader(\"",
-   28870
+   "Text(\"text\", \"Garlic Mash & Glazed Carrots\")\ncourseDessert = SnippetCardItem(\"dessert\", dessert",
+   15061
   ],
   [
-   "Shopping List\", \"Scaled for \" + $guestsArr[0] + \" guests\")\nshoppingTable = Table([",
-   36972
+   "Lhs, dessertRhs)\ndessertLhs = IconText(dessertIcon, \"info\", \"m\",",
+   15062
   ],
   [
-   "colItem, colQty, colCategory])\ncolItem = Col(\"Ingredient\", items)\ncolQty = Col",
-   36973
+   " \"Dessert\", \"Festive finish\", false, \"horizontal\")\ndessertIcon = Icon(\"cake-slice\", \"food\")\ndessertR",
+   15062
   ],
   [
-   "(\"Quantity\", quantities)\ncolCategory = Col(\"Section\", categories)\nitems = [\"Whole Turkey\", \"Potatoes",
-   36974
+   "hs = BoldText(\"text\", \"Chocolate Yule Log\")\nmenuActions = Buttons([recipeBtn])\nrecipeBtn = Button(\"Get",
+   15063
   ],
   [
-   "\", \"Carrots & Sprouts\", \"Butternut Squash\", \"Butter & Heavy Cream\", \"Fresh Herbs & Garlic",
-   36975
+   " Main Course Full Recipe\", @ToAssistant(\"Give me the full recipe for the Herb-Crusted Beef Tenderloin for",
+   15065
   ],
   [
-   "\", \"Cranberry Sauce\", \"Yule Log Cake\"]\nquantities = [@Round($guestsArr[0] *",
-   36976
+   " \" + $guests[0] + \" guests.\", { guests: $guests[0], dish: \"Herb-",
+   15066
   ],
   [
-   " 0.55, 1) + \" kg\", @Round($guestsArr[0] * 0",
-   36977
+   "Crusted Beef Tenderloin\" }), \"primary\")\ndetailsRow = Stack([shoppingCard, timelineCard], \"row",
+   15067
   ],
   [
-   ".25, 1) + \" kg\", @Round($guestsArr[0] * 0.2",
-   36978
+   "\", \"l\", \"stretch\", \"start\", true)\nshoppingCard = Card([shoppingHeader, shoppingTable])",
+   29042
   ],
   [
-   ", 1) + \" kg\", @Round($guestsArr[0] * 0.2, 1",
-   36979
+   "\nshoppingHeader = InlineHeader(\"Shopping List\", \"Scaled for \" + $guests[0] + \" guests\")",
+   29044
   ],
   [
-   ") + \" kg\", @Round($guestsArr[0] * 75, 0) + \" g",
-   36980
+   "\nshoppingTable = Table([colItem, colQty, colSection])\ncolItem = Col(\"Ingredient\", items)\ncolQty = Col",
+   29045
   ],
   [
-   "\", @Ceil($guestsArr[0] / 4) + \" bunches\", @Ceil($guestsArr",
-   36980
+   "(\"Quantity\", quantities)\ncolSection = Col(\"Section\", sections)\nitems = [\"Beef Tenderloin\", \"",
+   29046
   ],
   [
-   "[0] / 6) + \" jars\", @Ceil($guestsArr[0] / 8)",
-   36982
+   "Fresh Rosemary & Thyme\", \"Butternut Squash\", \"Vegetable Stock\", \"Yukon Gold Potatoes\", \"Baby Carrots\", \"Butter &",
+   29047
   ],
   [
-   " + \" whole\"]\ncategories = [\"Meat\", \"Produce\", \"Produce\", \"Produce\", \"Dairy\", \"Produce",
-   36983
+   " Heavy Cream\", \"Dark Chocolate & Eggs\"]\nquantities = [\"\" + @Round($guests[0] * 0.",
+   29048
   ],
   [
-   "\", \"Pantry\", \"Bakery\"]\n\ntimelineCard = Card([timelineHeader, timelineTabs])\ntimelineHeader = CardHeader(\"Cooking Timeline\", \"",
-   36983
+   "25, 1) + \" kg\", \"\" + @Ceil($guests[0] / 4) + \" bunches\", \"\"",
+   29049
   ],
   [
-   "Prep ahead for a calm dinner service\")\ntimelineTabs = Tabs([tabDay, tabPrep])\ntabDay = TabItem(\"day",
-   53325
+   " + @Round($guests[0] * 0.2, 1) + \" kg\", \"\" + @Round($guests[0]",
+   29050
   ],
   [
-   "\", \"Christmas Day\", [daySteps])\ntabPrep = TabItem(\"eve\", \"Christmas Eve\", [eve",
-   53326
+   " * 0.2, 1) + \" L\", \"\" + @Round($guests[0] * ",
+   29051
   ],
   [
-   "Steps])\n\neveSteps = Steps([eve1, eve2, eve3])\neve1 = StepsItem(\"",
-   53327
+   "0.25, 1) + \" kg\", \"\" + @Round($guests[0] * 0",
+   29052
   ],
   [
-   "2:00 PM — Brine Turkey\", \"Rub turkey with salt, herbs, and garlic butter; chill uncovered.\")\neve2",
-   53328
+   ".15, 1) + \" kg\", \"\" + ($guests[0] * 60) + \" g\", \"\" + ($",
+   29053
   ],
   [
-   " = StepsItem(\"4:00 PM — Make Soup\", \"Roast squash, blend with stock and cream,",
-   53330
+   "guests[0] * 45) + \" g\"]\nsections = [\"Butcher\", \"Produce\", \"Produce\", \"P",
+   29054
   ],
   [
-   " and refrigerate.\")\neve3 = StepsItem(\"5:30 PM — Prep Veg\", \"Peel potatoes,",
-   53331
+   "antry\", \"Produce\", \"Produce\", \"Dairy\", \"Baking\"]\ntimelineCard = Card([timelineHeader, timelineSteps])\ntimelineHeader =",
+   29055
   ],
   [
-   " trim sprouts, and slice carrots for tomorrow.\")\n\ndaySteps = Steps([day1, day2, day3, day4, day5",
-   53332
+   " InlineHeader(\"Cooking Timeline\", \"For a 7:00 PM dinner\")\ntimelineSteps = Steps([step1, step2, step3",
+   29056
   ],
   [
-   "])\nday1 = StepsItem(\"1:00 PM — Roast Turkey\", \"Bring to room temp, then",
-   53333
+   ", step4, step5, step6])\nstep1 = StepsItem(\"10:00 AM —",
+   29057
   ],
   [
-   " roast \" + @Round($guestsArr[0] * 0.55 * 35 + 2",
-   53334
+   " Bake Yule Log\", \"Bake sponge, roll with cream, and chill in the fridge.\")\nstep2 = StepsItem",
+   29059
   ],
   [
-   "0, 0) + \" min at 175°C.\")\nday2 = StepsItem(\"3",
-   53335
+   "(\"2:00 PM — Prep Soup & Veg\", \"Roast squash for soup; peel potatoes and trim carrots.\")\nstep3 = StepsItem",
+   29060
   ],
   [
-   ":30 PM — Garlic Mash\", \"Simmer potatoes 20 min, then mash with warm butter and cream.\")\nday3 = Steps",
-   53336
+   "(\"4:30 PM — Season Beef\", \"Tie tenderloin, coat with herb crust, and bring to room temp.\")\nstep4 =",
+   29061
   ],
   [
-   "Item(\"4:00 PM — Rest & Roast Veg\", \"Tent turkey 45 min; roast carrots and sprouts at 200°",
-   53336
+   " StepsItem(\"5:45 PM — Roast & Boil\", \"Roast beef at 220°C for",
+   42793
   ],
   [
-   "C.\")\nday4 = StepsItem(\"4:25 PM — Gravy & Soup\", \"Whisk pan dri",
-   53338
+   " 35-45 min; start boiling potatoes.\")\nstep5 = StepsItem(\"6:30 PM — Rest & Finish",
+   42794
   ],
   [
-   "ppings into gravy and gently reheat the soup.\")\nday5 = StepsItem(\"4:45 PM — Car",
-   53339
+   "\", \"Rest beef 20 min under foil; mash potatoes and glaze carrots.\")\nstep6 = StepsItem(\"7:00 PM —",
+   42797
   ],
   [
-   "ve & Serve\", \"Serve soup, carve turkey at 5:00 PM, and plate dessert after.\")",
-   53339
+   " Serve Dinner\", \"Warm soup, slice tenderloin, pour jus, and plate.\")",
+   42798
   ]
  ],
  "followUps": {
-  "Give me the full recipe for the Herb-Roasted Turkey & Gravy main course for 15 guests.": {
-   "question": "Give me the full recipe for the Herb-Roasted Turkey & Gravy main course for 15 guests.",
+  "Give me the full recipe for the Herb-Crusted Beef Tenderloin for 12 guests.": {
+   "question": "Give me the full recipe for the Herb-Crusted Beef Tenderloin for 12 guests.",
    "model": "google/gemini-4-hydrogen-free",
    "recorded": "2026-12-20",
    "chunks": [
     [
-     "root = Stack([title, scaleCard, metricsBlock, ingredientsCard, steps",
-     7146
+     "root = Stack([title, controlsCard, overviewBlock, contentRow, jusCallout], \"column\", \"l",
+     14630
     ],
     [
-     "Card, safetyCallout], \"column\", \"l\")\n$guests = [15]\n\ntitle = Text",
-     7216
+     "\")\n$guests = [12]\n$doneness = \"medium-rare\"\ntitle = TextContent",
+     14686
     ],
     [
-     "Content(\"Herb-Roasted Turkey & Gravy\", \"large-heavy\")\n\nscaleCard = Card([scaleForm], \"sunk\")\nscaleForm",
-     7337
+     "(\"Herb-Crusted Beef Tenderloin (\" + $guests[0] + \" Guests)\", \"large-heavy\")\ncontrolsCard = Card([controls",
+     14782
     ],
     [
-     " = Form(\"recipe_scale\", scaleBtns, [scaleField])\nscaleField = FormControl(\"Servings\", guest",
-     7997
+     "Form], \"sunk\")\ncontrolsForm = Form(\"recipe-controls\", controlBtns, [guestsCtrl, don",
+     15484
     ],
     [
-     "Slider, \"Scaled for \" + $guests[0] + \" guests\")\nguestSlider = Slider(\"guests\",",
-     7997
+     "enessCtrl])\nguestsCtrl = FormControl(\"Guest Count\", guestSlider)\nguestSlider = Slider(\"guests\",",
+     15484
     ],
     [
-     " \"discrete\", 4, 24, 1, [15], \"Guests\", {}, $guests)",
-     7997
+     " \"discrete\", 2, 20, 1, [12], \"Servings\", {}, $guests",
+     15484
     ],
     [
-     "\nscaleBtns = Buttons([Button(\"Reset to 15\", @Reset($guests), \"secondary\", \"normal",
-     7997
+     ")\ndonenessCtrl = FormControl(\"Target Doneness\", donenessSelect)\ndonenessSelect = Select(\"",
+     15485
     ],
     [
-     "\", \"small\")])\n\nmetricsBlock = SnippetCardBlock([mWeight, mTemp, mTime, mRest])\nmWeight = SnippetCardItem",
-     7997
+     "doneness\", [optRare, optMedRare, optMedium], \"Select doneness\", {}, $doneness)\noptRare = SelectItem",
+     15485
     ],
     [
-     "(\"weight\", mWeightLhs, mWeightRhs)\nmWeightLhs = IconText(mWeightIcon, \"",
-     13066
+     "(\"rare\", \"Rare (50°C)\")\noptMedRare = SelectItem(\"medium-rare\", \"",
+     15485
     ],
     [
-     "neutral\", \"m\", \"Turkey Size\", \"Whole bird\", false, \"horizontal\")\nmWeightIcon = Icon(\"scale",
-     13067
+     "Medium-Rare (54°C)\")\noptMedium = SelectItem(\"medium\", \"Medium (58°",
+     15485
     ],
     [
-     "\", \"kitchen\")\nmWeightRhs = BoldText(\"number\", @Round($guests[0] * 0.5",
-     13068
+     "C)\")\ncontrolBtns = Buttons([resetBtn])\nresetBtn = Button(\"Reset to 12 Guests\",",
+     15485
     ],
     [
-     "5, 1) + \" kg\")\nmTemp = SnippetCardItem(\"temp\", mTempLhs,",
-     13069
+     " @Reset($guests, $doneness), \"secondary\", \"normal\", \"small\")\noverviewBlock = SnippetCard",
+     15512
     ],
     [
-     " mTempRhs)\nmTempLhs = IconText(mTempIcon, \"warning\", \"m\",",
-     13069
+     "Block([ovPrep, ovRoast, ovTemp, ovRest], \"grid\", true)\novPrep = SnippetCardItem(\"prep\",",
+     21217
     ],
     [
-     " \"Oven Temp\", \"Fan / Conv.\", false, \"horizontal\")\nmTempIcon = Icon(\"flame\", \"kitchen\")\nmTempR",
-     13070
+     " ovPrepLhs, ovPrepRhs)\novPrepLhs = IconText(ovPrepIcon, \"",
+     21218
     ],
     [
-     "hs = BoldText(\"number\", \"175°C\")\nmTime = SnippetCardItem(\"time\", mTimeLhs, m",
-     13070
+     "info\", \"m\", \"Prep & Sear\", \"Active time\", false, \"horizontal\")\novPrepIcon = Icon(\"clock\", \"time\")",
+     21218
     ],
     [
-     "TimeRhs)\nmTimeLhs = IconText(mTimeIcon, \"info\", \"m\", \"",
-     13071
+     "\novPrepRhs = BoldText(\"text\", \"25 min\")\novRoast = SnippetCardItem",
+     21219
     ],
     [
-     "Roast Time\", \"Until 74°C\", false, \"horizontal\")\nmTimeIcon = Icon(\"",
-     13071
+     "(\"roast\", ovRoastLhs, ovRoastRhs)\novRoastLhs = IconText(ovRoastIcon",
+     21219
     ],
     [
-     "clock\", \"time\")\nmTimeRhs = BoldText(\"number\", @Floor(($guests[0] * 18 +",
-     13072
+     ", \"danger\", \"m\", \"Oven Roast\", \"At 220°C / 425°F\",",
+     21220
     ],
     [
-     " 20) / 60) + \"h \" + (($guests[0] * 18 +",
-     13072
+     " false, \"horizontal\")\novRoastIcon = Icon(\"flame\", \"food\")\novRoastRhs",
+     21221
     ],
     [
-     " 20) % 60) + \"m\")\nmRest = SnippetCardItem(\"rest\", m",
-     13073
+     " = BoldText(\"text\", $doneness == \"rare\" ? \"30 min\" : $doneness ==",
+     21221
     ],
     [
-     "RestLhs, mRestRhs)\nmRestLhs = IconText(mRestIcon, \"success\", \"m\", \"",
-     13073
+     " \"medium\" ? \"45 min\" : \"38 min\")\novTemp = SnippetCardItem(\"temp",
+     21222
     ],
     [
-     "Rest Time\", \"Foil tented\", false, \"horizontal\")\nmRestIcon = Icon(\"timer\", \"",
-     13074
+     "\", ovTempLhs, ovTempRhs)\novTempLhs = IconText(ovTempIcon,",
+     21222
     ],
     [
-     "time\")\nmRestRhs = BoldText(\"number\", \"45 min\")\n\ningredientsCard = Card([",
-     13074
+     " \"warning\", \"m\", \"Core Temp\", \"Pull from oven\", false, \"horizontal\")\novTempIcon",
+     21222
     ],
     [
-     "ingHeader, ingTabs])\ningHeader = CardHeader(\"Ingredients\", \"Scaled automatically for \" + $guests[0]",
-     23418
+     " = Icon(\"thermometer\", \"tools\")\novTempRhs = BoldText(\"text\", $doneness ==",
+     21223
     ],
     [
-     " + \" guests\")\ningTabs = Tabs([tabTurkey, tabGravy])\ntabTurkey = TabItem(\"turkey\", \"Herb Turkey\", [",
-     23418
+     " \"rare\" ? \"50°C\" : $doneness == \"medium\" ? \"58°C",
+     21223
     ],
     [
-     "turkeyTable])\ntabGravy = TabItem(\"gravy\", \"Pan Gravy\", [gravyTable])\n\n",
-     23419
+     "\" : \"54°C\")\novRest = SnippetCardItem(\"rest\", ovRestLhs, ov",
+     21224
     ],
     [
-     "turkeyTable = Table([Col(\"Ingredient\", tItems), Col(\"Amount\", tAmounts), Col(\"Prep\", tPrep)])",
-     23420
+     "RestRhs)\novRestLhs = IconText(ovRestIcon, \"success\", \"m\", \"",
+     21224
     ],
     [
-     "\ntItems = [\"Whole Turkey\", \"Unsalted Butter\", \"Garlic\", \"Thyme & Rosemary\", \"L",
-     23421
+     "Rest Time\", \"Loosely tented\", false, \"horizontal\")\novRestIcon = Icon(\"timer\",",
+     21225
     ],
     [
-     "emons & Onions\", \"Kosher Salt & Pepper\"]\ntAmounts = [@Round($guests[0] * ",
-     23421
+     " \"time\")\novRestRhs = BoldText(\"text\", \"20 min\")\ncontentRow = Stack",
+     21225
     ],
     [
-     "0.55, 1) + \" kg\", @Round($guests[0] * 25,",
-     23422
+     "([ingredientsCard, stepsCard], \"row\", \"l\", \"stretch\", \"start\", true)\ningredientsCard = Card([ingHeader, ing",
+     31505
     ],
     [
-     " 0) + \" g\", @Round($guests[0] * 0.8, 0) +",
-     23423
+     "Table])\ningHeader = InlineHeader(\"Ingredients\", \"Scaled for \" + $guests[0] + \" guests",
+     31506
     ],
     [
-     " \" cloves\", @Ceil($guests[0] / 4) + \" bunches\", @Ceil($guests",
-     23424
+     " (\" + @Ceil($guests[0] / 6) + \" tied roasts)\")\ningTable =",
+     31507
     ],
     [
-     "[0] / 5) + \" each\", @Round($guests[0] * 0.5,",
-     23425
+     " Table([colIng, colAmount, colPrep])\ncolIng = Col(\"Ingredient\", ingNames)\ncol",
+     31507
     ],
     [
-     " 1) + \" tbsp\"]\ntPrep = [\"Thawed, giblets removed\", \"Softened at",
-     23425
+     "Amount = Col(\"Amount\", ingAmounts)\ncolPrep = Col(\"Prep Note\", ingNotes)\ningNames =",
+     31508
     ],
     [
-     " room temp\", \"Finely minced\", \"Finely chopped\", \"Halved for cavity\", \"Mixed for dry brine\"]\n\ngravyTable",
-     23426
+     " [\"Beef Tenderloin\", \"Olive Oil\", \"Dijon Mustard\", \"Garlic Cloves\", \"Fresh Rosemary\", \"Fresh Thyme\", \"Red",
+     31509
     ],
     [
-     " = Table([Col(\"Ingredient\", gItems), Col(\"Amount\", gAmounts), Col(\"Role\", gRoles)])\ngItems = [\"Pan Dri",
-     23426
+     " Wine\", \"Beef Stock\", \"Unsalted Butter\", \"Salt & Black Pepper\"]\ningAmounts = [\"\" + @Round($guests[0",
+     31509
     ],
     [
-     "ppings\", \"All-Purpose Flour\", \"Dry White Wine\", \"Turkey or Chicken Stock\", \"Fresh Thyme\"]\ngAmounts = [\"All",
-     23427
+     "] * 0.25, 1) + \" kg\", \"\" + ($guests[0] * ",
+     31510
     ],
     [
-     " from pan\", @Round($guests[0] * 0.5, 1) + \" tbsp\", @",
-     23428
+     "5) + \" ml\", \"\" + ($guests[0] * 5) + \" ml\", \"\" + @",
+     31511
     ],
     [
-     "Round($guests[0] * 15, 0) + \" ml\", @Round($guests[0",
-     23429
+     "Ceil($guests[0] * 0.75) + \" cloves\", \"\" + @Ceil($",
+     31511
     ],
     [
-     "] * 80, 0) + \" ml\", \"3 sprigs\"]\ngRoles = [\"Rich roasted flavor\", \"Thickens the",
-     23429
+     "guests[0] * 0.25) + \" tbsp\", \"\" + @Ceil($guests[0",
+     31512
     ],
     [
-     " roux\", \"Deglazes browned bits\", \"Simmering base\", \"Aromatic finish\"]\n\nstepsCard = Card([steps",
-     23430
+     "] * 0.25) + \" tbsp\", \"\" + ($guests[0] * 30)",
+     31513
     ],
     [
-     "Header, recipeSteps])\nstepsHeader = CardHeader(\"Method\", \"Step-by-step roasting and gravy guide\")\nrecipeSteps = Steps",
-     36346
+     " + \" ml\", \"\" + ($guests[0] * 40) + \" ml\", \"\" + ($guests",
+     31513
     ],
     [
-     "([step1, step2, step3, step4, step5, step6])\nstep1 = Steps",
-     36347
+     "[0] * 10) + \" g\", \"To taste\"]\ningNotes = [\"Center-cut, trimmed",
+     31514
     ],
     [
-     "Item(\"1. Dry Brine (Day Before)\", \"Pat turkey dry, rub evenly with salt and pepper, and chill uncovered overnight.\")",
-     36348
+     "\", \"For searing & paste\", \"Binder for crust\", \"Finely minced\", \"Finely chopped\", \"Leaves",
+     31515
     ],
     [
-     "\nstep2 = StepsItem(\"2. Herb Butter Prep\", \"Mash softened butter with minced garlic, chopped herbs, and lemon zest.\")",
-     36348
+     " stripped\", \"Dry Cabernet or Merlot\", \"Low-sodium\", \"Cold, cubed for jus\", \"Kosher & cracked\"]\nstepsCard =",
+     31516
     ],
     [
-     "\nstep3 = StepsItem(\"3. Stuff & Butter\", \"Bring bird to room temp 1 hr. Rub",
-     36349
+     " Card([stepsHeader, recipeSteps])\nstepsHeader = InlineHeader(\"Preparation & Method\", \"Step-by-",
+     31516
     ],
     [
-     " butter under skin; place halved onions and lemons inside.\")\nstep4 = StepsItem(\"4. Roast at 175°C\", \"Ro",
-     36350
+     "step cooking guide\")\nrecipeSteps = Steps([st1, st2, st3, st4, st5, st",
+     31518
     ],
     [
-     "ast breast-side up for \" + @Floor(($guests[0] * 18 + 20) / ",
-     36351
+     "6])\nst1 = StepsItem(\"1. Tie & Temper\", \"Trim silver skin, tie roasts at 4 cm intervals",
+     31519
     ],
     [
-     "60) + \"h \" + (($guests[0] * 18 + 20) % 60) + \"m,",
-     36352
+     " with butcher's twine, and temper 45 min.\")\nst2 = StepsItem(\"2. Make Herb",
+     48616
     ],
     [
-     " basting hourly; tent if browning fast.\")\nstep5 = StepsItem(\"5. Rest the Bird\", \"Transfer turkey to a",
-     36353
+     " Paste\", \"Mix minced garlic, rosemary, thyme, 2 tbsp olive oil, kosher salt, and black pepper.\")\nst",
+     48618
     ],
     [
-     " warm board and tent loosely with foil for 45 minutes before carving.\")\nstep6 = StepsItem(\"6. Whisk Pan",
-     36354
+     "3 = StepsItem(\"3. Sear the Beef\", \"Sear seasoned roasts in hot oil for 2 min per side until deeply browned",
+     48619
     ],
     [
-     " Gravy\", \"Skim fat, whisk flour into \" + @Round($guests[0] * 3, 0) +",
-     36356
+     " all over.\")\nst4 = StepsItem(\"4. Coat with Crust\", \"Brush warm beef with Dijon mustard, then press the herb mixture",
+     48621
     ],
     [
-     " \" g drippings, deglaze with wine, and simmer with stock.\")\n\nsafetyCallout = Callout(\"info\", \"Thermometer Check",
-     36357
+     " firmly onto the top.\")\nst5 = StepsItem(\"5. Roast & Rest\", \"Roast at 220°C",
+     48623
     ],
     [
-     "\", \"Pull turkey when the thickest part of the thigh reaches 74°C (165°F) and juices",
-     36358
+     " until core hits target temp; tent loosely with foil and rest 20 min.\")\nst6 = StepsItem(\"",
+     48624
     ],
     [
-     " run clear.\")",
-     36359
+     "6. Jus & Slice\", \"Simmer wine and stock in pan, reduce by half, whisk in butter, and slice beef",
+     48625
+    ],
+    [
+     " thick.\")\njusCallout = Callout(\"info\", \"Chef's Serving Tip\", \"Carve into 2.",
+     48627
+    ],
+    [
+     "5 cm medallions just before serving and spoon the warm red wine jus around each plate.\")",
+     64417
     ]
    ]
   }

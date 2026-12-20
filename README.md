@@ -13,7 +13,7 @@ _A screen recording of a real run, at 4x: Paint paints a Gemini 4 answer to "I'm
 Day. How long does it need, and what can go in the oven with it?" Every shape, letter and colour is made with Paint's
 own tools._
 
-**The film (65 s):** [brushfire_film.mp4](https://github.com/Marc-Dvci/brushfire/releases/download/v1.0.0/brushfire_film.mp4)
+**The film (83 s):** [brushfire_film.mp4](https://github.com/Marc-Dvci/brushfire/releases/latest/download/brushfire_film.mp4)
 
 ![The finished turkey planner on Paint's canvas: roast time 3h 30m, 180°C fan, in the oven at 10:45, rest 45 minutes, sliders for 6 kg and 15:00, an unstuffed dropdown, a Reset button, and a table of side dishes with the times they go in](docs/turkey-in-paint.png)
 
@@ -32,16 +32,17 @@ npx brushfire --example turkey     # paints a recorded answer: no key needed
 Paint opens, maximised, and the answer appears part by part. Click the painted controls: the sliders, the dropdown and
 the tabs all work. Press Ctrl+C in the terminal to finish.
 
-| Example   | What it shows                                                                                         |
-| --------- | ----------------------------------------------------------------------------------------------------- |
-| `turkey`  | A roast planner: the oven time follows the weight slider, the time it goes in follows the dinner time |
-| `party`   | A budget as a pie chart: move a slider and Paint pours the slices again with the bucket               |
-| `run`     | A six-week running plan: a bar chart, checkboxes, tabs and an accordion                               |
-| `bill`    | A bill split with a tip slider and a table of tips                                                    |
-| `gallery` | A program that uses all 82 components of OpenUI's default library, over five pages                    |
+| Example     | What it shows                                                                                         |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| `turkey`    | A roast planner: the oven time follows the weight slider, the time it goes in follows the dinner time |
+| `party`     | A budget as a pie chart: move a slider and Paint pours the slices again with the bucket               |
+| `run`       | A six-week running plan: a bar chart, checkboxes, tabs and an accordion                               |
+| `bill`      | A bill split with a tip slider and a table of tips                                                    |
+| `gallery`   | A program that uses all 82 components of OpenUI's default library, over five pages                    |
+| `christmas` | Asked live: a Christmas dinner plan, and a painted button that asks the model for the recipe          |
 
 `npm run demo -- turkey` paints the same answer, then clicks through it with the mouse: both sliders, the dropdown, a
-tab and the Reset button. `party` and `gallery` have demo scripts too.
+tab and the Reset button. `party`, `gallery` and `christmas` have demo scripts too.
 
 To ask your own question, give Brushfire a key for the [OpenUI Gateway](https://openui.com) (`THESYS_API_KEY`, or the
 key that `npx @openuidev/cli generate-api-key` saves):
@@ -79,6 +80,21 @@ banner turned into a warning; the table, the cards and the pie were painted agai
 
 _Page 3 of the five-page `gallery`, which uses all 82 components. "Ada Lovelace" was typed into the Name field with
 Paint's own text box: a click on a text field blanks it and opens the box there, and the field takes what you typed._
+
+### A painted button asks the model again
+
+![Paint showing a Christmas dinner plan asked live, after the guests slider was dragged to 12: the title reads 12 guests, the shopping list says 3 kg of beef tenderloin and 720 g of butter and cream, a cooking timeline and a menu with a Get Main Course Full Recipe button](docs/live-twelve-guests.png)
+
+_Asked live through the OpenUI Gateway (Gemini 4 hydrogen): "We're 8 for Christmas dinner. Plan the menu, a shopping
+list whose quantities follow the number of guests, and a cooking timeline. Under the menu, add a button that asks you
+for the full recipe of the main course." Then the guests slider dragged to 12 in Paint: the title and every quantity
+were painted again._
+
+![The model's reply painted in Paint: Herb-Crusted Beef Tenderloin for 12 guests, with a guests slider, a doneness dropdown, four timings, six preparation steps, the ingredients scaled for 12 and a serving tip](docs/live-recipe.png)
+
+_Then a click on the painted Get Main Course Full Recipe button. OpenUI's runtime sent its `@ToAssistant` message, "Give
+me the full recipe for the Herb-Crusted Beef Tenderloin for 12 guests.", with the 12 set in Paint; the model answered,
+and Paint painted the reply as a new screen. Both answers are kept as the `christmas` example._
 
 ## How it works
 
@@ -137,9 +153,9 @@ The [driver page](docs/paint.md) lists the Paint behaviours the driver works wit
 ## Tests
 
 ```powershell
-npm run check            # types, ESLint, Prettier, 121 tests with coverage
-cd driver; ..\.venv\Scripts\python -m pytest   # 46 driver tests
-npm run live             # 9 tests that draw in the real Paint and read the pixels back
+npm run check            # types, ESLint, Prettier, 125 tests with coverage
+cd driver; ..\.venv\Scripts\python -m pytest   # 47 driver tests
+npm run live             # 10 tests that draw in the real Paint and read the pixels back
 ```
 
 - **Repaints equal a fresh painting.** After every click of a session through the turkey (sliders, dropdown, tabs, Reset), the
@@ -147,7 +163,8 @@ npm run live             # 9 tests that draw in the real Paint and read the pixe
 - **The driver's Paint habits are tested without Paint.** Paint takes a tool change a moment late, keeps one stroke size
   for all its shapes, and prints a text box only when the next tool is picked. The stand-in Paint does the same.
 - **The live suite reads Paint's pixels.** Outlines and fills, lines that share an end, pencil marks, white text on a
-  coloured disc, ten texts each followed at once by a tool change, the bucket, and a captured click.
+  coloured disc, ten texts each followed at once by a tool change, the last text of a batch, the bucket, and a
+  captured click.
 
 Coverage: 97 % of lines in the TypeScript core.
 

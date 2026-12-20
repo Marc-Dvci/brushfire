@@ -6,7 +6,7 @@ import { PaintHand, type Hand } from './driver.js'
 import { MemoryHand } from './hands.js'
 import { DEFAULT_MODEL, findKey, GATEWAY, stream } from './model/gateway.js'
 import { systemPrompt } from './model/prompt.js'
-import { listRecordings, loadRecording, play } from './model/recorded.js'
+import { answerTo, listRecordings, loadRecording, play } from './model/recorded.js'
 import { Session, type Source } from './session.js'
 
 const HELP = `Brushfire: OpenUI answers painted live in Microsoft Paint, with working buttons.
@@ -61,8 +61,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     const speed = values.speed === undefined ? 1 : Number(values.speed)
     source = (messages) => {
       const last = messages[messages.length - 1]?.content ?? ''
-      const followUp = recording.followUps?.[last]
-      return play(followUp ?? recording, speed)
+      return play(messages.length > 2 ? (answerTo(recording, last) ?? recording) : recording, speed)
     }
   } else {
     const key = findKey()

@@ -5,7 +5,7 @@ import { openuiLibrary } from '@openuidev/react-ui/genui-lib'
 import { describe, expect, it } from 'vitest'
 import { findKey, ModelError, stream, stripFence } from '../src/model/gateway.js'
 import { PAINT_RULES, systemPrompt } from '../src/model/prompt.js'
-import { listRecordings, loadRecording, play, type Recording } from '../src/model/recorded.js'
+import { answerTo, listRecordings, loadRecording, play, type Recording } from '../src/model/recorded.js'
 
 function sse(parts: string[], status = 200): typeof fetch {
   return (async () => {
@@ -129,5 +129,24 @@ describe('the system prompt', () => {
     expect(prompt).toContain('oven')
     for (const name of ['Slider', 'BarChart', 'Tabs']) expect(prompt).toContain(name)
     expect(Object.keys((openuiLibrary as unknown as { components: object }).components).length).toBeGreaterThan(80)
+  })
+})
+
+describe('answers to painted buttons, recorded', () => {
+  const reply = (text: string): Recording => ({ question: text, model: 'm', recorded: '2026-12-20', chunks: [[text, 0]] })
+  const recording: Recording = {
+    ...reply('plan'),
+    followUps: { 'Give me the full recipe for the beef for 12 guests.': reply('recipe for 12') },
+  }
+  it('play the reply recorded for the message, or for the closest message, and nothing for an unrelated one', () => {
+    expect(answerTo(recording, 'Give me the full recipe for the beef for 12 guests.')?.question).toBe('recipe for 12')
+    expect(answerTo(recording, 'Give me the full recipe for the beef for 10 guests.')?.question).toBe('recipe for 12')
+    expect(answerTo(recording, '???')).toBeUndefined()
+    expect(answerTo(reply('plan'), 'anything')).toBeUndefined()
+  })
+  it('come with the live Christmas example', () => {
+    const christmas = loadRecording('christmas')
+    expect(Object.keys(christmas.followUps ?? {})).toHaveLength(1)
+    expect(answerTo(christmas, 'Give me the full recipe for the Herb-Crusted Beef Tenderloin for 8 guests.')).toBeDefined()
   })
 })

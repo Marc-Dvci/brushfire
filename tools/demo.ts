@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { PaintHand } from '../src/driver.js'
 import { DEFAULT_MODEL, findKey, GATEWAY, stream, type ChatMessage } from '../src/model/gateway.js'
-import { EXAMPLES, loadRecording, play, type Recording } from '../src/model/recorded.js'
+import { answerTo, EXAMPLES, loadRecording, play, type Recording } from '../src/model/recorded.js'
 import { systemPrompt } from '../src/model/prompt.js'
 import { Session } from '../src/session.js'
 
@@ -61,7 +61,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const hand = new PaintHand()
 const session = new Session({
   hand,
-  source: live ? (messages) => asked(messages) : () => play(recording, values.speed === undefined ? 1 : Number(values.speed)),
+  source: live
+    ? (messages) => asked(messages)
+    : (messages) =>
+        play(
+          messages.length > 2 ? (answerTo(recording, messages[messages.length - 1]?.content ?? '') ?? recording) : recording,
+          values.speed === undefined ? 1 : Number(values.speed),
+        ),
   system: systemPrompt(),
   log: (line) => console.log(new Date().toISOString().slice(11, 19), line),
   ...(values.events ? { events: (e) => appendFileSync(resolve(values.events!), JSON.stringify(e) + '\n') } : {}),
